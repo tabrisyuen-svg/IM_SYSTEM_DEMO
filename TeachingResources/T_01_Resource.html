@@ -2,1279 +2,969 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>教學資源管理 · T-01</title>
-<link rel="stylesheet" href="../Theme/theme.css">
-<script src="../Theme/theme.js"></script>
-<script src="../db.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家長端 · P-01</title>
 <style>
-/* T-01 自有結構樣式 — 顏色／主題由 theme.css 控制 */
-/* 只保留 T-01 專屬 accent 色 */
-:root{--t01-blue:#3B82F6;--t01-purple:#8B5CF6;}
-
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#1B6E3C;--green-light:#24A05A;--yellow:#F5C518;
+  --dark:#0D1B2A;--card:#162032;--card2:#1E2D42;
+  --border:#2A3D55;--text:#E8EDF3;--muted:#7A90A8;
+  --red:#EF4444;--blue:#3B82F6;--purple:#8B5CF6;--orange:#F97316;
+}
 body{font-family:'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;}
-.w{padding:16px;display:flex;flex-direction:column;gap:13px;}
 
-.alrt{border-radius:7px;padding:8px 12px;font-size:12px;}
-.aw{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#FCA5A5;}
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:100%;max-width:380px;}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .ico{font-size:40px;margin-bottom:10px;}
+.login-logo h1{font-size:20px;font-weight:700;}
+.login-logo h1 span{color:var(--yellow);}
+.login-logo p{font-size:12px;color:var(--muted);margin-top:4px;}
+.form-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;}
+.form-input,.form-select{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:14px;transition:border-color .2s;font-family:inherit;}
+.form-input:focus,.form-select:focus{border-color:var(--green-light);}
+.form-input::placeholder{color:var(--muted);}
+.login-hint{font-size:11px;color:var(--muted);margin-bottom:20px;background:var(--card2);border-radius:8px;padding:10px 12px;line-height:1.6;}
+.login-hint strong{color:var(--yellow);}
+.btn-login{width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-login:hover{background:var(--green-light);}
 
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
-.topbar h1{font-size:20px;font-weight:700;line-height:1.4;}
-.topbar h1 span{color:var(--yellow);}
-.top-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
-.dmo{background:var(--yellow);color:#000;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;display:none;}
-.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+/* App */
+.app{display:none;flex-direction:column;min-height:100vh;}
+.app.show{display:flex;}
 
-.filterbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
-.gtabs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;}
-.gtab{padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .2s;font-weight:500;border:none;background:none;white-space:nowrap;}
-.gtab.active{background:var(--green);color:#fff;}
-.gtab:hover:not(.active){background:var(--card2);color:var(--text);}
-.fselect{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:var(--text);font-size:12px;outline:none;cursor:pointer;}
-.fselect:focus{border-color:var(--gl);}
-.fselect option{background:var(--card2);}
-.fbtn{border:none;border-radius:7px;padding:7px 13px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:opacity .2s;}
-.fbtn:hover{opacity:.85;}
-.fbtn-green{background:var(--green);color:#fff;}
-.fbtn-blue{background:var(--t01-blue);color:#fff;}
-.fbtn-purple{background:var(--t01-purple);color:#fff;}
+/* Header */
+.header{background:#0a1520;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:50;}
+.header-left{display:flex;align-items:center;gap:14px;}
+.logo{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--yellow);}
+.header-title{font-size:15px;font-weight:600;}
+.parent-info{display:flex;align-items:center;gap:10px;}
+.parent-av{width:34px;height:34px;border-radius:50%;background:rgba(27,110,60,.3);color:#4ADE80;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.parent-name{font-size:13px;font-weight:600;}
+.parent-role{font-size:10px;color:var(--muted);}
+.btn-logout{background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;transition:.2s;}
+.btn-logout:hover{color:var(--red);border-color:var(--red);}
 
-.sgrid{display:grid;grid-template-columns:270px 1fr;gap:13px;align-items:start;}
+/* Body layout */
+.body-wrap{display:flex;flex:1;}
 
-.slist{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;}
-.phead{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
-.phead h3{font-size:14px;font-weight:600;}
-.sbox{padding:7px 11px;border-bottom:1px solid var(--border);}
-.sbox input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;}
-.sbox input::placeholder{color:var(--muted);}
-.sbox input:focus{border-color:var(--gl);}
-.ritem{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(42,61,85,.45);border-left:3px solid transparent;}
-.ritem:hover{background:var(--card2);}
-.ritem.active{background:rgba(27,110,60,.12);border-left-color:var(--green);}
-.rico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
-.ri{flex:1;min-width:0;}
-.ri h4{font-size:12px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ri p{font-size:11px;color:var(--muted);}
-.rtags{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap;}
+/* Sidebar nav */
+.sidenav{width:220px;background:var(--card);border-right:1px solid var(--border);padding:16px 0;flex-shrink:0;}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted);padding:8px 18px 6px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;transition:.15s;border-left:3px solid transparent;font-size:13px;color:var(--muted);}
+.nav-item:hover{background:var(--card2);color:var(--text);}
+.nav-item.active{background:rgba(27,110,60,.15);border-left-color:var(--green-light);color:var(--text);}
+.nav-item .n-ico{font-size:16px;width:22px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;}
 
-.ppanel{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;}
-.hdr-teach{background:linear-gradient(135deg,var(--green),#0F4A28);}
-.hdr-material{background:linear-gradient(135deg,#1a3a6e,#0d2040);}
-.hdr-worksheet{background:linear-gradient(135deg,#5a3a00,#3d2600);}
-.hdr-paper{background:linear-gradient(135deg,#0F6E3C,#063A1F);}
-.pphdr{padding:20px;display:flex;align-items:flex-start;gap:14px;position:relative;overflow:hidden;}
-.pphdr::before{content:'';position:absolute;right:-18px;top:-18px;width:100px;height:100px;border-radius:50%;background:rgba(245,197,24,.08);}
-.phico{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.3);flex-shrink:0;border:2px solid rgba(245,197,24,.3);}
-.pptitle{flex:1;min-width:0;}
-.pptitle h2{font-size:17px;font-weight:700;margin-bottom:3px;}
-.pptitle h3{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:7px;}
-.ppbadges{display:flex;gap:5px;flex-wrap:wrap;}
-.bdg{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+/* Main content */
+.main{flex:1;padding:24px;overflow-y:auto;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* Student card at top */
+.stu-hero{background:linear-gradient(135deg,var(--green),#0F4A28);border-radius:16px;padding:22px;display:flex;align-items:center;gap:18px;margin-bottom:22px;position:relative;overflow:hidden;}
+.stu-hero::before{content:'';position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(245,197,24,.08);}
+.stu-av{width:62px;height:62px;border-radius:50%;border:3px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:rgba(0,0,0,.3);flex-shrink:0;}
+.stu-info h2{font-size:20px;font-weight:700;}
+.stu-info h3{font-size:13px;color:rgba(255,255,255,.6);margin-top:2px;}
+.stu-badges{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;}
+.bdg{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
 .bc{background:var(--yellow);color:#000;}
 .bi{background:rgba(255,255,255,.15);color:#fff;}
-.by{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);}
+.bo{background:rgba(34,197,94,.2);color:#86EFAC;border:1px solid rgba(34,197,94,.3);}
+.bs{background:rgba(239,68,68,.2);color:#FCA5A5;border:1px solid rgba(239,68,68,.4);}
 
-/* 手機返回按鈕 — 桌面隱藏 */
-.mob-back{display:none;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:7px 13px;font-size:12px;color:var(--muted);cursor:pointer;margin:11px 14px 0;width:fit-content;}
-.mob-back:hover{color:var(--text);}
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.stat-val{font-size:26px;font-weight:700;margin-bottom:4px;}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.stat-sub{font-size:11px;margin-top:5px;font-weight:500;}
 
-.ptabs{display:flex;border-bottom:1px solid var(--border);padding:0 14px;overflow-x:auto;}
-.ptab{padding:11px 13px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;user-select:none;}
-.ptab.active{color:var(--yellow);border-bottom-color:var(--yellow);}
-.ptab:hover{color:var(--text);}
-.tc{padding:17px;display:none;}
-.tc.active{display:block;}
+/* Section */
+.sec-title{font-size:13px;font-weight:600;color:var(--yellow);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;}
 
-.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px;}
-.ic{background:var(--card2);border-radius:9px;padding:11px;border:1px solid var(--border);}
-.ic label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:4px;}
-.ic p{font-size:13px;font-weight:500;}
-.stitle{font-size:12px;font-weight:600;color:var(--yellow);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
-.ccard{background:var(--card2);border-radius:9px;padding:12px;border:1px solid var(--border);margin-bottom:11px;}
-.crow{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;}
-.crow:last-child{margin:0;}
-.crow label{color:var(--muted);}
+/* Table */
+.t-table{width:100%;border-collapse:collapse;}
+.t-table th{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;text-align:left;border-bottom:2px solid var(--border);}
+.t-table td{padding:11px 10px;font-size:13px;border-bottom:1px solid rgba(42,61,85,.5);vertical-align:middle;}
+.t-table tr:last-child td{border-bottom:none;}
+.t-table tr:hover td{background:rgba(30,45,66,.5);}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.p-green{background:rgba(34,197,94,.15);color:#86EFAC;}
+.p-red{background:rgba(239,68,68,.15);color:#FCA5A5;}
+.p-yellow{background:rgba(245,197,24,.15);color:#FDE68A;}
+.p-blue{background:rgba(59,130,246,.15);color:#93C5FD;}
+.p-gray{background:rgba(148,163,184,.1);color:var(--muted);}
+.p-orange{background:rgba(249,115,22,.15);color:#FDBA74;}
 
-.tag{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;margin:2px;}
+/* Timeline */
+.tl{position:relative;padding-left:22px;}
+.tl::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border);}
+.tli{position:relative;margin-bottom:16px;}
+.tldot{position:absolute;left:-18px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--dark);}
+.tldate{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.tlcard{background:var(--card2);border-radius:8px;padding:11px;border:1px solid var(--border);}
+.tlcard h4{font-size:13px;font-weight:600;margin-bottom:3px;}
+.tlcard p{font-size:12px;color:var(--muted);}
+
+/* Attendance ring */
+.att-ring-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.ring-svg{flex-shrink:0;}
+.att-legend{flex:1;min-width:150px;}
+.att-leg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.att-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.att-leg-label{font-size:13px;flex:1;}
+.att-leg-val{font-size:13px;font-weight:700;}
+
+/* Notice item */
+.notice-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(42,61,85,.5);align-items:flex-start;}
+.notice-item:last-child{border-bottom:none;}
+.notice-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.notice-time{font-size:11px;color:var(--muted);white-space:nowrap;min-width:80px;}
+.notice-content h4{font-size:13px;font-weight:600;margin-bottom:3px;}
+.notice-content p{font-size:12px;color:var(--muted);line-height:1.55;}
+.notice-unread{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;}
+
+/* Leave form */
+.leave-form{background:var(--card2);border-radius:12px;padding:20px;border:1px solid var(--border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;white-space:nowrap;}
+.btn:hover{opacity:.85;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+
+/* ── 新增：醫生證明書 / 相關證明 上傳區塊 ── */
+.upload-dropzone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border:2px dashed var(--border);border-radius:10px;padding:22px 14px;cursor:pointer;
+  transition:.2s;background:rgba(255,255,255,.02);margin-bottom:10px;
+}
+.upload-dropzone:hover{border-color:var(--green-light);background:rgba(27,110,60,.06);}
+.upload-ico{font-size:26px;}
+.upload-text{font-size:12px;color:var(--text);text-align:center;line-height:1.6;}
+.upload-preview-box{
+  display:flex;align-items:center;gap:12px;background:var(--card2);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;
+}
+.upload-thumb-img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;}
+.upload-thumb-icon{width:52px;height:52px;border-radius:8px;background:rgba(239,68,68,.12);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.upload-file-info{flex:1;min-width:0;}
+.upload-file-name{font-size:13px;font-weight:600;word-break:break-all;}
+.upload-file-size{font-size:11px;color:var(--muted);margin-top:2px;}
+.upload-mock-btn{margin-top:2px;margin-bottom:14px;}
+.leave-note-hint{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.6;}
+.doc-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#93C5FD;background:rgba(59,130,246,.12);padding:3px 8px;border-radius:20px;border:1px solid rgba(59,130,246,.25);white-space:nowrap;}
+
+/* Health tags */
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;margin:2px;}
 .tr{background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.3);}
 .tb{background:rgba(59,130,246,.15);color:#93C5FD;border:1px solid rgba(59,130,246,.3);}
 .tg{background:rgba(34,197,94,.15);color:#86EFAC;border:1px solid rgba(34,197,94,.3);}
 .tgr{background:rgba(148,163,184,.1);color:var(--muted);border:1px solid var(--border);}
-.ty{background:rgba(245,197,24,.15);color:#FDE68A;border:1px solid rgba(245,197,24,.3);}
-.tp{background:rgba(139,92,246,.15);color:#C4B5FD;border:1px solid rgba(139,92,246,.3);}
 
-.action-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px;}
-.abtn{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;}
-.abtn:hover{border-color:var(--green);background:rgba(27,110,60,.1);}
-.abtn .ico{font-size:18px;margin-bottom:4px;}
-.abtn p{font-size:12px;color:var(--muted);}
+/* Info grid */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.ic{background:var(--card2);border-radius:10px;padding:12px;border:1px solid var(--border);}
+.ic label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;}
+.ic p{font-size:14px;font-weight:500;}
 
-.relcard{background:var(--card2);border-radius:9px;padding:11px;border:1px solid var(--border);margin-bottom:8px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color .2s;}
-.relcard:hover{border-color:var(--green);}
-.relcard-ico{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;transform:translateY(60px);opacity:0;transition:all .3s;z-index:200;pointer-events:none;max-width:320px;line-height:1.5;}
+.toast.show{transform:translateY(0);opacity:1;}
 
-.logrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
-.logrow:last-child{border:none;padding-bottom:0;}
-.logav{width:30px;height:30px;border-radius:50%;background:rgba(27,110,60,.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#4ADE80;flex-shrink:0;}
-.loginfo{flex:1;}
-.loginfo h4{font-size:13px;font-weight:600;}
-.loginfo p{font-size:11px;color:var(--muted);}
+/* Alert box */
+.alert-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:13px 16px;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;}
+.alert-box p{font-size:13px;color:#FCA5A5;line-height:1.55;}
 
-/* Upload Modal */
-.mbg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:14px;}
-.mbg.show{display:flex;}
-.mbox{background:var(--card);border-radius:13px;border:1px solid var(--border);padding:20px;width:100%;max-width:450px;max-height:92vh;overflow-y:auto;}
-.mhd{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--yellow);display:flex;justify-content:space-between;align-items:center;}
-.mclose{cursor:pointer;color:var(--muted);font-size:18px;line-height:1;}
-.mclose:hover{color:var(--text);}
-.mfield{margin-bottom:11px;}
-.mfield label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px;}
-.mfield input,.mfield select,.mfield textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;font-family:inherit;}
-.mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--gl);}
-.mfield select option{background:var(--card2);}
-.mfield textarea{height:72px;resize:none;}
-.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.dropzone{border:2px dashed var(--border);border-radius:9px;padding:18px;text-align:center;cursor:pointer;transition:border-color .2s;margin-top:4px;}
-.dropzone:hover{border-color:var(--green);}
-.dico{font-size:24px;margin-bottom:5px;}
-.mbtn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
-.mbtn{padding:8px 16px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:600;border:none;}
-.mbtn-cancel{background:var(--card2);color:var(--muted);}
-.mbtn-ok{background:var(--green);color:#fff;}
-.mbtn-ok:hover{background:var(--gl);}
-
-/* Generator */
-.gen-overlay{position:fixed;inset:0;background:rgba(5,12,22,.97);z-index:150;display:none;flex-direction:column;padding:12px;}
-.gen-overlay.show{display:flex;}
-.gen-modal{flex:1;background:var(--dark);border-radius:13px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;min-height:0;}
-.gen-hdr{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;flex-shrink:0;flex-wrap:wrap;}
-.gen-hdr h2{font-size:15px;font-weight:700;}.gen-hdr h2 span{color:var(--yellow);}
-.gen-hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
-.gen-close{background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer;transition:all .2s;}
-.gen-close:hover{border-color:#EF4444;color:#FCA5A5;}
-.gen-return-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:6px 13px;font-size:12px;cursor:pointer;font-weight:600;transition:all .2s;white-space:nowrap;}
-.gen-return-btn:hover{border-color:var(--green);color:#4ADE80;}
-.gen-body{display:grid;grid-template-columns:350px 1fr;flex:1;overflow:hidden;min-height:0;}
-.gen-left{border-right:1px solid var(--border);overflow-y:auto;padding:15px;}
-.gen-right{overflow-y:auto;padding:15px;background:rgba(10,18,28,.4);}
-
-.sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:block;}
-.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
-.set-full{grid-column:span 2;}
-.sfield{display:flex;flex-direction:column;gap:4px;}
-.sfield label{font-size:11px;color:var(--muted);}
-.sfield input,.sfield select{background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--text);font-size:12px;outline:none;font-family:inherit;}
-.sfield input:focus,.sfield select:focus{border-color:var(--green);}
-.sfield select option{background:var(--card2);}
-
-.preset-row{display:flex;gap:5px;margin-bottom:13px;flex-wrap:wrap;}
-.preset-btn{background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;}
-.preset-btn:hover{border-color:var(--yellow);color:var(--yellow);}
-
-.diff-summary{display:flex;gap:5px;margin-bottom:11px;align-items:center;flex-wrap:wrap;}
-.dsm{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
-.dsm-e{background:rgba(34,197,94,.15);color:#86EFAC;border:1px solid rgba(34,197,94,.3);}
-.dsm-m{background:rgba(245,159,24,.15);color:#FDE68A;border:1px solid rgba(245,159,24,.3);}
-.dsm-h{background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.3);}
-.dsm-t{background:rgba(59,130,246,.15);color:#93C5FD;border:1px solid rgba(59,130,246,.3);}
-.dsm-pts{background:rgba(139,92,246,.15);color:#C4B5FD;border:1px solid rgba(139,92,246,.3);}
-
-.qrow{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px;margin-bottom:7px;transition:border-color .2s;}
-.qrow:hover{border-color:rgba(27,110,60,.4);}
-.qrow-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap;}
-.qnum{width:21px;height:21px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:#fff;}
-.qtype-lbl{font-size:11px;color:var(--muted);flex:1;}
-.diff-group{display:flex;gap:3px;}
-.diff-btn{padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);line-height:1;transition:all .15s;}
-.diff-btn.d-easy.on{background:rgba(34,197,94,.2);border-color:#22C55E;color:#86EFAC;}
-.diff-btn.d-mid.on{background:rgba(245,159,24,.2);border-color:#F59E0B;color:#FDE68A;}
-.diff-btn.d-hard.on{background:rgba(239,68,68,.2);border-color:#EF4444;color:#FCA5A5;}
-.qtext{font-size:12px;color:var(--text);line-height:1.55;margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
-.qrow-bot{display:flex;align-items:center;gap:5px;}
-.qmeta span{font-size:11px;color:var(--muted);margin-right:5px;}
-.qact{margin-left:auto;display:flex;gap:3px;}
-.qact-btn{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:4px 7px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;}
-.qact-btn:hover{border-color:var(--green);color:var(--text);}
-.del-btn:hover{border-color:#EF4444!important;color:#FCA5A5!important;}
-.add-q-btn{width:100%;background:rgba(27,110,60,.07);border:1px dashed rgba(27,110,60,.4);border-radius:9px;padding:10px;color:#4ADE80;font-size:12px;cursor:pointer;transition:background .2s;margin-top:5px;}
-.add-q-btn:hover{background:rgba(27,110,60,.15);}
-
-.preview-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:7px;}
-.preview-topbar h3{font-size:13px;font-weight:600;color:var(--yellow);}
-.pbtn-row{display:flex;gap:7px;flex-wrap:wrap;}
-.pbtn{padding:7px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;gap:5px;transition:opacity .2s;}
-.pbtn:hover{opacity:.85;}
-.pbtn-print{background:var(--green);color:#fff;}
-.pbtn-save{background:var(--card2);color:var(--text);border:1px solid var(--border);}
-.pbtn-draft{background:rgba(245,197,24,.15);color:var(--yellow);border:1px solid rgba(245,197,24,.4);}
-.pbtn-draft:hover{background:rgba(245,197,24,.25);}
-
-/* 學生試卷 / 教師評分標準 切換 */
-.preview-mode-switch{display:flex;gap:3px;background:var(--card2);padding:3px;border-radius:9px;border:1px solid var(--border);flex-shrink:0;}
-.pms-btn{padding:6px 11px;border:none;background:none;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;}
-.pms-btn.active{background:#EF4444;color:#fff;}
-.pms-btn:hover:not(.active){color:var(--text);}
-
-/* 試卷預覽 — 恆為白底，不跟 dark mode */
-.preview-paper{background:#fff;color:#111;border-radius:9px;padding:30px 34px;max-width:640px;margin:0 auto;box-shadow:0 4px 20px rgba(0,0,0,.35);}
-.pp-school{font-size:11px;text-align:center;color:#555;margin-bottom:3px;letter-spacing:.3px;}
-.pp-title{font-size:19px;font-weight:800;text-align:center;margin-bottom:3px;}
-.pp-title[contenteditable]{cursor:text;border-radius:5px;transition:background .15s;}
-.pp-title[contenteditable]:hover{background:rgba(59,130,246,.06);}
-.pp-title[contenteditable]:focus{outline:2px dashed #3B82F6;background:#eff6ff;}
-.pp-subtitle{font-size:11px;text-align:center;color:#777;margin-bottom:12px;}
-.pp-info-bar{display:flex;border-top:2px solid #222;border-bottom:1px solid #bbb;padding:8px 0;margin-bottom:16px;}
-.pp-info-bar span{flex:1;font-size:12px;border-right:1px solid #ddd;padding:0 10px;}
-.pp-info-bar span:first-child{padding-left:0;}
-.pp-info-bar span:last-child{border-right:none;}
-.pp-info-bar span b{display:block;font-size:10px;color:#888;font-weight:500;margin-bottom:2px;}
-.pp-q{margin-bottom:14px;}
-.pp-q-hdr{display:flex;align-items:flex-start;gap:7px;}
-.pp-q-num{font-size:13px;font-weight:800;width:22px;flex-shrink:0;padding-top:1px;}
-.pp-q-text{font-size:13px;line-height:1.65;flex:1;}
-.pp-q-mark{font-size:11px;color:#888;white-space:nowrap;padding-top:2px;flex-shrink:0;}
-.pp-q-ans{margin-left:30px;margin-top:7px;}
-.ans-line{border-bottom:1px solid #ccc;height:25px;margin-bottom:5px;}
-.pp-q-scheme{margin-left:30px;margin-top:7px;padding:8px 10px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:4px;}
-.pp-q-scheme p{font-size:11.5px;color:#b91c1c;line-height:1.6;margin-bottom:3px;}
-.pp-q-scheme p:last-child{margin-bottom:0;}
-.diff-pill{display:inline-block;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:800;margin-left:5px;vertical-align:middle;}
-.dp-e{background:#dcfce7;color:#15803d;}.dp-m{background:#fef9c3;color:#78350f;}.dp-h{background:#fee2e2;color:#991b1b;}
-.pp-divider{border:none;border-top:1px dashed #ccc;margin:10px 0;}
-.pp-total{text-align:right;font-size:12px;font-weight:700;border-top:2px solid #222;padding-top:9px;margin-top:5px;}
-.pp-empty{text-align:center;padding:34px;color:#bbb;font-size:13px;}
-
-.toast{position:fixed;bottom:18px;right:18px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 14px;font-size:12px;z-index:300;display:none;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:280px;}
-.toast.show{display:flex;}
-
-::-webkit-scrollbar{width:5px;height:5px;}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-
-/* ══ 手機版 ══ */
-@media(max-width:840px){
-  html,body{height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-  .w{padding:10px;gap:10px;}
-  .topbar h1{font-size:17px;}
-  .filterbar{gap:6px;}
-  .gtab{padding:5px 10px;font-size:12px;}
-
-  /* Master-detail 導航：手機預設只顯示列表 */
-  .sgrid{grid-template-columns:1fr;gap:10px;}
-  .ppanel{display:none;}
-  .ppanel.mob-show{display:block;}
-  .mob-back{display:flex;}
-
-  /* 詳細頁調整 */
-  .pphdr{padding:14px;}
-  .phico{width:44px;height:44px;font-size:21px;}
-  .pptitle h2{font-size:15px;}
-  .igrid{grid-template-columns:1fr 1fr;}
-
-  /* Generator：直向捲動 */
-  .gen-overlay{padding:0;}
-  .gen-modal{border-radius:0;border:none;}
-  .gen-body{grid-template-columns:1fr;display:flex;flex-direction:column;overflow-y:auto;}
-  .gen-left{border-right:none;border-bottom:1px solid var(--border);overflow-y:visible;}
-  .gen-right{overflow-y:visible;}
-  .set-grid{grid-template-columns:1fr;}
-  .set-full{grid-column:auto;}
-
-  /* 試卷預覽 */
-  .preview-paper{padding:16px 12px;}
-  .pp-info-bar{flex-wrap:wrap;}
-  .pp-info-bar span{min-width:48%;border-right:none;padding:4px 5px;}
-
-  /* 上傳 modal */
-  .mrow{grid-template-columns:1fr;}
-}
-@media(max-width:480px){
-  .abtn{padding:10px 6px;}
-  .abtn .ico{font-size:16px;}
-  .abtn p{font-size:11px;}
-  .fbtn{padding:6px 10px;font-size:11px;}
-}
-@media print{
-  .w,.mbg,.toast{display:none!important;}
-  .gen-overlay{position:static!important;background:none!important;padding:0!important;display:block!important;}
-  .gen-modal{border:none!important;display:block!important;}
-  .gen-hdr,.gen-left,.preview-topbar{display:none!important;}
-  .gen-body{display:block!important;}
-  .gen-right{overflow:visible!important;background:none!important;padding:0!important;}
-  .preview-paper{box-shadow:none!important;border-radius:0!important;padding:20px!important;}
+@media(max-width:700px){
+  .sidenav{display:none;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .main{padding:14px;}
+  .upload-preview-box{flex-wrap:wrap;}
 }
 </style>
 </head>
 <body>
-<div class="w">
 
-<!-- ⚠️ DB 依賴提示 -->
-<div id="dbWarn" class="alrt aw" style="display:none">
-  ⚠️ 此頁面必須搭配 db.js 使用，缺少該檔案將無法讀取或寫入任何資料。目前以 DEMO 模式運行。
-</div>
-
-<!-- Topbar -->
-<div class="topbar">
-  <div>
-    <h1>教學資源管理 <span>T-01</span></h1>
-    <p style="font-size:12px;color:var(--muted);margin-top:3px;">香港青少年培育會陳南昌紀念學校</p>
-  </div>
-  <div class="top-right">
-    <span class="dmo" id="dmoBadge">DEMO</span>
-    <span class="conn-dot" id="connDot" style="background:#F59E0B;"></span>
-    <span style="font-size:12px;color:var(--muted);" id="connStatus">db.js 未接駁</span>
-  </div>
-</div>
-
-<!-- Filter bar -->
-<div class="filterbar">
-  <div class="gtabs" id="typeTabs">
-    <button class="gtab active" onclick="filterType('全部',this)">全部</button>
-    <button class="gtab" onclick="filterType('教案',this)">教案</button>
-    <button class="gtab" onclick="filterType('教材',this)">教材</button>
-    <button class="gtab" onclick="filterType('工作紙',this)">工作紙</button>
-    <button class="gtab" onclick="filterType('試卷',this)">試卷</button>
-  </div>
-  <select class="fselect" id="subjectFilter" onchange="applyFilters()">
-    <option value="">所有科目</option>
-    <option>中文</option><option>英文</option><option>數學</option>
-    <option>科學</option><option>歷史</option><option>體育</option>
-  </select>
-  <select class="fselect" id="gradeFilter" onchange="applyFilters()">
-    <option value="">所有年級</option>
-    <option>中一</option><option>中二</option><option>中三</option>
-  </select>
-  <button class="fbtn fbtn-blue" onclick="openGenerator()">📝 出卷生成</button>
-  <button class="fbtn fbtn-purple" onclick="openPdfCheckModal()">🔍 試卷 PDF 格式校對</button>
-  <button class="fbtn fbtn-green" onclick="showUploadModal()">＋ 上傳資源</button>
-</div>
-
-<!-- Main Grid -->
-<div class="sgrid">
-  <div class="slist">
-    <div class="phead">
-      <h3>資源庫</h3>
-      <span style="font-size:11px;color:var(--muted);" id="countLabel">6 項資源</span>
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="ico">👨‍👩‍👧</div>
+      <h1>家長端 <span>P-01</span></h1>
+      <p>香港青少年培育會陳南昌紀念學校</p>
     </div>
-    <div class="sbox">
-      <input type="text" id="searchInput" placeholder="搜尋資源名稱…" oninput="applyFilters()"/>
+    <label class="form-label">選擇家長帳號（Demo）</label>
+    <select class="form-select" id="parentSelect">
+      <option value="0">陳志強（陳大文家長）</option>
+      <option value="1">李國強（李美玲家長）</option>
+      <option value="2">王大偉（王志明家長）</option>
+      <option value="3">張偉明（張美儀家長）</option>
+    </select>
+    <label class="form-label">登入密碼</label>
+    <input class="form-input" type="password" placeholder="輸入密碼（Demo 免填）">
+    <div class="login-hint">
+      <strong>Demo 說明：</strong>每位家長登入後只能查看<strong style="color:#86EFAC">自己子女</strong>的資料，其他學生資料均不可存取。
     </div>
-    <div id="resourceList"></div>
-  </div>
-
-  <div class="ppanel" id="ppanel">
-    <!-- 手機返回按鈕（桌面由 CSS 隱藏） -->
-    <button class="mob-back" onclick="mobileBack()">← 返回列表</button>
-    <div id="detailHdr" class="pphdr hdr-teach">
-      <div class="phico" id="detailIco">📄</div>
-      <div class="pptitle">
-        <h2 id="detailName"></h2>
-        <h3 id="detailSub"></h3>
-        <div class="ppbadges" id="detailBadges"></div>
-      </div>
-    </div>
-    <div class="ptabs">
-      <div class="ptab active" onclick="showTab('info')">詳情</div>
-      <div class="ptab" onclick="showTab('related')">相關資源</div>
-      <div class="ptab" onclick="showTab('log')">共享記錄</div>
-    </div>
-    <div class="tc active" id="tab-info"></div>
-    <div class="tc" id="tab-related"></div>
-    <div class="tc" id="tab-log"></div>
+    <button class="btn-login" onclick="doLogin()">登入家長端</button>
   </div>
 </div>
 
-</div><!-- .w -->
-
-<!-- Upload Modal -->
-<div class="mbg" id="uploadModal">
-  <div class="mbox">
-    <div class="mhd">
-      📤 上傳教學資源
-      <span class="mclose" onclick="hideUploadModal()">✕</span>
+<!-- App -->
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-left">
+      <span class="logo">P-01</span>
+      <span class="header-title">家長端 · Parent Portal</span>
     </div>
-    <div class="mfield">
-      <label>資源名稱</label>
-      <input type="text" id="upName" placeholder="例：中二說明文寫作教案"/>
-    </div>
-    <div class="mrow">
-      <div class="mfield"><label>資源類型</label>
-        <select id="upType"><option>教案</option><option>教材</option><option>工作紙</option></select>
-      </div>
-      <div class="mfield"><label>科目</label>
-        <select id="upSubject"><option>中文</option><option>英文</option><option>數學</option><option>科學</option><option>歷史</option><option>體育</option></select>
-      </div>
-    </div>
-    <div class="mrow">
-      <div class="mfield"><label>年級</label>
-        <select id="upGrade"><option>中一</option><option>中二</option><option>中三</option></select>
-      </div>
-      <div class="mfield"><label>單元</label>
-        <input type="text" id="upUnit" placeholder="例：第三單元"/>
-      </div>
-    </div>
-    <div class="mfield"><label>資源描述</label>
-      <textarea id="upDesc" placeholder="簡述此資源的內容與用途…"></textarea>
-    </div>
-    <div class="mfield">
-      <label>上傳檔案</label>
-      <div class="dropzone" onclick="handleFileSelect()">
-        <div class="dico">📁</div>
-        <p>點擊選擇檔案，或拖放至此</p>
-        <p style="font-size:11px;margin-top:4px;color:var(--muted)">支援 PDF · DOCX · PPTX（最大 20 MB）</p>
-      </div>
-    </div>
-    <div class="mbtn-row">
-      <button class="mbtn mbtn-cancel" onclick="hideUploadModal()">取消</button>
-      <button class="mbtn mbtn-ok" onclick="confirmUpload()">確認上傳</button>
-    </div>
-  </div>
-</div>
-
-<!-- 🔍 PDF 格式校對 Modal -->
-<div class="mbg" id="pdfCheckModal">
-  <div class="mbox" style="max-width:480px;">
-    <div class="mhd">
-      🔍 試卷 PDF 格式自動校對
-      <span class="mclose" onclick="hidePdfCheckModal()">✕</span>
-    </div>
-    <div class="dropzone" onclick="pdfCheckFileSelect()">
-      <div class="dico">📄</div>
-      <p>點擊選擇 PDF 檔案進行格式校對</p>
-      <p style="font-size:11px;margin-top:4px;color:var(--muted)">支援 PDF（最大 20 MB）</p>
-    </div>
-    <button class="mbtn mbtn-ok" style="width:100%;margin-top:10px;padding:10px;" onclick="runPdfCheckDemo()">⚡ 一鍵載入模擬試卷 PDF 檢測</button>
-    <div id="pdfCheckResults" style="margin-top:14px;"></div>
-    <div class="mbtn-row">
-      <button class="mbtn mbtn-cancel" onclick="hidePdfCheckModal()">關閉</button>
-    </div>
-  </div>
-</div>
-
-<!-- ⚠️ 返回資源庫防呆確認 Modal -->
-<div class="mbg" id="returnConfirmModal">
-  <div class="mbox" style="max-width:380px;">
-    <div class="mhd" style="color:#FCA5A5;">⚠️ 未儲存的修改</div>
-    <p style="font-size:13px;line-height:1.75;margin-bottom:18px;">⚠️ 您尚有未儲存的試卷修改，請先儲存後再返回！</p>
-    <div class="mbtn-row">
-      <button class="mbtn mbtn-cancel" onclick="hideReturnConfirmModal()">繼續編輯</button>
-      <button class="mbtn mbtn-ok" onclick="saveDraftAndReturn()">💾 立即儲存並返回</button>
-    </div>
-  </div>
-</div>
-
-<!-- Generator Overlay -->
-<div class="gen-overlay" id="genOverlay">
-  <div class="gen-modal">
-    <div class="gen-hdr">
-      <button class="gen-return-btn" onclick="attemptReturnToLibrary()">← 返回資源庫</button>
-      <span style="font-size:21px;">📝</span>
-      <h2>出卷 <span>/</span> 工作紙生成</h2>
-      <span id="dirtyIndicator" style="display:none;font-size:11px;font-weight:600;color:#FCA5A5;background:rgba(239,68,68,.12);padding:3px 9px;border-radius:20px;border:1px solid rgba(239,68,68,.3);white-space:nowrap;">● 尚有未儲存修改</span>
-      <span style="font-size:11px;color:var(--muted);background:var(--card2);padding:3px 9px;border-radius:20px;border:1px solid var(--border);" id="genBadge">DEMO</span>
-      <div class="gen-hdr-right">
-        <button class="gen-close" onclick="attemptReturnToLibrary()">✕ 關閉</button>
-      </div>
-    </div>
-    <div class="gen-body">
-      <div class="gen-left">
-        <span class="sec-label">📋 試卷設定</span>
-        <div class="set-grid">
-          <div class="sfield set-full">
-            <label>試卷標題</label>
-            <input type="text" id="gTitle" placeholder="例：中二數學第三單元測驗" oninput="markDirty();renderPreview()"/>
-          </div>
-          <div class="sfield">
-            <label>科目</label>
-            <select id="gSubject" onchange="onSubjectChange()">
-              <option>數學</option><option>中文</option><option>英文</option><option>科學</option><option>歷史</option>
-            </select>
-          </div>
-          <div class="sfield">
-            <label>年級</label>
-            <select id="gGrade" onchange="markDirty();renderPreview()">
-              <option>中一</option><option selected>中二</option><option>中三</option>
-            </select>
-          </div>
-          <div class="sfield">
-            <label>班別（選填）</label>
-            <input type="text" id="gClass" placeholder="例：2A" oninput="markDirty();renderPreview()"/>
-          </div>
-          <div class="sfield">
-            <label>作答時間（分鐘）</label>
-            <input type="number" id="gTime" value="45" min="10" max="180" oninput="markDirty();renderPreview()"/>
-          </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="parent-info">
+        <div class="parent-av" id="parentAv">陳</div>
+        <div>
+          <div class="parent-name" id="parentName">陳志強</div>
+          <div class="parent-role">家長帳號</div>
         </div>
-        <span class="sec-label">⚡ 快速預設</span>
-        <div class="preset-row">
-          <button class="preset-btn" onclick="applyPreset([['易','易','易','易'],['易','易']])">全易 (6)</button>
-          <button class="preset-btn" onclick="applyPreset([['易','易'],['中','中'],['難','難']])">均衡 (6)</button>
-          <button class="preset-btn" onclick="applyPreset([['易','易','易'],['中','中','中'],['難','難','難','難']])">考試卷 (10)</button>
-          <button class="preset-btn" onclick="applyPreset([['難','難','難','難','難']])">全難 (5)</button>
-          <button class="preset-btn" onclick="applyPreset([['易'],['中'],['中'],['難']])">精簡 (4)</button>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span class="sec-label" style="margin-bottom:0;">📚 題目列表</span>
-          <span id="qCountLabel" style="color:var(--muted);font-size:11px;"></span>
-        </div>
-        <div id="diffSummary" class="diff-summary"></div>
-        <div id="qRows"></div>
-        <button class="add-q-btn" onclick="addQuestion('中')">＋ 加入題目（預設：中）</button>
       </div>
-      <div class="gen-right">
-        <div class="preview-topbar">
-          <h3>📄 工作紙預覽</h3>
-          <div class="preview-mode-switch">
-            <button class="pms-btn active" id="pmsStudent" onclick="setPreviewMode('student')">👨‍🎓 學生試卷</button>
-            <button class="pms-btn" id="pmsTeacher" onclick="setPreviewMode('teacher')">👩‍🏫 教師評分標準</button>
-          </div>
-          <div class="pbtn-row">
-            <button class="pbtn pbtn-draft" onclick="saveDraft()">💾 暫存草稿</button>
-            <button class="pbtn pbtn-save" onclick="savePDF()">💾 儲存 PDF</button>
-            <button class="pbtn pbtn-print" onclick="doPrint()">🖨 列印</button>
-          </div>
-        </div>
-        <div id="previewPaper"></div>
-      </div>
+      <button class="btn-logout" onclick="doLogout()">登出</button>
+    </div>
+  </div>
+
+  <div class="body-wrap">
+    <div class="sidenav">
+      <div class="nav-label">功能選單</div>
+      <div class="nav-item active" onclick="goPage('overview')"><span class="n-ico">🏠</span>總覽</div>
+      <div class="nav-item" onclick="goPage('attendance')"><span class="n-ico">📋</span>出席記錄</div>
+      <div class="nav-item" onclick="goPage('homework')"><span class="n-ico">📚</span>功課進度</div>
+      <div class="nav-item" onclick="goPage('events')"><span class="n-ico">🗓</span>活動 / 回條</div>
+      <div class="nav-item" onclick="goPage('health')"><span class="n-ico">🏥</span>健康記錄</div>
+      <div class="nav-item" onclick="goPage('leave')"><span class="n-ico">📝</span>請假申請</div>
+      <div class="nav-item" onclick="goPage('notices')"><span class="n-ico">🔔</span>通知中心<span class="nav-badge" id="noticeBadge">3</span></div>
+      <div class="nav-item" onclick="goPage('profile')"><span class="n-ico">👤</span>子女檔案</div>
+    </div>
+
+    <div class="main">
+      <!-- Overview -->
+      <div class="page active" id="page-overview"></div>
+      <!-- Attendance -->
+      <div class="page" id="page-attendance"></div>
+      <!-- Homework -->
+      <div class="page" id="page-homework"></div>
+      <!-- Events -->
+      <div class="page" id="page-events"></div>
+      <!-- Health -->
+      <div class="page" id="page-health"></div>
+      <!-- Leave -->
+      <div class="page" id="page-leave"></div>
+      <!-- Notices -->
+      <div class="page" id="page-notices"></div>
+      <!-- Profile -->
+      <div class="page" id="page-profile"></div>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<div class="toast" id="toast"></div>
 
 <script>
-/* ══════════════════════════════════════
-   DB.JS 接口
-   ─ 有接上 db.js → 正式模式
-   ─ 沒有或 _noDb → DEMO 模式
-══════════════════════════════════════ */
-let _demoMode = false;
-
-const AppDB = {
-  async upload(payload) {
-    if (_demoMode) { showToast('📤 DEMO：請先接駁 db.js 再上傳'); return false; }
-    if (window.DB && window.DB.insert) {
-      try {
-        await window.DB.insert('resources', payload);
-        showToast('✅ 資源已成功上傳');
-        return true;
-      } catch (e) { showToast('❌ 上傳失敗：' + e.message); return false; }
-    }
-    showToast('⚠️ db.js 未提供 insert 方法');
-    return false;
-  },
-  async logAccess(id, action) {
-    if (_demoMode || !window.DB) return;
-    try { window.DB.insert && window.DB.insert('resource_logs', {rid: id, action, ts: new Date().toISOString()}); } catch {}
-  }
-};
-
-/* ══════════════════════════════════════
-   RESOURCE DATA (DEMO)
-══════════════════════════════════════ */
-const subjectColors={'中文':'#EF4444','英文':'#3B82F6','數學':'#8B5CF6','科學':'#22C55E','歷史':'#F59E0B','體育':'#06B6D4'};
-const subjectBg={'中文':'rgba(239,68,68,.2)','英文':'rgba(59,130,246,.2)','數學':'rgba(139,92,246,.2)','科學':'rgba(34,197,94,.2)','歷史':'rgba(245,159,24,.2)','體育':'rgba(6,182,212,.2)'};
-const typeIco={'教案':'📝','教材':'📚','工作紙':'📋','試卷':'📝'};
-const typeHdrCls={'教案':'hdr-teach','教材':'hdr-material','工作紙':'hdr-worksheet','試卷':'hdr-paper'};
-const formatIco={'PDF':'📄','DOCX':'📝','PPTX':'📊'};
-function subjTagCls(s){return{'中文':'tr','英文':'tb','數學':'tp','科學':'tg','歷史':'ty','體育':'tgr'}[s]||'tgr';}
-function typeTagCls(t){return{'教案':'tg','教材':'tb','工作紙':'ty','試卷':'tg'}[t]||'tgr';}
-
-const resources=[
-  {id:'T-2024-001',name:'說明文寫作技巧教案',type:'教案',subject:'中文',grade:'中二',unit:'第三單元',uploader:'陳老師',date:'2026-11-01',size:'2.3 MB',format:'PDF',desc:'涵蓋說明文的結構、語言特點及寫作步驟，附有例文分析及課堂活動設計，適合 55 分鐘課堂使用。',shared:['2A','2B','2C'],tags:['寫作','說明文','語文'],related:[1,4],log:[{user:'李老師',date:'2026-11-05',action:'下載'},{user:'王老師',date:'2026-11-03',action:'查看'},{user:'張老師',date:'2026-10-28',action:'共享到 2C'}]},
-  {id:'T-2024-002',name:'二次方程工作紙（練習一）',type:'工作紙',subject:'數學',grade:'中三',unit:'第二單元',uploader:'黃老師',date:'2026-10-28',size:'1.1 MB',format:'PDF',desc:'含 20 題由易到難的二次方程練習，涵蓋因式分解、公式法及配方法，附答案頁供老師參考。',shared:['3A','3B'],tags:['練習','二次方程','代數'],related:[5,2],log:[{user:'陳老師',date:'2026-11-02',action:'下載'},{user:'劉老師',date:'2026-10-30',action:'查看'}]},
-  {id:'T-2024-003',name:'Reading Comprehension Strategies',type:'教材',subject:'英文',grade:'中一',unit:'Unit 4',uploader:'Miss Chan',date:'2026-10-22',size:'3.7 MB',format:'PPTX',desc:'互動式 PowerPoint，講解閱讀理解三大策略：skimming、scanning 及 inferencing，含即時練習題。',shared:['1A','1B','1C'],tags:['Reading','Comprehension','Strategies'],related:[0,4],log:[{user:'Mr. Wong',date:'2026-11-01',action:'下載'},{user:'Miss Lee',date:'2026-10-25',action:'共享到 1C'}]},
-  {id:'T-2024-004',name:'酸鹼中和實驗工作紙',type:'工作紙',subject:'科學',grade:'中二',unit:'第五單元',uploader:'林老師',date:'2026-10-15',size:'0.9 MB',format:'PDF',desc:'實驗前後均有填寫欄位，包含假設、觀察記錄、數據分析及反思問題，符合 STEM 教育目標。',shared:['2A','2B'],tags:['實驗','酸鹼','STEM'],related:[1,5],log:[{user:'陳老師',date:'2026-10-18',action:'下載'}]},
-  {id:'T-2024-005',name:'清末改革運動教案',type:'教案',subject:'歷史',grade:'中三',unit:'第一單元',uploader:'吳老師',date:'2026-10-10',size:'1.8 MB',format:'DOCX',desc:'以戊戌變法為核心，設計三節課時的教學計劃，包含資料分析題、討論問題及評估建議。',shared:['3A','3B','3C'],tags:['清末','改革','資料分析'],related:[0,2],log:[{user:'黃老師',date:'2026-10-14',action:'查看'},{user:'林老師',date:'2026-10-12',action:'下載'}]},
-  {id:'T-2024-006',name:'函數與圖像互動教材',type:'教材',subject:'數學',grade:'中二',unit:'第四單元',uploader:'黃老師',date:'2026-10-05',size:'5.2 MB',format:'PPTX',desc:'互動式 PowerPoint，含動態圖像演示，學生可即時調整參數觀察函數變化，適合投影課堂使用。',shared:['2A','2B','2C'],tags:['函數','圖像','互動'],related:[1,3],log:[{user:'陳老師',date:'2026-10-10',action:'下載'},{user:'張老師',date:'2026-10-08',action:'共享到 2C'}]}
+// ── Student Data (from D_01) ───────────────────────────
+const PARENTS = [
+  {name:'陳志強', init:'陳', studentIdx:0},
+  {name:'李國強', init:'李', studentIdx:1},
+  {name:'王大偉', init:'王', studentIdx:2},
+  {name:'張偉明', init:'張', studentIdx:3},
 ];
 
-/* ══════════════════════════════════════
-   RESOURCE LIBRARY
-══════════════════════════════════════ */
-let currentType='全部', currentIdx=0;
+const STUDENTS = [
+  {
+    nameChi:'陳大文', nameEng:'Chan Tai Man', cls:'中二 2A', id:'#2024001', year:'2024',
+    gender:'男', dob:'2011-03-15', age:'15 歲',
+    avColor:'rgba(27,110,60,.3)', avText:'#4ADE80', avInit:'陳',
+    badge:{cls:'bo',txt:'✓ 正常跟進'},
+    attendance:{present:42,late:2,absent:1,sick:3,total:48},
+    homework:[
+      {subject:'數學',title:'第三章練習題',due:'2026-11-15',status:'submitted',grade:'A'},
+      {subject:'英文',title:'Reading Comprehension P.12-15',due:'2026-11-14',status:'submitted',grade:'B+'},
+      {subject:'中文',title:'閱讀報告（第二篇）',due:'2026-11-18',status:'pending',grade:'—'},
+      {subject:'科學',title:'實驗報告（酸鹼）',due:'2026-11-12',status:'submitted',grade:'A-'},
+      {subject:'歷史',title:'二戰總結工作紙',due:'2026-11-20',status:'pending',grade:'—'},
+    ],
+    events:[
+      {name:'全港學界游泳比賽',date:'2026-10-22',slip:'submitted',fee:0,feeStatus:'na'},
+      {name:'聖誕聯歡晚會',date:'2026-12-18',slip:'pending',fee:50,feeStatus:'unpaid'},
+      {name:'2026-27 開學典禮',date:'2026-09-01',slip:'submitted',fee:0,feeStatus:'na'},
+    ],
+    health:{cond:['—'],allergy:['—'],sen:'—',iep:'否',notes:'無特別醫療需要'},
+    notices:[
+      {time:'今天 09:00',color:'#EF4444',title:'出席提示',content:'子女今日第三節遲到，請注意。',unread:true},
+      {time:'昨天 14:30',color:'#3B82F6',title:'活動通知',content:'聖誕聯歡晚會回條仍未提交，截止日期為 11 月 20 日。',unread:true},
+      {time:'11-10 10:00',color:'#22C55E',title:'成績更新',content:'數學科第三章練習已批改，成績為 A，表現優秀。',unread:false},
+      {time:'11-08 08:30',color:'#F59E0B',title:'學校通告',content:'11 月 14 日（五）為校內假期，全日停課。',unread:true},
+      {time:'11-05 15:00',color:'#8B5CF6',title:'老師備注',content:'陳大文近期數學表現進步明顯，繼續加油。',unread:false},
+    ],
+    leaveHistory:[
+      {date:'2026-10-16',days:1,reason:'發燒',status:'approved',hasDoc:false,docName:''},
+      {date:'2026-09-20',days:2,reason:'腸胃炎',status:'approved',hasDoc:false,docName:''},
+    ],
+    timeline:[
+      {date:'2026-11-05',color:'#22C55E',title:'出席記錄',detail:'全週出席，無遲到'},
+      {date:'2026-10-28',color:'#F5C518',title:'加分 +3',detail:'積極參與班會討論'},
+      {date:'2026-10-15',color:'#3B82F6',title:'老師備注',detail:'數學小測成績進步，值得鼓勵'},
+    ],
+  },
+  {
+    nameChi:'李美玲', nameEng:'Lee Mei Ling', cls:'中二 2A', id:'#2024002', year:'2024',
+    gender:'女', dob:'2011-07-22', age:'15 歲',
+    avColor:'rgba(59,130,246,.2)', avText:'#93C5FD', avInit:'李',
+    badge:{cls:'bs',txt:'⚑ SEN 學生'},
+    attendance:{present:40,late:4,absent:2,sick:2,total:48},
+    homework:[
+      {subject:'中文',title:'作文：我的夢想',due:'2026-11-14',status:'submitted',grade:'A+'},
+      {subject:'英文',title:'Essay Draft',due:'2026-11-16',status:'submitted',grade:'A'},
+      {subject:'數學',title:'方程式練習',due:'2026-11-18',status:'pending',grade:'—'},
+      {subject:'歷史',title:'歷史分析題',due:'2026-11-19',status:'submitted',grade:'A-'},
+    ],
+    events:[
+      {name:'聖誕聯歡晚會',date:'2026-12-18',slip:'submitted',fee:50,feeStatus:'paid'},
+      {name:'學生會選舉',date:'2026-11-20',slip:'submitted',fee:0,feeStatus:'na'},
+      {name:'2026-27 開學典禮',date:'2026-09-01',slip:'submitted',fee:0,feeStatus:'na'},
+    ],
+    health:{cond:['花粉過敏'],allergy:['花粉'],sen:'讀寫障礙',iep:'是（進行中）',notes:'SEN 學生，每月定期 IEP 評估'},
+    notices:[
+      {time:'今天 10:00',color:'#8B5CF6',title:'IEP 提示',content:'本月 IEP 跟進會議定於 11 月 18 日，請家長出席。',unread:true},
+      {time:'昨天 09:00',color:'#22C55E',title:'成績更新',content:'英文 Essay 批改完成，成績 A，中英文均表現出色。',unread:true},
+      {time:'11-09 14:00',color:'#F59E0B',title:'學校通告',content:'11 月 14 日（五）為校內假期，全日停課。',unread:false},
+      {time:'11-07 11:00',color:'#3B82F6',title:'活動通知',content:'聖誕聯歡晚會費用 HK$50 已確認收訖，謝謝。',unread:true},
+    ],
+    leaveHistory:[
+      {date:'2026-09-15',days:1,reason:'花粉過敏發作',status:'approved',hasDoc:false,docName:''},
+    ],
+    timeline:[
+      {date:'2026-11-03',color:'#8B5CF6',title:'SEN 跟進',detail:'已完成本學期 IEP 評估'},
+      {date:'2026-10-20',color:'#F59E0B',title:'遲到記錄',detail:'早上第一節遲到 10 分鐘'},
+      {date:'2026-10-01',color:'#F5C518',title:'加分 +5',detail:'代表學校參加作文比賽'},
+    ],
+  },
+  {
+    nameChi:'王志明', nameEng:'Wong Chi Ming', cls:'中三 3B', id:'#2023015', year:'2023',
+    gender:'男', dob:'2010-11-08', age:'16 歲',
+    avColor:'rgba(139,92,246,.2)', avText:'#C4B5FD', avInit:'王',
+    badge:{cls:'bs',txt:'⚑ 需重點跟進'},
+    attendance:{present:34,late:5,absent:6,sick:3,total:48},
+    homework:[
+      {subject:'數學',title:'聯立方程練習',due:'2026-11-13',status:'submitted',grade:'A'},
+      {subject:'科學',title:'物理實驗報告',due:'2026-11-15',status:'missing',grade:'—'},
+      {subject:'中文',title:'閱讀理解',due:'2026-11-17',status:'pending',grade:'—'},
+      {subject:'英文',title:'Listening Exercise',due:'2026-11-12',status:'missing',grade:'—'},
+      {subject:'歷史',title:'工作紙第五章',due:'2026-11-18',status:'pending',grade:'—'},
+    ],
+    events:[
+      {name:'全港學界游泳比賽',date:'2026-10-22',slip:'submitted',fee:0,feeStatus:'na'},
+      {name:'聖誕聯歡晚會',date:'2026-12-18',slip:'pending',fee:50,feeStatus:'unpaid'},
+    ],
+    health:{cond:['哮喘'],allergy:['塵蟎'],sen:'專注力不足（ADHD）',iep:'是（進行中）',notes:'哮喘噴劑存放校護室，ADHD 每兩週社工跟進'},
+    notices:[
+      {time:'今天 08:00',color:'#EF4444',title:'出席警示',content:'子女本月出席率跌至 70%，請關注並與班主任聯絡。',unread:true},
+      {time:'昨天 16:00',color:'#EF4444',title:'功課未交',content:'英文 Listening Exercise 逾期未交，請督促完成。',unread:true},
+      {time:'11-10 10:00',color:'#8B5CF6',title:'社工跟進',content:'本月社工面談定於 11 月 17 日，請確認出席。',unread:true},
+      {time:'11-08 09:00',color:'#F59E0B',title:'行為記錄',content:'上課使用手機，已扣分 -2，請家長留意。',unread:false},
+    ],
+    leaveHistory:[
+      {date:'2026-11-04',days:1,reason:'無故缺席',status:'rejected',hasDoc:false,docName:''},
+      {date:'2026-10-10',days:2,reason:'哮喘發作',status:'approved',hasDoc:false,docName:''},
+    ],
+    timeline:[
+      {date:'2026-11-04',color:'#EF4444',title:'缺席記錄',detail:'無故缺席，家長已聯絡'},
+      {date:'2026-10-30',color:'#EF4444',title:'扣分 -2',detail:'上課使用手機'},
+      {date:'2026-10-12',color:'#3B82F6',title:'社工跟進',detail:'家庭情況需持續關注'},
+    ],
+  },
+  {
+    nameChi:'張美儀', nameEng:'Cheung Mei Yi', cls:'中一 1C', id:'#2025003', year:'2025',
+    gender:'女', dob:'2012-05-30', age:'14 歲',
+    avColor:'rgba(245,197,24,.2)', avText:'#FDE68A', avInit:'張',
+    badge:{cls:'bo',txt:'✓ 正常跟進'},
+    attendance:{present:46,late:0,absent:0,sick:2,total:48},
+    homework:[
+      {subject:'中文',title:'作文第三篇',due:'2026-11-13',status:'submitted',grade:'A+'},
+      {subject:'英文',title:'Grammar Exercise P.8',due:'2026-11-15',status:'submitted',grade:'A'},
+      {subject:'數學',title:'應用題練習',due:'2026-11-17',status:'pending',grade:'—'},
+      {subject:'科學',title:'觀察記錄工作紙',due:'2026-11-14',status:'submitted',grade:'A-'},
+    ],
+    events:[
+      {name:'科學博物館參觀',date:'2026-11-14',slip:'submitted',fee:60,feeStatus:'paid'},
+      {name:'聖誕聯歡晚會',date:'2026-12-18',slip:'submitted',fee:50,feeStatus:'paid'},
+      {name:'2026-27 開學典禮',date:'2026-09-01',slip:'submitted',fee:0,feeStatus:'na'},
+    ],
+    health:{cond:['1型糖尿病'],allergy:['—'],sen:'—',iep:'否',notes:'糖尿病需定時監測血糖，低血糖急救用品存放班房'},
+    notices:[
+      {time:'今天 09:30',color:'#22C55E',title:'成績更新',content:'中文作文獲全級最高分，老師特別表揚。',unread:true},
+      {time:'昨天 14:00',color:'#3B82F6',title:'活動通知',content:'科學博物館參觀費用 HK$60 已確認收訖。',unread:false},
+      {time:'11-10 10:00',color:'#F97316',title:'健康提示',content:'今天午飯後血糖監測記錄已更新，請查看。',unread:true},
+      {time:'11-08 08:30',color:'#F59E0B',title:'學校通告',content:'11 月 14 日為科學博物館參觀日，請帶備工作紙。',unread:false},
+    ],
+    leaveHistory:[
+      {date:'2026-10-05',days:3,reason:'流感',status:'approved',hasDoc:false,docName:''},
+    ],
+    timeline:[
+      {date:'2026-11-06',color:'#F5C518',title:'加分 +4',detail:'中文作文獲全級最高分'},
+      {date:'2026-10-25',color:'#22C55E',title:'出席記錄',detail:'本月全勤'},
+      {date:'2026-10-10',color:'#3B82F6',title:'健康備注',detail:'糖尿病需定時監測血糖'},
+    ],
+  },
+];
 
-function applyFilters(){
-  const search=document.getElementById('searchInput').value.toLowerCase();
-  const subj=document.getElementById('subjectFilter').value;
-  const grade=document.getElementById('gradeFilter').value;
-  const filtered=resources.filter(r=>(currentType==='全部'||r.type===currentType)&&(r.name.toLowerCase().includes(search)||r.subject.includes(search))&&(!subj||r.subject===subj)&&(!grade||r.grade===grade));
-  renderList(filtered);
+let currentParent = null;
+let currentStudent = null;
+let currentPage = 'overview';
+
+// ── Login ─────────────────────────────────────────────
+function doLogin() {
+  const idx = parseInt(document.getElementById('parentSelect').value);
+  currentParent = PARENTS[idx];
+  currentStudent = STUDENTS[currentParent.studentIdx];
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('parentAv').textContent = currentParent.init;
+  document.getElementById('parentAv').style.background = currentStudent.avColor;
+  document.getElementById('parentAv').style.color = currentStudent.avText;
+  document.getElementById('parentName').textContent = currentParent.name;
+  const unread = currentStudent.notices.filter(n=>n.unread).length;
+  document.getElementById('noticeBadge').textContent = unread;
+  document.getElementById('noticeBadge').style.display = unread ? 'inline' : 'none';
+  goPage('overview');
+  showToast('歡迎，' + currentParent.name);
 }
 
-function renderList(list){
-  document.getElementById('countLabel').textContent=list.length+' 項資源';
-  const el=document.getElementById('resourceList');
-  if(!list.length){el.innerHTML='<div style="padding:28px;text-align:center;color:var(--muted);font-size:13px;">沒有符合條件的資源</div>';return;}
-  el.innerHTML=list.map(r=>{
-    const ri=resources.indexOf(r);
-    return`<div class="ritem${ri===currentIdx?' active':''}" onclick="showResource(${ri})">
-      <div class="rico" style="background:${subjectBg[r.subject]}">${typeIco[r.type]}</div>
-      <div class="ri">
-        <h4>${r.name}</h4>
-        <p>${r.grade} · ${r.unit} · ${r.uploader}</p>
-        <div class="rtags">
-          <span class="tag ${subjTagCls(r.subject)}" style="font-size:10px;padding:2px 7px;">${r.subject}</span>
-          <span class="tag ${typeTagCls(r.type)}" style="font-size:10px;padding:2px 7px;">${r.type}</span>
-          <span class="tag tgr" style="font-size:10px;padding:2px 7px;">${r.format}</span>
+function doLogout() {
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('app').classList.remove('show');
+  currentParent = null; currentStudent = null;
+  selectedFile = null; selectedFileDataUrl = null;
+}
+
+// ── Navigation ────────────────────────────────────────
+function goPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pages = ['overview','attendance','homework','events','health','leave','notices','profile'];
+  const navItems = document.querySelectorAll('.nav-item');
+  const idx = pages.indexOf(page);
+  if (navItems[idx]) navItems[idx].classList.add('active');
+  const renders = {
+    overview: renderOverview, attendance: renderAttendance,
+    homework: renderHomework, events: renderEvents,
+    health: renderHealth, leave: renderLeave,
+    notices: renderNotices, profile: renderProfile,
+  };
+  if (renders[page]) renders[page]();
+}
+
+// ── Student Hero ───────────────────────────────────────
+function heroHTML() {
+  const s = currentStudent;
+  return `
+  <div class="stu-hero">
+    <div class="stu-av" style="color:${s.avText}">${s.avInit}</div>
+    <div class="stu-info">
+      <h2>${s.nameChi}</h2>
+      <h3>${s.nameEng}</h3>
+      <div class="stu-badges">
+        <span class="bdg bc">${s.cls}</span>
+        <span class="bdg bi">${s.id}</span>
+        <span class="bdg bi">${s.year} 入學</span>
+        <span class="bdg ${s.badge.cls}">${s.badge.txt}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Overview ───────────────────────────────────────────
+function renderOverview() {
+  const s = currentStudent;
+  const att = s.attendance;
+  const attRate = Math.round(att.present / att.total * 100);
+  const hwDone = s.homework.filter(h=>h.status==='submitted').length;
+  const hwTotal = s.homework.length;
+  const evtPending = s.events.filter(e=>e.slip==='pending').length;
+  const unread = s.notices.filter(n=>n.unread).length;
+
+  document.getElementById('page-overview').innerHTML = heroHTML() + `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-val" style="color:${attRate>=90?'#22C55E':attRate>=75?'#F59E0B':'#EF4444'}">${attRate}%</div>
+        <div class="stat-lbl">本月出席率</div>
+        <div class="stat-sub" style="color:var(--muted)">${att.present} / ${att.total} 天</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:#3B82F6">${hwDone}/${hwTotal}</div>
+        <div class="stat-lbl">功課完成</div>
+        <div class="stat-sub" style="color:var(--muted)">未完成 ${hwTotal-hwDone} 份</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:${evtPending>0?'#F97316':'#22C55E'}">${evtPending}</div>
+        <div class="stat-lbl">回條待交</div>
+        <div class="stat-sub" style="color:var(--muted)">${s.events.length} 個活動</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" style="color:${unread>0?'#EF4444':'#22C55E'}">${unread}</div>
+        <div class="stat-lbl">未讀通知</div>
+        <div class="stat-sub" style="color:var(--muted)">點擊查看</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🕐 最近動態</div>
+      <div class="tl">
+        ${s.timeline.map(t=>`
+        <div class="tli">
+          <div class="tldot" style="background:${t.color}"></div>
+          <div class="tldate">${t.date}</div>
+          <div class="tlcard"><h4 style="color:${t.color}">${t.title}</h4><p>${t.detail}</p></div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🔔 最新通知</div>
+      ${s.notices.slice(0,3).map(n=>`
+      <div class="notice-item">
+        <div class="notice-dot" style="background:${n.color}"></div>
+        <div class="notice-time">${n.time}</div>
+        <div class="notice-content">
+          <h4>${n.title}${n.unread?'<span class="notice-unread">NEW</span>':''}</h4>
+          <p>${n.content}</p>
         </div>
+      </div>`).join('')}
+      <div style="margin-top:12px;text-align:center;">
+        <button class="btn btn-outline" onclick="goPage('notices')" style="font-size:12px;">查看全部通知</button>
       </div>
     </div>`;
+}
+
+// ── 共用：請假狀態 pill 對應 ─────────────────────────────
+function leaveStatusPill(status) {
+  const map = {
+    approved:    {cls:'p-green',  txt:'已批准'},
+    rejected:    {cls:'p-red',    txt:'未批准'},
+    pending:     {cls:'p-yellow', txt:'審批中'},
+    pending_doc: {cls:'p-blue',   txt:'⏳ 待班主任批核（已附醫生紙）'},
+  };
+  return map[status] || map.pending;
+}
+
+// ── Attendance ─────────────────────────────────────────
+function renderAttendance() {
+  const s = currentStudent;
+  const att = s.attendance;
+  const attRate = Math.round(att.present / att.total * 100);
+  const r = 54, cx = 70, cy = 70;
+  const circ = 2 * Math.PI * r;
+  const presentPct = att.present / att.total;
+  const latePct    = att.late / att.total;
+  const sickPct    = att.sick / att.total;
+  const absentPct  = att.absent / att.total;
+
+  function arc(pct, offset, color) {
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="12"
+      stroke-dasharray="${pct*circ} ${circ}"
+      stroke-dashoffset="${-offset*circ}"
+      stroke-linecap="butt" transform="rotate(-90 ${cx} ${cy})"/>`;
+  }
+
+  const warnHTML = attRate < 80 ? `<div class="alert-box"><div>⚠️</div><p>子女本月出席率為 ${attRate}%，低於學校要求（80%），請注意。</p></div>` : '';
+
+  document.getElementById('page-attendance').innerHTML = heroHTML() + warnHTML + `
+    <div class="card">
+      <div class="sec-title">📊 本月出席概況</div>
+      <div class="att-ring-wrap">
+        <svg class="ring-svg" width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="12"/>
+          ${arc(presentPct, 0, '#22C55E')}
+          ${arc(latePct, presentPct, '#F59E0B')}
+          ${arc(sickPct, presentPct+latePct, '#3B82F6')}
+          ${arc(absentPct, presentPct+latePct+sickPct, '#EF4444')}
+          <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" fill="var(--text)" font-size="20" font-weight="800">${attRate}%</text>
+          <text x="${cx}" y="${cy+18}" text-anchor="middle" fill="var(--muted)" font-size="10">出席率</text>
+        </svg>
+        <div class="att-legend">
+          ${[['#22C55E','出席',att.present],['#F59E0B','遲到',att.late],['#3B82F6','病假',att.sick],['#EF4444','缺席',att.absent]].map(([c,l,v])=>`
+          <div class="att-leg-row">
+            <div class="att-leg-dot" style="background:${c}"></div>
+            <div class="att-leg-label">${l}</div>
+            <div class="att-leg-val" style="color:${c}">${v} 天</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📋 請假記錄</div>
+      <table class="t-table">
+        <thead><tr><th>日期</th><th>原因</th><th>天數</th><th>狀態</th></tr></thead>
+        <tbody>
+          ${s.leaveHistory.map(l=>`
+          <tr>
+            <td>${l.date}</td>
+            <td>${l.reason}</td>
+            <td>${l.days} 天</td>
+            <td><span class="pill ${leaveStatusPill(l.status).cls}">${leaveStatusPill(l.status).txt}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="margin-top:14px;">
+        <button class="btn btn-green" onclick="goPage('leave')">＋ 新增請假申請</button>
+      </div>
+    </div>`;
+}
+
+// ── Homework ───────────────────────────────────────────
+function renderHomework() {
+  const s = currentStudent;
+  const statusMap = {submitted:{cls:'p-green',txt:'已交'},pending:{cls:'p-yellow',txt:'待交'},missing:{cls:'p-red',txt:'未交'}};
+
+  document.getElementById('page-homework').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">📚 功課進度</div>
+      <table class="t-table">
+        <thead><tr><th>科目</th><th>功課</th><th>截止日期</th><th>狀態</th><th>成績</th></tr></thead>
+        <tbody>
+          ${s.homework.map(h=>`
+          <tr>
+            <td><span class="pill p-blue">${h.subject}</span></td>
+            <td style="font-size:12px">${h.title}</td>
+            <td style="color:var(--muted)">${h.due}</td>
+            <td><span class="pill ${statusMap[h.status].cls}">${statusMap[h.status].txt}</span></td>
+            <td style="font-weight:700;color:${h.grade==='—'?'var(--muted)':h.grade.startsWith('A')?'#86EFAC':'#FDE68A'}">${h.grade}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ── Events ─────────────────────────────────────────────
+function renderEvents() {
+  const s = currentStudent;
+
+  document.getElementById('page-events').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">🗓 活動 / 回條 / 費用</div>
+      <table class="t-table">
+        <thead><tr><th>活動</th><th>日期</th><th>回條</th><th>費用</th><th>繳費</th></tr></thead>
+        <tbody>
+          ${s.events.map((e,i)=>`
+          <tr>
+            <td style="font-weight:600">${e.name}</td>
+            <td style="color:var(--muted)">${e.date}</td>
+            <td>
+              <span class="pill ${e.slip==='submitted'?'p-green':'p-orange'}" style="cursor:${e.slip==='pending'?'pointer':'default'}"
+                onclick="${e.slip==='pending'?`submitSlip(${i})`:''}">
+                ${e.slip==='submitted'?'✓ 已交':'待交 →'}
+              </span>
+            </td>
+            <td>${e.fee>0?'HK$'+e.fee:'免費'}</td>
+            <td>${e.feeStatus==='na'?'<span class="pill p-gray">不適用</span>':
+                 e.feeStatus==='paid'?'<span class="pill p-green">已繳</span>':
+                 '<span class="pill p-red">未繳</span>'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px;">點擊「待交 →」可直接確認回條</p>
+    </div>`;
+}
+
+function submitSlip(idx) {
+  currentStudent.events[idx].slip = 'submitted';
+  showToast('回條已確認提交 ✓');
+  renderEvents();
+}
+
+// ── Health ─────────────────────────────────────────────
+function renderHealth() {
+  const s = currentStudent;
+  document.getElementById('page-health').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">🏥 健康狀況</div>
+      <div class="igrid" style="margin-bottom:16px">
+        <div class="ic"><label>已知病歷</label>${s.health.cond.map(c=>`<span class="tag ${c==='—'?'tgr':'tr'}">${c}</span>`).join('')}</div>
+        <div class="ic"><label>過敏</label>${s.health.allergy.map(a=>`<span class="tag ${a==='—'?'tgr':'tr'}">${a}</span>`).join('')}</div>
+        <div class="ic"><label>SEN</label><span class="tag ${s.health.sen==='—'?'tgr':'tb'}">${s.health.sen}</span></div>
+        <div class="ic"><label>IEP</label><span class="tag ${s.health.iep==='否'?'tgr':'tg'}">${s.health.iep}</span></div>
+      </div>
+      <div style="background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">學校備注</div>
+        <p style="font-size:13px;line-height:1.65">${s.health.notes}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📋 健康事件記錄（近期）</div>
+      <div class="tl">
+        ${s.timeline.filter(t=>t.title.includes('健康')||t.title.includes('SEN')).length
+          ? s.timeline.filter(t=>t.title.includes('健康')||t.title.includes('SEN')).map(t=>`
+          <div class="tli">
+            <div class="tldot" style="background:${t.color}"></div>
+            <div class="tldate">${t.date}</div>
+            <div class="tlcard"><h4 style="color:${t.color}">${t.title}</h4><p>${t.detail}</p></div>
+          </div>`).join('')
+          : '<p style="font-size:13px;color:var(--muted)">近期無健康事件記錄</p>'}
+      </div>
+    </div>`;
+}
+
+// ── Leave（新增：醫生證明書上傳 + 提交後狀態閉環） ──────
+let selectedFile = null;
+let selectedFileDataUrl = null;
+
+// 模擬醫生紙（SVG data URL，純前端生成，無需外部圖片）
+const MOCK_DOC_DATAURL = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220">
+<rect width="320" height="220" fill="#ffffff"/>
+<rect x="10" y="10" width="300" height="200" fill="none" stroke="#999999" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="160" y="45" font-size="17" text-anchor="middle" fill="#222222" font-family="sans-serif" font-weight="bold">醫生證明書</text>
+<text x="160" y="65" font-size="10" text-anchor="middle" fill="#666666" font-family="sans-serif">Medical Certificate (Demo)</text>
+<line x1="30" y1="80" x2="290" y2="80" stroke="#dddddd" stroke-width="1"/>
+<text x="30" y="100" font-size="11" fill="#444444" font-family="sans-serif">診斷：急性上呼吸道感染</text>
+<text x="30" y="122" font-size="11" fill="#444444" font-family="sans-serif">建議休息日數：3 天</text>
+<text x="30" y="144" font-size="11" fill="#444444" font-family="sans-serif">診症日期：2026-11-09</text>
+<text x="30" y="166" font-size="11" fill="#444444" font-family="sans-serif">醫生簽署：___________</text>
+<text x="160" y="200" font-size="9" text-anchor="middle" fill="#aaaaaa" font-family="sans-serif">此為模擬文件，僅供系統演示使用</text>
+</svg>`);
+
+function renderLeave() {
+  const s = currentStudent;
+  document.getElementById('page-leave').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">📝 新增請假申請</div>
+      <div class="leave-form">
+        <div class="form-row">
+          <div>
+            <label class="form-label">請假日期</label>
+            <input class="form-input" id="leaveDate" type="date" value="${new Date().toISOString().slice(0,10)}">
+          </div>
+          <div>
+            <label class="form-label">天數</label>
+            <input class="form-input" id="leaveDays" type="number" min="1" max="30" value="1">
+          </div>
+        </div>
+
+        <label class="form-label">請假原因（病假／事假）</label>
+        <input class="form-input" id="leaveReason" placeholder="例：發燒、家庭事務...">
+
+        <label class="form-label">上傳醫生證明書／相關證明（支援手機拍照或 PDF）</label>
+        <div id="uploadDropzone" class="upload-dropzone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-ico">📎</div>
+          <div class="upload-text">點擊上傳檔案<br><span style="color:var(--muted);font-size:11px">支援圖片拍照 / PDF，最大 10MB</span></div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*,.pdf" style="display:none" onchange="handleFileSelect(event)">
+        <div id="uploadPreviewBox" class="upload-preview-box" style="display:none;">
+          <div id="uploadPreviewInner" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;"></div>
+          <button class="btn btn-outline" style="font-size:11px;padding:6px 10px;flex-shrink:0;" onclick="removeFile()">✕ 移除重選</button>
+        </div>
+        <button class="btn btn-outline upload-mock-btn" style="font-size:11px;" onclick="loadMockDoc()">🩺 一鍵載入模擬醫生紙（Demo）</button>
+
+        <label class="form-label">備註（可選）</label>
+        <input class="form-input" id="leaveNote" placeholder="例：已預約醫生、會提供醫生證明...">
+
+        <div style="display:flex;gap:10px;margin-top:4px;">
+          <button class="btn btn-green" onclick="submitLeave()">提交申請</button>
+          <button class="btn btn-outline" onclick="resetLeaveForm()">清除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📋 請假紀錄列表</div>
+      <table class="t-table">
+        <thead><tr><th>日期</th><th>原因</th><th>天數</th><th>證明文件</th><th>狀態</th></tr></thead>
+        <tbody id="leaveHistBody">
+          ${renderLeaveRows(s.leaveHistory)}
+        </tbody>
+      </table>
+    </div>`;
+  renderFilePreview();
+}
+
+function renderLeaveRows(list) {
+  return list.map(l=>{
+    const st = leaveStatusPill(l.status);
+    const docCell = l.hasDoc
+      ? `<span class="doc-chip">📎 ${l.docName || '證明文件'}</span>`
+      : '<span style="color:var(--muted);font-size:12px;">—</span>';
+    const hint = l.status === 'pending_doc'
+      ? `<div class="leave-note-hint">批核後將自動更新考勤紀錄並歸檔至學生健康檔案</div>`
+      : '';
+    return `
+    <tr>
+      <td>${l.date}</td>
+      <td>${l.reason}</td>
+      <td>${l.days} 天</td>
+      <td>${docCell}</td>
+      <td><span class="pill ${st.cls}">${st.txt}</span>${hint}</td>
+    </tr>`;
   }).join('');
 }
 
-function showResource(i){
-  const check=resources[i];
-  // 若為老師自訂的「試卷」資源，點擊直接進入出卷模式繼續編輯
-  if(check.type==='試卷' && check._paperData){
-    currentIdx=i;
-    openGeneratorForEdit(check.id);
+// 真實檔案選擇
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('⚠️ 檔案過大，請選擇少於 10MB 的檔案');
+    e.target.value = '';
     return;
   }
-  currentIdx=i;
-  const r=resources[i];
-  document.getElementById('detailHdr').className='pphdr '+typeHdrCls[r.type];
-  document.getElementById('detailIco').textContent=formatIco[r.format]||'📄';
-  document.getElementById('detailName').textContent=r.name;
-  document.getElementById('detailSub').textContent=`${r.subject} · ${r.grade} · ${r.unit}`;
-  document.getElementById('detailBadges').innerHTML=`<span class="bdg bc">${r.type}</span><span class="bdg bi">${r.id}</span><span class="bdg by">${r.format} · ${r.size}</span><span class="bdg bi">${r.uploader}</span>`;
-  document.getElementById('tab-info').innerHTML=`
-    <div class="igrid">
-      <div class="ic"><label>資源編號</label><p>${r.id}</p></div>
-      <div class="ic"><label>年級</label><p>${r.grade}</p></div>
-      <div class="ic"><label>單元</label><p>${r.unit}</p></div>
-      <div class="ic"><label>科目</label><p style="color:${subjectColors[r.subject]}">${r.subject}</p></div>
-      <div class="ic"><label>格式</label><p>${r.format}</p></div>
-      <div class="ic"><label>大小</label><p>${r.size}</p></div>
-    </div>
-    <div class="ic" style="margin-bottom:13px;"><label>資源描述</label><p style="font-size:13px;line-height:1.65;margin-top:5px;">${r.desc}</p></div>
-    <div class="ccard"><div class="stitle">🏷 關鍵詞標籤</div>${r.tags.map(t=>`<span class="tag tgr">${t}</span>`).join('')}</div>
-    <div class="ccard"><div class="stitle">📢 已共享班別</div>${r.shared.map(c=>`<span class="tag tg">${c}</span>`).join('')}</div>
-    <div class="action-btns">
-      <div class="abtn" onclick="handleDownload('${r.id}')"><div class="ico">⬇️</div><p>下載檔案</p></div>
-      <div class="abtn" onclick="handleShare('${r.id}')"><div class="ico">📤</div><p>共享至班別</p></div>
-      <div class="abtn" onclick="handleEdit('${r.id}')"><div class="ico">✏️</div><p>編輯資料</p></div>
+  selectedFile = file;
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = ev => { selectedFileDataUrl = ev.target.result; renderFilePreview(); };
+    reader.readAsDataURL(file);
+  } else {
+    selectedFileDataUrl = null; // PDF 等非圖片不產生縮圖
+    renderFilePreview();
+  }
+}
+
+// 依目前 selectedFile 狀態刷新上傳區塊 UI
+function renderFilePreview() {
+  const dropzone = document.getElementById('uploadDropzone');
+  const box = document.getElementById('uploadPreviewBox');
+  const inner = document.getElementById('uploadPreviewInner');
+  if (!dropzone || !box || !inner) return; // 目前不在請假頁面
+
+  if (!selectedFile) {
+    dropzone.style.display = 'flex';
+    box.style.display = 'none';
+    return;
+  }
+
+  dropzone.style.display = 'none';
+  box.style.display = 'flex';
+
+  const isPdf = (selectedFile.type === 'application/pdf') || /\.pdf$/i.test(selectedFile.name);
+  const sizeKB = selectedFile.size / 1024;
+  const sizeTxt = sizeKB > 1024 ? (sizeKB/1024).toFixed(2) + ' MB' : sizeKB.toFixed(1) + ' KB';
+
+  const thumbHTML = (selectedFileDataUrl && !isPdf)
+    ? `<img src="${selectedFileDataUrl}" class="upload-thumb-img">`
+    : `<div class="upload-thumb-icon">${isPdf ? '📄' : '🖼'}</div>`;
+
+  inner.innerHTML = `
+    ${thumbHTML}
+    <div class="upload-file-info">
+      <div class="upload-file-name">${selectedFile.name}</div>
+      <div class="upload-file-size">${sizeTxt}${selectedFile._mock ? ' · 模擬檔案' : ''}</div>
     </div>`;
-  document.getElementById('tab-related').innerHTML=`<div class="stitle">🔗 相關資源</div>${r.related.map(ri=>{
-    const rel=resources[ri];
-    return`<div class="relcard" onclick="showResource(${ri})">
-      <div class="relcard-ico" style="background:${subjectBg[rel.subject]}">${typeIco[rel.type]}</div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;margin-bottom:2px;">${rel.name}</div>
-        <div style="font-size:11px;color:var(--muted);">${rel.subject} · ${rel.grade} · ${rel.unit}</div>
-        <div style="margin-top:5px;">
-          <span class="tag ${subjTagCls(rel.subject)}" style="font-size:10px;padding:2px 7px;">${rel.subject}</span>
-          <span class="tag ${typeTagCls(rel.type)}" style="font-size:10px;padding:2px 7px;">${rel.type}</span>
+}
+
+// 移除重選
+function removeFile() {
+  selectedFile = null;
+  selectedFileDataUrl = null;
+  const fi = document.getElementById('fileInput');
+  if (fi) fi.value = '';
+  renderFilePreview();
+}
+
+// 一鍵載入模擬醫生紙（方便演示，無需真實拍照）
+function loadMockDoc() {
+  selectedFile = { name: '醫生證明書_模擬.jpg', size: 186368, type: 'image/jpeg', _mock: true };
+  selectedFileDataUrl = MOCK_DOC_DATAURL;
+  renderFilePreview();
+  showToast('🩺 已載入模擬醫生紙');
+}
+
+// 清除表單（含移除已選檔案）
+function resetLeaveForm() {
+  selectedFile = null;
+  selectedFileDataUrl = null;
+  renderLeave();
+}
+
+// 提交請假申請 → 狀態閉環
+function submitLeave() {
+  const reason = document.getElementById('leaveReason').value.trim();
+  if (!reason) { showToast('請填寫請假原因'); return; }
+
+  const hasDoc = !!selectedFile;
+
+  currentStudent.leaveHistory.unshift({
+    date: document.getElementById('leaveDate').value,
+    days: parseInt(document.getElementById('leaveDays').value) || 1,
+    reason,
+    status: hasDoc ? 'pending_doc' : 'pending',
+    hasDoc,
+    docName: hasDoc ? selectedFile.name : '',
+  });
+
+  showToast(hasDoc
+    ? '✅ 請假申請已提交（已附醫生證明），等待班主任批核'
+    : '請假申請已提交，等待老師批核 ✓');
+
+  selectedFile = null;
+  selectedFileDataUrl = null;
+  renderLeave();
+}
+
+// ── Notices ────────────────────────────────────────────
+function renderNotices() {
+  const s = currentStudent;
+  s.notices.forEach(n => n.unread = false);
+  document.getElementById('noticeBadge').style.display = 'none';
+
+  document.getElementById('page-notices').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">🔔 全部通知</div>
+      ${s.notices.map(n=>`
+      <div class="notice-item">
+        <div class="notice-dot" style="background:${n.color}"></div>
+        <div class="notice-time">${n.time}</div>
+        <div class="notice-content">
+          <h4 style="color:${n.color}">${n.title}</h4>
+          <p>${n.content}</p>
         </div>
-      </div>
-      <span style="color:var(--muted);font-size:18px;padding-left:8px;">›</span>
-    </div>`;
-  }).join('')}`;
-  document.getElementById('tab-log').innerHTML=`
-    <div class="stitle">📋 共享 / 存取記錄</div>
-    <div class="ccard" style="margin-bottom:13px;">${r.log.map(l=>`
-      <div class="logrow">
-        <div class="logav">${l.user[0]}</div>
-        <div class="loginfo"><h4>${l.user}</h4><p>${l.date}</p></div>
-        <span class="tag ${l.action.includes('下載')?'tg':l.action.includes('共享')?'tb':'tgr'}">${l.action}</span>
       </div>`).join('')}
-    </div>
-    <div class="ccard">
-      <div class="crow"><label>上傳者</label><span>${r.uploader}</span></div>
-      <div class="crow"><label>上傳日期</label><span>${r.date}</span></div>
-      <div class="crow"><label>存取次數</label><span>${r.log.length} 次</span></div>
     </div>`;
-  showTab('info');
-  applyFilters();
-  AppDB.logAccess(r.id, 'view');
-  // 手機：切換至詳情視圖
-  if(window.innerWidth<=840){
-    document.getElementById('ppanel').classList.add('mob-show');
-    document.getElementById('ppanel').scrollIntoView({behavior:'smooth',block:'start'});
-  }
 }
 
-function mobileBack(){
-  document.getElementById('ppanel').classList.remove('mob-show');
-}
-
-function handleDownload(id){
-  AppDB.logAccess(id,'download');
-  if(_demoMode){showToast('⬇️ DEMO：下載功能待接駁 db.js');return;}
-  showToast('⬇️ 準備下載中…');
-}
-function handleShare(id){
-  if(_demoMode){showToast('📤 DEMO：共享功能待接駁 db.js');return;}
-  showToast('📤 共享功能開發中');
-}
-function handleEdit(id){
-  if(_demoMode){showToast('✏️ DEMO：編輯功能待接駁 db.js');return;}
-  showToast('✏️ 編輯功能開發中');
-}
-
-function showTab(name){
-  const tabs=['info','related','log'];
-  document.querySelectorAll('.ptab').forEach((el,i)=>el.classList.toggle('active',tabs[i]===name));
-  document.querySelectorAll('.tc').forEach(el=>el.classList.remove('active'));
-  document.getElementById('tab-'+name).classList.add('active');
-}
-function filterType(type,btn){
-  currentType=type;
-  document.querySelectorAll('#typeTabs .gtab').forEach(el=>el.classList.remove('active'));
-  btn.classList.add('active');
-  applyFilters();
-}
-
-/* ── Upload Modal ── */
-function showUploadModal(){document.getElementById('uploadModal').classList.add('show');}
-function hideUploadModal(){document.getElementById('uploadModal').classList.remove('show');}
-function handleFileSelect(){
-  if(_demoMode){showToast('📁 DEMO：檔案上傳待接駁 db.js');return;}
-  const inp=document.createElement('input');
-  inp.type='file';inp.accept='.pdf,.docx,.pptx';
-  inp.onchange=e=>{if(e.target.files[0])showToast('📁 已選擇：'+e.target.files[0].name);};
-  inp.click();
-}
-function confirmUpload(){
-  const name=(document.getElementById('upName').value||'').trim();
-  if(!name){showToast('⚠️ 請輸入資源名稱');return;}
-  const payload={
-    name, type:document.getElementById('upType').value,
-    subject:document.getElementById('upSubject').value,
-    grade:document.getElementById('upGrade').value,
-    unit:document.getElementById('upUnit').value,
-    desc:document.getElementById('upDesc').value,
-    date:new Date().toISOString().split('T')[0]
-  };
-  AppDB.upload(payload).then(ok=>{if(ok)hideUploadModal();});
-  if(_demoMode)hideUploadModal();
-}
-
-/* ── 🔍 PDF 格式校對 Modal ── */
-function openPdfCheckModal(){
-  document.getElementById('pdfCheckResults').innerHTML='';
-  document.getElementById('pdfCheckModal').classList.add('show');
-}
-function hidePdfCheckModal(){document.getElementById('pdfCheckModal').classList.remove('show');}
-function pdfCheckFileSelect(){
-  const inp=document.createElement('input');
-  inp.type='file';inp.accept='.pdf';
-  inp.onchange=e=>{
-    if(e.target.files[0]){
-      showToast('📄 已選擇：'+e.target.files[0].name);
-      runPdfCheckDemo();
-    }
-  };
-  inp.click();
-}
-function runPdfCheckDemo(){
-  document.getElementById('pdfCheckResults').innerHTML=`
-    <div class="stitle">📋 校對結果</div>
-    <div class="ccard" style="margin-bottom:8px;display:flex;align-items:center;gap:9px;">
-      <span style="font-size:16px;">✅</span>
-      <span style="font-size:12.5px;">頁碼連續性檢查（第 1–4 頁正常）</span>
+// ── Profile ────────────────────────────────────────────
+function renderProfile() {
+  const s = currentStudent;
+  document.getElementById('page-profile').innerHTML = heroHTML() + `
+    <div class="card">
+      <div class="sec-title">👤 基本資料</div>
+      <div class="igrid">
+        <div class="ic"><label>學生編號</label><p>${s.id}</p></div>
+        <div class="ic"><label>班級</label><p>${s.cls}</p></div>
+        <div class="ic"><label>入學年份</label><p>${s.year}</p></div>
+        <div class="ic"><label>性別</label><p>${s.gender}</p></div>
+        <div class="ic"><label>出生日期</label><p>${s.dob}</p></div>
+        <div class="ic"><label>年齡</label><p>${s.age}</p></div>
+      </div>
     </div>
-    <div class="ccard" style="margin-bottom:8px;display:flex;align-items:center;gap:9px;">
-      <span style="font-size:16px;">✅</span>
-      <span style="font-size:12.5px;">題號順序檢查（Q1–Q10 無跳號）</span>
-    </div>
-    <div class="ccard" style="margin-bottom:8px;display:flex;align-items:flex-start;gap:9px;border-color:rgba(245,159,24,.4);background:rgba(245,159,24,.08);">
-      <span style="font-size:16px;">⚠️</span>
-      <span style="font-size:12.5px;line-height:1.65;">配分總和檢查：封面總分 100 分，但各題配分加總為 98 分，<b style="color:#FDE68A;">第 6 題疑似漏標 2 分</b></span>
-    </div>
-    <div class="ccard" style="display:flex;align-items:center;gap:9px;">
-      <span style="font-size:16px;">✅</span>
-      <span style="font-size:12.5px;">字體統一性檢查</span>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;">
+      <div class="sec-title">🔒 資料保護聲明</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">
+        本家長端僅顯示與閣下子女相關之資料。所有個人資料均受系統權限保護，家長帳號只可查閱已綁定之學生檔案，其他學生資料均不可存取。如需更新聯絡資料，請直接聯絡學校辦公室。
+      </p>
     </div>`;
-  showToast('🔍 格式校對完成');
 }
 
-/* ── Toast ── */
-let toastTimer=null;
-function showToast(msg){
-  const t=document.getElementById('toast');
-  document.getElementById('toastMsg').textContent=msg;
+// ── Toast ─────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
   t.classList.add('show');
-  if(toastTimer)clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
 }
-
-/* ══════════════════════════════════════
-   QUESTION BANK
-══════════════════════════════════════ */
-const qBank={
-  '數學':{
-    '易':[
-      {q:'計算：2x + 4 = 10，求 x 的值。',type:'填充',marks:2},
-      {q:'計算 3² + 4²，並說明這組數字的特性。',type:'填充',marks:2},
-      {q:'化簡以下代數式：6x − 2x + 4。',type:'填充',marks:2},
-      {q:'若 y = 5，計算 3y − 8 的值。',type:'填充',marks:2},
-      {q:'一個長方形長 8 cm，寬 5 cm，求其面積及周長。',type:'計算',marks:3},
-    ],
-    '中':[
-      {q:'解聯立方程：x + y = 7；2x − y = 2，求 x 和 y 的值。',type:'計算',marks:4},
-      {q:'求直線 y = 3x − 2 的斜率及 y 軸截距，並在坐標軸上繪出該直線。',type:'計算',marks:4},
-      {q:'一個圓的半徑為 7 cm，求其面積及周長（答案以 π 表示）。',type:'計算',marks:3},
-      {q:'解方程：x² − 5x + 6 = 0，並驗算答案。',type:'計算',marks:4},
-      {q:'等差數列首項為 3，公差為 4，求第 10 項及前 10 項之和。',type:'計算',marks:4},
-    ],
-    '難':[
-      {q:'二次函數 y = 2x² − 4x + 1，（i）求其頂點坐標；（ii）寫出對稱軸方程；（iii）判斷開口方向。',type:'計算',marks:6},
-      {q:'甲、乙兩地相距 120 km。甲以 40 km/h 出發，乙 1 小時後以 50 km/h 相向而行，問兩人在何時何處相遇？',type:'計算',marks:6},
-      {q:'若 sin θ = 3/5，且 0° < θ < 90°，求 cos θ、tan θ 的值，並計算 sin²θ + cos²θ。',type:'計算',marks:6},
-      {q:'以數學歸納法證明：對任何正整數 n，1 + 2 + 3 + … + n = n(n+1)/2。',type:'證明',marks:7},
-      {q:'解不等式：2x² − 3x − 2 > 0，在數線上標示解集，並以集合符號表示。',type:'計算',marks:6},
-    ],
-  },
-  '中文':{
-    '易':[
-      {q:'解釋成語「望梅止渴」的意思，並造句一次。',type:'解釋造句',marks:3},
-      {q:'判斷下列各句的標點符號是否正確，錯誤者加以改正。（i）「你好嗎？我很好。」（ii）「她說；我今天不舒服。」',type:'改錯',marks:2},
-      {q:'以下哪一項是說明文的特點？（A）抒情性強　（B）語言客觀　（C）主要用來敘述故事　（D）多以第一人稱寫成',type:'選擇',marks:1},
-      {q:'在下列各句中，找出錯別字並改正：（i）「她的精誠所致，感動了全班同學。」（ii）「他力排衆議，最終取得成功。」',type:'改錯',marks:2},
-      {q:'閱讀以下短文，用不超過 20 字概括其主旨。（短文另附）',type:'簡答',marks:2},
-    ],
-    '中':[
-      {q:'閱讀以下短文，分析作者運用比喻的修辭手法及其表達效果，並舉出文中例子加以說明。（短文另附）',type:'分析',marks:5},
-      {q:'試比較記敘文與說明文在語言風格及寫作目的上的分別。（不少於 60 字）',type:'比較',marks:4},
-      {q:'仿照例句句式，各造一句：例：「春天的花朵，點綴了整個山野。」（i）以夏天為題　（ii）以城市為題',type:'造句',marks:4},
-      {q:'解釋以下文言文句子的意思，並指出其語法特點：「學而時習之，不亦說乎？」',type:'文言',marks:4},
-      {q:'根據所提供的資料，撰寫一段不少於 80 字的介紹短文，介紹中秋節的由來及習俗。',type:'寫作',marks:5},
-    ],
-    '難':[
-      {q:'試評論本文的敘事手法，包括人稱選用、時序安排及伏筆運用，並舉例說明各手法的效果。（不少於 150 字）',type:'評論',marks:9},
-      {q:'閱讀兩篇關於「自然與人」的文章，比較兩位作者的觀點異同，並說明你認同哪位作者的立場及原因。（文章另附）',type:'比較',marks:8},
-      {q:'以「城市中的孤獨」為題，寫一篇不少於 250 字的記敘文，須包含一個具體事件。',type:'寫作',marks:10},
-      {q:'分析《背影》中父親形象的塑造方法，探討作者如何透過動作、神態及細節描寫，表達對父親的複雜情感。',type:'分析',marks:8},
-      {q:'論述現代社會中傳統文化保育的重要性。你的文章須包括：（i）至少兩個論據；（ii）一個反駁論點及回應；（iii）結論。（不少於 200 字）',type:'議論',marks:10},
-    ],
-  },
-  '英文':{
-    '易':[
-      {q:'Fill in the blank with the correct tense: She _____ (go) to school every day. Yesterday, she _____ (not go) because she was sick.',type:'Fill-in',marks:2},
-      {q:'Write the plural form of the following nouns: (i) child　(ii) tooth　(iii) mouse　(iv) woman',type:'Fill-in',marks:2},
-      {q:'Underline all the adjectives in the following sentence: "The tall, cheerful boy wore a bright red shirt and carried a heavy bag."',type:'Identification',marks:2},
-      {q:'Complete each sentence with the correct article (a / an / the): (i) _____ apple a day keeps _____ doctor away. (ii) She plays _____ piano beautifully.',type:'Fill-in',marks:3},
-      {q:'Choose the correct word: (i) I (affect / effect) the plan by suggesting changes. (ii) The (affect / effect) of the medicine was immediate.',type:'MC',marks:2},
-    ],
-    '中':[
-      {q:'Read the passage and answer: (i) What is the main idea of the paragraph? (ii) Identify ONE piece of evidence that supports your answer. (Passage attached)',type:'Comprehension',marks:5},
-      {q:'Rewrite the following sentences in the passive voice: (i) "The students completed the project last week." (ii) "Someone has stolen my wallet."',type:'Grammar',marks:4},
-      {q:'Write a topic sentence and TWO supporting details for a paragraph about the importance of regular exercise for teenagers.',type:'Writing',marks:4},
-      {q:'Identify and correct the THREE grammatical errors in the following paragraph. (Paragraph attached)',type:'Error Correction',marks:3},
-      {q:'Explain the difference between "imply" and "infer" and use each word correctly in a sentence of your own.',type:'Vocabulary',marks:4},
-    ],
-    '難':[
-      {q:'Compare and contrast the attitudes of the two speakers in the following poems. Support your analysis with specific quotations and explain the effect of the language used. (Poems attached)',type:'Analysis',marks:9},
-      {q:'Write a formal letter (180–220 words) to your school principal proposing a new environmental initiative. Your letter must include: purpose, benefits, and a specific plan of action.',type:'Writing',marks:10},
-      {q:'Analyse how the author uses language to create tension in the extract. In your response, consider: (i) word choice, (ii) sentence structure, and (iii) use of imagery. (Extract attached)',type:'Analysis',marks:9},
-      {q:'Write a balanced discursive essay (200–250 words) on the advantages and disadvantages of social media for teenagers. Conclude with your own justified opinion.',type:'Essay',marks:10},
-      {q:'Evaluate the effectiveness of the argument presented in the following editorial. Is the evidence convincing? Identify at least ONE weakness in the argument and suggest an improvement. (Article attached)',type:'Critical Thinking',marks:9},
-    ],
-  },
-  '科學':{
-    '易':[
-      {q:'寫出水和二氧化碳的化學式，並說明兩者在自然界中的重要作用各一項。',type:'簡答',marks:2},
-      {q:'列出植物進行光合作用所需的三個條件，及兩種產物。',type:'簡答',marks:3},
-      {q:'以下哪一項是良導體？（A）木材　（B）橡膠　（C）銅　（D）塑膠。解釋你的選擇。',type:'選擇',marks:2},
-      {q:'酸性、鹼性及中性溶液分別令石蕊試紙變成什麼顏色？',type:'簡答',marks:2},
-      {q:'說出細胞進行有氧呼吸的方程式，並列出呼吸作用釋放的能量如何在人體中使用的兩個例子。',type:'簡答',marks:3},
-    ],
-    '中':[
-      {q:'解釋中和反應的原理，並寫出鹽酸（HCl）與氫氧化鈉（NaOH）反應的化學方程式，說明產物的性質。',type:'計算',marks:5},
-      {q:'描述植物細胞與動物細胞的三個主要分別，並解釋這些差異如何與各自的功能有關。',type:'簡答',marks:5},
-      {q:'一物體質量為 5 kg，受 15 N 的合力作用，求其加速度（F = ma）。若合力加倍，加速度如何變化？',type:'計算',marks:4},
-      {q:'繪圖說明一個含有生產者、初級消費者、次級消費者及分解者的食物鏈，並說明能量流動的方向。',type:'繪圖',marks:5},
-      {q:'解釋什麼是「元素」與「化合物」的分別，並各舉三個例子加以說明。',type:'簡答',marks:4},
-    ],
-    '難':[
-      {q:'設計一個完整的實驗，探討溫度對酵素活性的影響。你的答案須包括：（i）研究假設；（ii）自變量、因變量、控制變量；（iii）實驗步驟；（iv）預期結果及圖表呈現方式。',type:'實驗設計',marks:9},
-      {q:'利用龐尼特方格，預測以下遺傳雜交的後代基因型及表現型比例：父 Aa × 母 Aa（A 為顯性）。解釋顯性與隱性特徵的含義。',type:'計算',marks:7},
-      {q:'一個質量 3 kg 的物體置於傾角 30° 的斜面上，動摩擦係數為 0.2，g = 10 m/s²。求：（i）沿斜面分力；（ii）摩擦力；（iii）物體的加速度。',type:'計算',marks:8},
-      {q:'比較有性生殖與無性生殖的優缺點，從進化角度分析兩者如何各自有利於物種生存，並各舉兩個生物例子。',type:'分析',marks:7},
-      {q:'解釋全球暖化的成因與後果，分析人類活動如何透過碳循環影響大氣中的氣體平衡，並提出兩項可行的解決方案。',type:'分析',marks:9},
-    ],
-  },
-  '歷史':{
-    '易':[
-      {q:'香港在哪一年、哪一天正式回歸中國？並說明「一國兩制」的基本含義。',type:'簡答',marks:2},
-      {q:'以下哪一項是第一次工業革命的重要特徵？（A）農業生產大幅增加　（B）蒸汽機的廣泛應用　（C）手工業興盛　（D）人口向農村移動。解釋你的選擇。',type:'選擇',marks:2},
-      {q:'第一次世界大戰的直接導火線是什麼事件？說出事件發生的時間及地點。',type:'簡答',marks:2},
-      {q:'列出《南京條約》（1842）的三項主要內容，並說明其中一項對中國的影響。',type:'簡答',marks:3},
-      {q:'「五四運動」發生於哪一年？列出兩個引發這場運動的歷史背景。',type:'簡答',marks:3},
-    ],
-    '中':[
-      {q:'解釋「門戶開放政策」的提出背景及主要內容，並分析它對中國主權的影響。',type:'簡答',marks:5},
-      {q:'比較戊戌變法與辛亥革命在推動中國現代化方面的方式及成效，指出兩者的主要分別。',type:'比較',marks:5},
-      {q:'分析第二次世界大戰爆發的三個主要原因，並說明每個原因如何促使衝突發生。',type:'分析',marks:5},
-      {q:'根據以下史料，（i）指出其史料類型；（ii）判斷其可信性；（iii）解釋理由。（史料另附）',type:'史料分析',marks:5},
-      {q:'解釋「冷戰」的成因及主要特徵，並列舉兩個重要事件說明美蘇兩國的對立。',type:'簡答',marks:5},
-    ],
-    '難':[
-      {q:'全面評估清朝洋務運動（1861–1895）的成效，並深入分析其最終失敗的根本原因。你的答案須包括政治、經濟及軍事三方面的論據。（不少於 200 字）',type:'論述',marks:10},
-      {q:'「工業革命是近代世界最重要的轉捩點。」你在多大程度上同意此說法？請從政治、社會及經濟三方面援引史實加以論證，並提出反論及回應。',type:'論述',marks:10},
-      {q:'分析 1949 年後中國共產黨如何通過土地改革、三反五反及文化大革命三項政策鞏固其政治權力，評估每項政策的社會影響。',type:'分析',marks:9},
-      {q:'比較二十世紀初中國與日本的現代化進程，從領導層、制度改革及對外政策三方面分析兩國成敗的原因。',type:'比較',marks:9},
-      {q:'評論殖民主義對亞洲國家長遠發展的影響，以兩個具體國家為例，分析殖民統治遺留的政治、經濟及文化問題。',type:'評論',marks:10},
-    ],
-  },
-};
-
-/* ══════════════════════════════════════
-   GENERATOR STATE
-══════════════════════════════════════ */
-let paperQuestions=[];
-let usedIdxMap={};
-let isDirty=false;           // 防呆：是否有未儲存的修改
-let currentEditingPaperId=null; // 若正在編輯資源庫中已儲存的試卷，記錄其 id
-let previewMode='student';   // 'student' | 'teacher'
-
-function resetUsed(){usedIdxMap={};}
-
-function sampleQ(subject,diff){
-  const pool=qBank[subject]?.[diff];
-  if(!pool||!pool.length)return null;
-  const key=subject+'_'+diff;
-  if(!usedIdxMap[key])usedIdxMap[key]=new Set();
-  let avail=pool.map((_,i)=>i).filter(i=>!usedIdxMap[key].has(i));
-  if(!avail.length){usedIdxMap[key].clear();avail=pool.map((_,i)=>i);}
-  const idx=avail[Math.floor(Math.random()*avail.length)];
-  usedIdxMap[key].add(idx);
-  return{...pool[idx],_poolIdx:idx};
-}
-
-/* ── 防呆：未儲存狀態追蹤 ── */
-function markDirty(){
-  isDirty=true;
-  updateDirtyIndicator();
-}
-function updateDirtyIndicator(){
-  const el=document.getElementById('dirtyIndicator');
-  if(el) el.style.display = isDirty ? 'inline-block' : 'none';
-}
-
-/* ── 返回資源庫（防呆保護）── */
-function attemptReturnToLibrary(){
-  if(isDirty){
-    document.getElementById('returnConfirmModal').classList.add('show');
-  } else {
-    closeGenerator();
-  }
-}
-function hideReturnConfirmModal(){
-  document.getElementById('returnConfirmModal').classList.remove('show');
-}
-function saveDraftAndReturn(){
-  saveDraft();
-  hideReturnConfirmModal();
-  closeGenerator();
-}
-
-function openGenerator(){
-  resetUsed();paperQuestions=[];
-  currentEditingPaperId=null;
-  document.getElementById('gTitle').value='';
-  document.getElementById('gClass').value='';
-  document.getElementById('gTime').value='45';
-  document.getElementById('gSubject').value='數學';
-  document.getElementById('gGrade').value='中二';
-  previewMode='student';
-  document.getElementById('pmsStudent').classList.add('active');
-  document.getElementById('pmsTeacher').classList.remove('active');
-  applyPreset([['易','易'],['中','中'],['難','難']]);
-  isDirty=false; // 初始預設不視為「已修改」
-  updateDirtyIndicator();
-  document.getElementById('genOverlay').classList.add('show');
-}
-
-/* ── 從資源庫載入已儲存的試卷繼續編輯 ── */
-function openGeneratorForEdit(id){
-  const r=resources.find(x=>x.id===id);
-  if(!r||!r._paperData){showToast('⚠️ 找不到試卷資料');return;}
-  currentEditingPaperId=id;
-  resetUsed();
-  const pd=r._paperData;
-  document.getElementById('gTitle').value=pd.title;
-  document.getElementById('gSubject').value=pd.subject;
-  document.getElementById('gGrade').value=pd.grade;
-  document.getElementById('gClass').value=pd.cls||'';
-  document.getElementById('gTime').value=pd.time;
-  paperQuestions=JSON.parse(JSON.stringify(pd.questions));
-  previewMode='student';
-  document.getElementById('pmsStudent').classList.add('active');
-  document.getElementById('pmsTeacher').classList.remove('active');
-  renderQRows();
-  renderPreview();
-  isDirty=false;
-  updateDirtyIndicator();
-  document.getElementById('genOverlay').classList.add('show');
-  showToast('📂 已載入試卷「'+pd.title+'」，可繼續編輯');
-}
-
-function closeGenerator(){
-  document.getElementById('genOverlay').classList.remove('show');
-  applyFilters(); // 返回時刷新資源庫列表（可能有新試卷被加入）
-}
-
-function onSubjectChange(){
-  markDirty();
-  resetUsed();
-  paperQuestions=paperQuestions.map(pq=>{pq.qObj=sampleQ(getSubject(),pq.diff);return pq;});
-  renderQRows();renderPreview();
-}
-
-function applyPreset(groups){
-  markDirty();
-  resetUsed();paperQuestions=[];
-  groups.forEach(diffs=>diffs.forEach(d=>paperQuestions.push({diff:d,qObj:sampleQ(getSubject(),d)})));
-  renderQRows();renderPreview();
-}
-
-function addQuestion(diff){
-  markDirty();
-  paperQuestions.push({diff,qObj:sampleQ(getSubject(),diff)});
-  renderQRows();renderPreview();
-}
-function setDiff(idx,diff){
-  markDirty();
-  paperQuestions[idx].diff=diff;paperQuestions[idx].qObj=sampleQ(getSubject(),diff);
-  renderQRows();renderPreview();
-}
-function resampleQ(idx){
-  markDirty();
-  paperQuestions[idx].qObj=sampleQ(getSubject(),paperQuestions[idx].diff);
-  renderQRows();renderPreview();
-}
-function removeQ(idx){
-  markDirty();
-  paperQuestions.splice(idx,1);renderQRows();renderPreview();
-}
-function getSubject(){return document.getElementById('gSubject').value;}
-
-const diffCls={'易':'d-easy','中':'d-mid','難':'d-hard'};
-const diffPillCls={'易':'dp-e','中':'dp-m','難':'dp-h'};
-
-function renderQRows(){
-  const easy=paperQuestions.filter(q=>q.diff==='易').length;
-  const mid=paperQuestions.filter(q=>q.diff==='中').length;
-  const hard=paperQuestions.filter(q=>q.diff==='難').length;
-  const total=paperQuestions.length;
-  const totalMark=paperQuestions.reduce((a,q)=>a+(q.qObj?q.qObj.marks:0),0);
-  document.getElementById('qCountLabel').textContent=`共 ${total} 題`;
-  document.getElementById('diffSummary').innerHTML=
-    `<span class="dsm dsm-e">易 ${easy}</span><span class="dsm dsm-m">中 ${mid}</span><span class="dsm dsm-h">難 ${hard}</span><span class="dsm dsm-t">合計 ${total} 題</span><span class="dsm dsm-pts">共 ${totalMark} 分</span>`;
-  document.getElementById('qRows').innerHTML=paperQuestions.map((pq,i)=>{
-    const q=pq.qObj;
-    return`<div class="qrow">
-      <div class="qrow-top">
-        <div class="qnum">${i+1}</div>
-        <span class="qtype-lbl">${q?q.type:'—'}</span>
-        <div class="diff-group">
-          ${['易','中','難'].map(d=>`<button class="diff-btn ${diffCls[d]}${pq.diff===d?' on':''}" onclick="setDiff(${i},'${d}')">${d}</button>`).join('')}
-        </div>
-      </div>
-      <div class="qtext">${q?q.q:'（此程度暫無題目）'}</div>
-      <div class="qrow-bot">
-        <div class="qmeta">${q?`<span>${q.type}</span><span style="color:${pq.diff==='易'?'#86EFAC':pq.diff==='中'?'#FDE68A':'#FCA5A5'}">${q.marks} 分</span>`:''}</div>
-        <div class="qact">
-          <button class="qact-btn" onclick="resampleQ(${i})">🔄 重取</button>
-          <button class="qact-btn del-btn" onclick="removeQ(${i})">✕</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-/* ── 教師評分標準：依題目類型/分數自動生成示例答案及給分步驟 ── */
-function genAnswerScheme(q){
-  const steps=[];
-  if(q.type==='選擇'||q.type==='MC'){
-    steps.push('✓ 參考答案：（示例）本題答案請參見學校評卷參考，教師可自行填寫對應選項。');
-    steps.push(`評分標準：選對得 ${q.marks} 分；選錯不給分。`);
-  } else if(q.marks<=2){
-    steps.push('✓ 參考答案：（示例，教師可按實際課堂內容填寫標準答案）');
-    steps.push(`評分標準：答案完全正確得 ${q.marks} 分；部分正確可按比例給 1 分。`);
-  } else if(q.marks<=5){
-    steps.push('✓ 參考答案：（示例，依題型填寫完整步驟／論點／計算過程）');
-    steps.push(`評分標準：每寫出一個正確步驟或論點得 1 分，總分上限 ${q.marks} 分；過程清晰有條理可獲滿分。`);
-  } else {
-    const a=Math.ceil(q.marks*0.4), b=Math.ceil(q.marks*0.3), c=Math.max(0,q.marks-a-b);
-    steps.push('✓ 參考答案：（示例，須包含完整論證結構、具體例子及清晰結論）');
-    steps.push(`評分標準：論點完整有條理（${a} 分）、例證／數據充分（${b} 分）、表達流暢及結構清晰（${c} 分）。`);
-  }
-  return steps;
-}
-
-/* ── 學生試卷 / 教師評分標準 切換 ── */
-function setPreviewMode(mode){
-  previewMode=mode;
-  document.getElementById('pmsStudent').classList.toggle('active',mode==='student');
-  document.getElementById('pmsTeacher').classList.toggle('active',mode==='teacher');
-  renderPreview();
-}
-
-/* ── 預覽紙標題行內改名（雙向同步）── */
-function onPreviewTitleInput(el){
-  document.getElementById('gTitle').value=el.textContent;
-  markDirty();
-}
-function onPreviewTitleBlur(el){
-  renderPreview();
-}
-
-function renderPreview(){
-  const title=document.getElementById('gTitle').value||'（未命名試卷）';
-  const subject=getSubject();
-  const grade=document.getElementById('gGrade').value;
-  const cls=document.getElementById('gClass').value;
-  const time=document.getElementById('gTime').value;
-  const totalMark=paperQuestions.reduce((a,q)=>a+(q.qObj?q.qObj.marks:0),0);
-  const showAnswer=previewMode==='teacher';
-
-  let qHTML;
-  if(!paperQuestions.length){
-    qHTML=`<div class="pp-empty">尚未加入任何題目<br><span style="font-size:12px;margin-top:6px;display:block;">請在左方選擇快速預設，或手動加入題目</span></div>`;
-  } else {
-    qHTML=paperQuestions.map((pq,i)=>{
-      const q=pq.qObj;
-      if(!q)return`<div class="pp-q"><div class="pp-q-hdr"><span class="pp-q-num">${i+1}.</span><span class="pp-q-text" style="color:#aaa;">（此程度暫無題目）</span></div></div>`;
-      let bottomHTML;
-      if(showAnswer){
-        const scheme=genAnswerScheme(q);
-        bottomHTML=`<div class="pp-q-scheme">${scheme.map(s=>`<p>${s}</p>`).join('')}</div>`;
-      } else {
-        const lines=Array(q.marks<=2?1:q.marks<=5?2:3).fill('<div class="ans-line"></div>').join('');
-        bottomHTML=`<div class="pp-q-ans">${lines}</div>`;
-      }
-      return`<div class="pp-q">
-        <div class="pp-q-hdr">
-          <span class="pp-q-num">${i+1}.</span>
-          <span class="pp-q-text">${q.q}<span class="diff-pill ${diffPillCls[pq.diff]}">${pq.diff}</span></span>
-          <span class="pp-q-mark">（${q.marks} 分）</span>
-        </div>
-        ${bottomHTML}
-      </div><hr class="pp-divider">`;
-    }).join('');
-  }
-
-  document.getElementById('previewPaper').innerHTML=`
-    <div class="preview-paper" id="printTarget">
-      <div class="pp-school">香港青少年培育會陳南昌紀念學校</div>
-      <div class="pp-title" contenteditable="true" id="ppTitleEditable"
-           oninput="onPreviewTitleInput(this)" onblur="onPreviewTitleBlur(this)"
-           onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${title}</div>
-      <div class="pp-subtitle">${grade} · ${subject} · 作答時間：${time} 分鐘 · 滿分：${totalMark} 分${showAnswer?'　<b style="color:#b91c1c;">【教師評分標準版】</b>':''}</div>
-      <div class="pp-info-bar">
-        <span><b>班別</b>${cls||'______'}</span>
-        <span><b>姓名</b>________________</span>
-        <span><b>學號</b>________</span>
-        <span><b>日期</b>________________</span>
-        <span><b>分數</b>______ / ${totalMark}</span>
-      </div>
-      ${qHTML}
-      ${paperQuestions.length?`<div class="pp-total">Total / 總分：______ / ${totalMark} 分</div>`:''}
-    </div>`;
-}
-
-/* ── 💾 暫存草稿：存回資源庫列表 ── */
-function saveDraft(){
-  const title=document.getElementById('gTitle').value.trim()||'未命名試卷';
-  const subject=getSubject();
-  const grade=document.getElementById('gGrade').value;
-  const cls=document.getElementById('gClass').value.trim();
-  const time=document.getElementById('gTime').value;
-  const totalMark=paperQuestions.reduce((a,q)=>a+(q.qObj?q.qObj.marks:0),0);
-  const paperData={title,subject,grade,cls,time,questions:JSON.parse(JSON.stringify(paperQuestions))};
-
-  if(currentEditingPaperId){
-    const existing=resources.find(r=>r.id===currentEditingPaperId);
-    if(existing){
-      existing.name=title;
-      existing.subject=subject;
-      existing.grade=grade;
-      existing.unit='自訂試卷';
-      existing.desc=`自訂試卷，共 ${paperQuestions.length} 題，滿分 ${totalMark} 分，作答時間 ${time} 分鐘。`;
-      existing.date=new Date().toISOString().split('T')[0];
-      existing._paperData=paperData;
-    }
-  } else {
-    const newId='PAPER-'+Date.now();
-    const newResource={
-      id:newId, name:title, type:'試卷', subject, grade,
-      unit:'自訂試卷', uploader:'本人（老師）', date:new Date().toISOString().split('T')[0],
-      size:'—', format:'PDF',
-      desc:`自訂試卷，共 ${paperQuestions.length} 題，滿分 ${totalMark} 分，作答時間 ${time} 分鐘。`,
-      shared:[], tags:['自訂試卷','出卷生成'], related:[],
-      log:[{user:'本人（老師）',date:new Date().toISOString().split('T')[0],action:'建立試卷'}],
-      _paperData:paperData
-    };
-    resources.push(newResource); // push 到尾端，避免打亂其他資源的 related 索引
-    currentEditingPaperId=newId;
-  }
-  isDirty=false;
-  updateDirtyIndicator();
-  showToast('✅ 試卷已儲存至資源庫');
-}
-
-function savePDF(){
-  if(_demoMode){showToast('💾 DEMO：PDF 匯出功能待接駁');return;}
-  showToast('💾 PDF 匯出功能開發中');
-}
-
-function doPrint(){
-  const content=document.getElementById('printTarget');
-  if(!content){showToast('⚠️ 請先加入題目再列印');return;}
-  const w=window.open('','_blank','width=800,height=900');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>工作紙</title><style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Segoe UI','Microsoft JhengHei',sans-serif;padding:32px;background:#fff;color:#111;}
-    .pp-school{font-size:11px;text-align:center;color:#555;margin-bottom:3px;}
-    .pp-title{font-size:20px;font-weight:800;text-align:center;margin-bottom:3px;}
-    .pp-subtitle{font-size:11px;text-align:center;color:#777;margin-bottom:14px;}
-    .pp-info-bar{display:flex;border-top:2px solid #222;border-bottom:1px solid #bbb;padding:9px 0;margin-bottom:18px;}
-    .pp-info-bar span{flex:1;font-size:12px;border-right:1px solid #ddd;padding:0 12px;}
-    .pp-info-bar span:first-child{padding-left:0;}.pp-info-bar span:last-child{border-right:none;}
-    .pp-info-bar span b{display:block;font-size:10px;color:#888;font-weight:500;margin-bottom:2px;}
-    .pp-q{margin-bottom:14px;}
-    .pp-q-hdr{display:flex;align-items:flex-start;gap:8px;}
-    .pp-q-num{font-size:13px;font-weight:800;width:24px;flex-shrink:0;padding-top:1px;}
-    .pp-q-text{font-size:13px;line-height:1.65;flex:1;}
-    .pp-q-mark{font-size:11px;color:#888;white-space:nowrap;padding-top:2px;flex-shrink:0;}
-    .pp-q-ans{margin-left:32px;margin-top:8px;}
-    .ans-line{border-bottom:1px solid #ccc;height:26px;margin-bottom:6px;}
-    .pp-q-scheme{margin-left:32px;margin-top:8px;padding:8px 10px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:4px;}
-    .pp-q-scheme p{font-size:11.5px;color:#b91c1c;line-height:1.6;margin-bottom:3px;}
-    .pp-q-scheme p:last-child{margin-bottom:0;}
-    .diff-pill{display:inline-block;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:800;margin-left:5px;vertical-align:middle;}
-    .dp-e{background:#dcfce7;color:#15803d;}.dp-m{background:#fef9c3;color:#78350f;}.dp-h{background:#fee2e2;color:#991b1b;}
-    .pp-divider{border:none;border-top:1px dashed #ccc;margin:10px 0;}
-    .pp-total{text-align:right;font-size:12px;font-weight:700;border-top:2px solid #222;padding-top:10px;margin-top:6px;}
-  </style></head><body>${content.outerHTML}</body></html>`);
-  w.document.close();
-  setTimeout(()=>{w.print();},400);
-}
-
-/* ══════════════════════════════════════
-   INIT — DB.JS 偵測
-══════════════════════════════════════ */
-(function(){
-  // 偵測 db.js 是否接上
-  _demoMode = !window.DB || !!window._noDb;
-
-  if(_demoMode){
-    document.getElementById('dbWarn').style.display='';
-    document.getElementById('dmoBadge').style.display='';
-    document.getElementById('connStatus').textContent='DEMO 模式';
-    document.getElementById('connDot').style.background='#F59E0B';
-  } else {
-    document.getElementById('connDot').style.background='#22C55E';
-    document.getElementById('connStatus').textContent='db.js 已接駁';
-  }
-
-  applyFilters();
-  // 桌面預設顯示第一筆資源；手機等待用戶點選
-  if(window.innerWidth > 840) showResource(0);
-})();
 </script>
 </body>
 </html>
