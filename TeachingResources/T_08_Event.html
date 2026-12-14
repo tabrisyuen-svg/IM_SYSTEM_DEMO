@@ -394,18 +394,52 @@ body{
   color:var(--cg,#34c759);font-weight:700;margin-bottom:14px;
 }
 
-/* ══ 模式 C · 師友計劃專用樣式 ══ */
+/* ══ 模式 C · 師友計劃專用樣式 ══
+   🔧 FIX ⑧：學生子卡片排版修復 ——
+   原本 .mentor-stu-row 用橫向 flex 把「學生資訊」與「下拉選單」左右並排，
+   當選單寬度固定、卡片變窄時，會把姓名區域擠壓到只剩極小寬度，
+   中文姓名因此被迫逐字垂直換行並遮擋版面。
+   現改為「上下兩層」結構（flex-direction:column）：
+     ① 第一行：班別標籤＋姓名（nowrap，水平單行）── 靠左；驗證徽章 ── 靠右
+     ② 第二行：導師調動下拉選單，獨佔一整行，不再與姓名搶寬度
+═══════════════════════════════════════════════════ */
 .mentor-link-banner{
   background:rgba(10,132,255,.08)!important;border-color:rgba(10,132,255,.25)!important;
   color:var(--c-school,#0a84ff)!important;line-height:1.6;
 }
 .mentor-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px;}
+
+/* 🔧 FIX ⑧：學生子卡片 → 上下兩層 flex-col 結構 */
 .mentor-stu-row{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  background:var(--card2,#f2f2f7);border-radius:8px;padding:6px 9px;margin-bottom:6px;
+  display:flex;flex-direction:column;gap:8px;
+  background:var(--card2,#f2f2f7);border-radius:8px;
+  padding:8px 10px;margin-bottom:6px;
 }
-.mentor-stu-info{font-size:12px;flex:1;min-width:0;}
-.mentor-badge{display:inline-block;margin-left:6px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;}
+
+/* 第一行：班別＋姓名（左）／驗證徽章（右） */
+.mentor-stu-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.mentor-stu-namewrap{
+  display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;
+}
+.mentor-stu-clstag{
+  flex-shrink:0;font-size:11px;font-weight:800;
+  color:var(--c-school,#0a84ff);background:rgba(10,132,255,.12);
+  padding:2px 7px;border-radius:6px;white-space:nowrap;
+}
+.mentor-stu-name{
+  font-size:13px;font-weight:700;color:var(--text,#1c1c1e);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 第二行：下拉選單獨佔整行 */
+.mentor-stu-selectrow{width:100%;}
+.mentor-stu-selectrow select{
+  width:100%;font-size:13px;padding:7px 10px;
+}
+
+.mentor-badge{display:inline-block;flex-shrink:0;font-size:9px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap;}
 .mentor-badge-match{color:var(--cg,#34c759);background:rgba(52,199,89,.12);}
 .mentor-badge-warn{color:var(--co,#ff9500);background:rgba(255,149,0,.12);}
 .mentor-param-card{padding:14px 16px;margin-bottom:14px;}
@@ -1825,6 +1859,11 @@ function renderMentorPane() {
   return html;
 }
 
+/* 🔧 FIX ⑧：renderMentorResults() 內的學生子卡片模板
+   由「橫向擠壓」改為「上下兩層 flex-col」結構：
+     第一行（mentor-stu-top）：mentor-stu-namewrap（班別標籤＋姓名，nowrap）── 靠左
+                              mentor-badge（驗證徽章）── 靠右
+     第二行（mentor-stu-selectrow）：導師調動下拉選單，獨佔整行寬度 */
 function renderMentorResults() {
   const teachers = mentorState.teachers;
   const totalStudents = Object.keys(mentorState.studentsById).length;
@@ -1835,15 +1874,20 @@ function renderMentorResults() {
       const isMatch = t.teachingClasses.includes(s.cls);
       return `
         <div class="mentor-stu-row">
-          <div class="mentor-stu-info">
-            <span style="font-weight:700;">${s.cls}</span> ${s.name}
+          <div class="mentor-stu-top">
+            <div class="mentor-stu-namewrap">
+              <span class="mentor-stu-clstag">${s.cls}</span>
+              <span class="mentor-stu-name">${s.name}</span>
+            </div>
             ${isMatch
               ? '<span class="mentor-badge mentor-badge-match">✓ 該師任教班級</span>'
               : '<span class="mentor-badge mentor-badge-warn">⚠ 非任教班級</span>'}
           </div>
-          <select class="form-ctrl ole-select" style="min-width:94px;" ${mentorState.locked?'disabled':''} onchange="moveMentorStudent('${s.id}',this.value)">
-            ${teachers.map(tt => `<option value="${tt.id}" ${tt.id===t.id?'selected':''}>${tt.name}</option>`).join('')}
-          </select>
+          <div class="mentor-stu-selectrow">
+            <select ${mentorState.locked?'disabled':''} onchange="moveMentorStudent('${s.id}',this.value)">
+              ${teachers.map(tt => `<option value="${tt.id}" ${tt.id===t.id?'selected':''}>${tt.name}</option>`).join('')}
+            </select>
+          </div>
         </div>`;
     }).join('');
 
