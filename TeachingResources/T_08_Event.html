@@ -394,6 +394,25 @@ body{
   color:var(--cg,#34c759);font-weight:700;margin-bottom:14px;
 }
 
+/* ══ 模式 C · 師友計劃專用樣式 ══ */
+.mentor-link-banner{
+  background:rgba(10,132,255,.08)!important;border-color:rgba(10,132,255,.25)!important;
+  color:var(--c-school,#0a84ff)!important;line-height:1.6;
+}
+.mentor-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px;}
+.mentor-stu-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:var(--card2,#f2f2f7);border-radius:8px;padding:6px 9px;margin-bottom:6px;
+}
+.mentor-stu-info{font-size:12px;flex:1;min-width:0;}
+.mentor-badge{display:inline-block;margin-left:6px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;}
+.mentor-badge-match{color:var(--cg,#34c759);background:rgba(52,199,89,.12);}
+.mentor-badge-warn{color:var(--co,#ff9500);background:rgba(255,149,0,.12);}
+.mentor-param-card{padding:14px 16px;margin-bottom:14px;}
+.mentor-size-wrap{display:flex;align-items:center;gap:6px;}
+.mentor-size-wrap input{width:68px;text-align:center;}
+.mentor-sep{font-size:12px;color:var(--muted,#8e8e93);}
+
 .satisfy-banner{
   background:linear-gradient(135deg,rgba(52,199,89,.12),rgba(10,132,255,.08));
   border:1px solid rgba(52,199,89,.3);border-radius:var(--rc,14px);
@@ -423,7 +442,7 @@ body{
 .lock-bar{
   position:sticky;bottom:0;background:var(--card,#fff);
   border-top:1px solid var(--border,rgba(0,0,0,.08));
-  padding:12px 16px;display:flex;gap:12px;align-items:center;
+  padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
   margin-top:10px;border-radius:0 0 var(--rc,14px) var(--rc,14px);
 }
 .lock-btn{
@@ -1471,6 +1490,213 @@ function runAllocationB(students, groups) {
   };
 }
 
+/* ══════════════════════════════════════════════════
+   🧑‍🏫 模式 C · 師生師友計劃同班配對（Teacher-Student Mentoring Match）
+   ⚠️ DEMO 數據：自動聯動 T-06 任教班級規則（模擬）
+   全級中一／中四各 36 名學生，8 位任教班級老師，
+   受限隨機均衡演算法確保「同班任教配對」且零遺漏
+══════════════════════════════════════════════════ */
+const GRADE_CLASSES = {
+  '中一': ['1A','1B','1C'],
+  '中四': ['4A','4B','4C'],
+};
+
+/* 模擬自 T-06 智能課表讀取之教師任教班級資料 */
+const MENTOR_TEACHERS = [
+  { id:'tc1',  name:'陳美玲老師', teachingClasses:['1A'] },
+  { id:'tc2',  name:'黃志偉老師', teachingClasses:['1A'] },
+  { id:'tc3',  name:'林嘉豪老師', teachingClasses:['1B'] },
+  { id:'tc4',  name:'張詩敏老師', teachingClasses:['1B'] },
+  { id:'tc5',  name:'李俊傑老師', teachingClasses:['1C'] },
+  { id:'tc6',  name:'王慧雯老師', teachingClasses:['1C'] },
+  { id:'tc7',  name:'鄭家豪老師', teachingClasses:['1A','1B'] },
+  { id:'tc8',  name:'吳詠詩老師', teachingClasses:['1B','1C'] },
+  { id:'tc9',  name:'劉建文老師', teachingClasses:['4A'] },
+  { id:'tc10', name:'何嘉欣老師', teachingClasses:['4A'] },
+  { id:'tc11', name:'曾偉強老師', teachingClasses:['4B'] },
+  { id:'tc12', name:'梁思穎老師', teachingClasses:['4B'] },
+  { id:'tc13', name:'周柏賢老師', teachingClasses:['4C'] },
+  { id:'tc14', name:'徐曉彤老師', teachingClasses:['4C'] },
+  { id:'tc15', name:'蔡俊康老師', teachingClasses:['4A','4B'] },
+  { id:'tc16', name:'謝惠敏老師', teachingClasses:['4B','4C'] },
+];
+
+function genMentorStudents() {
+  const surnames = ['陳','林','黃','張','李','王','鄭','吳','劉','何','曾','梁','周','徐','蔡','謝','莊','許','楊','郭','馮','蘇','葉','邱'];
+  const givens   = ['大文','小燕','俊傑','雅詩','志明','美儀','家豪','詩敏','建華','嘉欣','偉文','志強','詠詩','子軒','思穎','柏賢','曉彤','俊康','惠雯','嘉儀','浩賢','思敏','嘉倫','子豪'];
+  const allClasses = ['1A','1B','1C','4A','4B','4C'];
+  const arr = [];
+  let i = 0;
+  allClasses.forEach(cls => {
+    for (let k = 0; k < 12; k++) {
+      const sn = surnames[i % surnames.length];
+      const gn = givens[(i * 3 + 1) % givens.length];
+      arr.push({ id: 'mstu_' + i, name: sn + gn, cls });
+      i++;
+    }
+  });
+  return arr;
+}
+const MENTOR_STUDENTS = genMentorStudents();
+
+/* 受限隨機均衡演算法：
+   1) 任教班別較少的老師優先分配其任教班級學生（避免熱門班別被瓜分殆盡）
+   2) 每師目標人數依「每組學生人數」範圍自動配平，使總人數剛好等於全級人數
+   3) 殘餘（極端配置下）以「仍任教該生班別、尚有餘額」老師接手，最終保證零遺漏 */
+function runMentorMatch(grade, groupMin, groupMax) {
+  const classes = GRADE_CLASSES[grade] || [];
+  const students = MENTOR_STUDENTS.filter(s => classes.includes(s.cls));
+
+  const teachers = MENTOR_TEACHERS
+    .filter(t => t.teachingClasses.some(c => classes.includes(c)))
+    .map(t => ({ ...t, teachingClasses: t.teachingClasses.filter(c => classes.includes(c)) }));
+
+  const n = teachers.length;
+  const total = students.length;
+  const base = Math.max(1, groupMin);
+  teachers.forEach(t => t.cap = base);
+
+  let remainder = total - base * n;
+  if (remainder < 0) remainder = 0;
+
+  let order = shuffle(teachers.map((_, idx) => idx));
+  let oi = 0, safety = 0;
+  while (remainder > 0 && safety < 5000) {
+    const ti = order[oi % n];
+    if (teachers[ti].cap < groupMax) { teachers[ti].cap++; remainder--; }
+    oi++; safety++;
+  }
+  /* 極端配置（每組上限設太低）的緊急調配，確保所有學生仍有導師可容納 */
+  let oi2 = 0;
+  while (remainder > 0) { teachers[order[oi2 % n]].cap++; remainder--; oi2++; }
+
+  /* 優先序：任教班別數量較少 → 優先挑選，避免被任教多班的老師捷足先登搶走所有人 */
+  const sortedTeachers = shuffle(teachers).sort((a, b) => a.teachingClasses.length - b.teachingClasses.length);
+
+  const unassignedPool = shuffle(students.slice());
+  const assignments = {};
+  const teacherGroups = {}; teachers.forEach(t => teacherGroups[t.id] = []);
+
+  sortedTeachers.forEach(t => {
+    const pool = shuffle(unassignedPool.filter(s => t.teachingClasses.includes(s.cls) && !assignments[s.id]));
+    const picked = pool.slice(0, t.cap);
+    picked.forEach(s => { assignments[s.id] = t.id; teacherGroups[t.id].push(s); });
+  });
+
+  /* 零遺漏保證：任何仍未配對的學生（熱門班別被搶光），改派給仍任教該班、尚有餘額的老師；
+     若全校皆滿，退而求其次派給任何尚有餘額的老師（極端情況，標示為非任教班級覆寫） */
+  const leftover = students.filter(s => !assignments[s.id]);
+  leftover.forEach(s => {
+    let candidates = teachers.filter(t => t.teachingClasses.includes(s.cls) && teacherGroups[t.id].length < groupMax);
+    if (!candidates.length) candidates = teachers.filter(t => teacherGroups[t.id].length < groupMax);
+    if (!candidates.length) candidates = teachers.slice();
+    candidates.sort((a, b) => teacherGroups[a.id].length - teacherGroups[b.id].length);
+    const t = candidates[0];
+    assignments[s.id] = t.id;
+    teacherGroups[t.id].push(s);
+  });
+
+  return { teachers, teacherGroups, assignments, students };
+}
+
+let mentorRunning = false;
+let mentorState = {
+  grade: '中一',
+  groupMin: 4,
+  groupMax: 5,
+  ran: false,
+  locked: false,
+  teachers: [],
+  teacherGroups: {},
+  assignments: {},
+  studentsById: {},
+};
+
+function updateMentorGrade(v) {
+  if (mentorState.locked) return;
+  mentorState.grade = v;
+  mentorState.ran = false;
+  renderAllocPane();
+}
+
+function updateMentorRange() {
+  if (mentorState.locked) return;
+  let min = parseInt(document.getElementById('mentorMin').value) || 4;
+  let max = parseInt(document.getElementById('mentorMax').value) || 5;
+  if (min < 1) min = 1;
+  if (max < min) max = min;
+  mentorState.groupMin = min;
+  mentorState.groupMax = max;
+}
+
+function executeMentorMatch() {
+  if (mentorRunning || mentorState.locked) return;
+  mentorRunning = true;
+  renderAllocPane();
+  setTimeout(() => {
+    const result = runMentorMatch(mentorState.grade, mentorState.groupMin, mentorState.groupMax);
+    mentorState.teachers = result.teachers;
+    mentorState.teacherGroups = result.teacherGroups;
+    mentorState.assignments = result.assignments;
+    mentorState.studentsById = {};
+    result.students.forEach(s => mentorState.studentsById[s.id] = s);
+    mentorState.ran = true;
+    mentorRunning = false;
+    renderAllocPane();
+    showToast(`⚡ 師友配對完成！共 ${result.students.length} 名學生已分配至 ${result.teachers.length} 位導師，零遺漏`);
+  }, 3000);
+}
+
+function moveMentorStudent(sid, newTid) {
+  if (mentorState.locked) return;
+  const student = mentorState.studentsById[sid];
+  const newTeacher = mentorState.teachers.find(t => t.id === newTid);
+  if (!student || !newTeacher) return;
+
+  const isMatch = newTeacher.teachingClasses.includes(student.cls);
+  if (!isMatch) {
+    const ok = confirm(`⚠️ 提示：${newTeacher.name} 目前未任教此生（${student.cls}）班別，確認手動覆寫？`);
+    if (!ok) { renderAllocPane(); return; }
+  }
+
+  const oldTid = mentorState.assignments[sid];
+  if (oldTid && mentorState.teacherGroups[oldTid]) {
+    mentorState.teacherGroups[oldTid] = mentorState.teacherGroups[oldTid].filter(s => s.id !== sid);
+  }
+  mentorState.assignments[sid] = newTid;
+  mentorState.teacherGroups[newTid] = mentorState.teacherGroups[newTid] || [];
+  mentorState.teacherGroups[newTid].push(student);
+
+  renderAllocPane();
+  showToast(isMatch ? '👤 已調動至指定導師組別' : '⚠️ 已手動覆寫調動（非任教班級，已記錄特殊個案）');
+}
+
+function lockMentorMatch() {
+  if (!mentorState.ran || mentorState.locked) return;
+  mentorState.locked = true;
+  renderAllocPane();
+  alert('✅ 師友計劃分組已鎖定！已同步發佈至相關導師、S-04 學生門戶及 D-01 學生檔案，並支援一鍵匯出 Excel 名單');
+  showToast('🔒 師友名單已鎖定並發佈');
+}
+
+function exportMentorCSV() {
+  if (!mentorState.ran) { showToast('⚠️ 請先執行師友計劃智能配對'); return; }
+  let csv = `師友計劃分組名單,${mentorState.grade}\n每組學生人數,${mentorState.groupMin}-${mentorState.groupMax}\n\n導師姓名,任教班別,學生班別,學生姓名,是否任教該生班別\n`;
+  mentorState.teachers.forEach(t => {
+    const group = mentorState.teacherGroups[t.id] || [];
+    group.forEach(s => {
+      const isMatch = t.teachingClasses.includes(s.cls) ? '是' : '否（人手覆寫個案）';
+      csv += `${t.name},${t.teachingClasses.join('/')},${s.cls},${s.name},${isMatch}\n`;
+    });
+  });
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `師友計劃名單_${mentorState.grade}.csv`;
+  a.click();
+  showToast('Excel 匯出完成 ✓');
+}
+
 function setAllocMode(mode) {
   allocMode = mode;
   renderAllocPane();
@@ -1520,9 +1746,8 @@ function lockAllocation(mode) {
 function renderAllocPane() {
   const area = document.getElementById('allocBody');
   const mode = allocMode;
-  const st   = allocState[mode];
 
-  area.innerHTML = `
+  let header = `
     <div class="card-title" style="margin-bottom:12px;">🎯 智能分派與配對引擎</div>
     <div class="mode-switch">
       <div class="mode-btn ${mode==='A'?'active':''}" onclick="setAllocMode('A')">
@@ -1533,12 +1758,126 @@ function renderAllocPane() {
         <h4>模式 B · 多梯次活動 Gale-Shapley 穩定配對</h4>
         <p>延遲接受演算法，最大化全級首選志願滿意度</p>
       </div>
+      <div class="mode-btn ${mode==='C'?'active':''}" onclick="setAllocMode('C')">
+        <h4>模式 C · 師生師友計劃同班配對</h4>
+        <p>受限隨機均衡演算法，嚴格同班任教配對，全級零遺漏</p>
+      </div>
     </div>
-    ${st.locked ? `<div class="locked-banner">🔒 名單已鎖定公佈，如需更改請聯絡系統管理員解鎖</div>` : ''}
+  `;
+
+  if (mode === 'C') {
+    area.innerHTML = header + renderMentorPane();
+    return;
+  }
+
+  const st = allocState[mode];
+  let body = st.locked ? `<div class="locked-banner">🔒 名單已鎖定公佈，如需更改請聯絡系統管理員解鎖</div>` : '';
+  body += `
     <button class="run-btn ${allocRunning?'loading':''}" id="runBtn" ${st.locked||allocRunning?'disabled':''} onclick="executeAllocation()">
       ${allocRunning ? '⏳ 演算中，請稍候…（3 秒）' : '⚡ 執行智能分派（3秒演算）'}
     </button>
     ${st.ran ? renderAllocResults(mode) : `<div class="empty"><div class="empty-icon">🎯</div><p>尚未執行演算法，請點擊上方按鈕開始智能分派</p></div>`}
+  `;
+  area.innerHTML = header + body;
+}
+
+function renderMentorPane() {
+  let html = `
+    <div class="locked-banner mentor-link-banner">
+      🔗 已自動聯動 T-06 智能課表讀取教師任教班級，嚴格執行【同班任教配對】原則，避免跨級或不認識的師生配對
+    </div>
+  `;
+
+  if (mentorState.locked) {
+    html += `<div class="locked-banner">🔒 師友名單已鎖定公佈，如需更改請聯絡系統管理員解鎖</div>`;
+  }
+
+  html += `
+    <div class="card mentor-param-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">目標年級</label>
+          <select class="form-ctrl" id="mentorGrade" ${mentorState.locked?'disabled':''} onchange="updateMentorGrade(this.value)">
+            <option value="中一" ${mentorState.grade==='中一'?'selected':''}>全級中一</option>
+            <option value="中四" ${mentorState.grade==='中四'?'selected':''}>全級中四</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">每組學生人數</label>
+          <div class="mentor-size-wrap">
+            <input class="form-ctrl" type="number" min="1" max="10" id="mentorMin" value="${mentorState.groupMin}" ${mentorState.locked?'disabled':''} onchange="updateMentorRange()">
+            <span class="mentor-sep">～</span>
+            <input class="form-ctrl" type="number" min="1" max="10" id="mentorMax" value="${mentorState.groupMax}" ${mentorState.locked?'disabled':''} onchange="updateMentorRange()">
+            <span class="mentor-sep">名／師</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="run-btn ${mentorRunning?'loading':''}" ${mentorState.locked||mentorRunning?'disabled':''} onclick="executeMentorMatch()">
+      ${mentorRunning ? '⏳ 配對中，請稍候…（3 秒）' : '⚡ 執行師友計劃智能配對'}
+    </button>
+  `;
+
+  html += mentorState.ran
+    ? renderMentorResults()
+    : `<div class="empty"><div class="empty-icon">🧑‍🏫</div><p>尚未執行配對，請設定參數後點擊上方按鈕開始師友計劃智能配對</p></div>`;
+
+  return html;
+}
+
+function renderMentorResults() {
+  const teachers = mentorState.teachers;
+  const totalStudents = Object.keys(mentorState.studentsById).length;
+
+  const cards = teachers.map(t => {
+    const group = mentorState.teacherGroups[t.id] || [];
+    const studentRows = group.map(s => {
+      const isMatch = t.teachingClasses.includes(s.cls);
+      return `
+        <div class="mentor-stu-row">
+          <div class="mentor-stu-info">
+            <span style="font-weight:700;">${s.cls}</span> ${s.name}
+            ${isMatch
+              ? '<span class="mentor-badge mentor-badge-match">✓ 該師任教班級</span>'
+              : '<span class="mentor-badge mentor-badge-warn">⚠ 非任教班級</span>'}
+          </div>
+          <select class="form-ctrl ole-select" style="min-width:94px;" ${mentorState.locked?'disabled':''} onchange="moveMentorStudent('${s.id}',this.value)">
+            ${teachers.map(tt => `<option value="${tt.id}" ${tt.id===t.id?'selected':''}>${tt.name}</option>`).join('')}
+          </select>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="card" style="padding:14px;margin-bottom:0;">
+        <div class="card-title" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+          <span>🧑‍🏫 ${t.name}</span>
+          <span style="font-size:11px;font-weight:700;color:var(--muted,#8e8e93);text-transform:none;letter-spacing:0;">
+            ${group.length} 名學生 · 任教 ${t.teachingClasses.join('、')}
+          </span>
+        </div>
+        ${studentRows || '<p style="font-size:12px;color:var(--muted,#8e8e93);">暫未分配學生</p>'}
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="satisfy-banner">
+      <div>
+        <div class="satisfy-val">${teachers.length}</div>
+        <div class="satisfy-lbl">參與導師人數（${mentorState.grade}）</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted,#8e8e93);text-align:right;">
+        全級學生 ${totalStudents} 人已 100% 完成配對，零遺漏<br>
+        每組 ${mentorState.groupMin}–${mentorState.groupMax} 名學生
+      </div>
+    </div>
+    <div class="mentor-card-grid">${cards}</div>
+    <div class="lock-bar">
+      <span style="font-size:11px;color:var(--muted,#8e8e93);flex:1;">
+        ${mentorState.locked ? '✅ 已鎖定公佈至各端系統' : '確認無誤後鎖定並發佈師友名單'}
+      </span>
+      <button class="act-btn act-csv" onclick="exportMentorCSV()">↓ 匯出 Excel</button>
+      <button class="lock-btn" ${mentorState.locked?'disabled':''} onclick="lockMentorMatch()">🔒 確認鎖定並發佈師友名單</button>
+    </div>
   `;
 }
 
