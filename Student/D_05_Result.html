@@ -3,380 +3,420 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>場地、校車及增潤班智能預約中心 · T-10</title>
+<title>學情、考試與資優分析中心 · D-05</title>
 <link rel="stylesheet" href="../Theme/theme.css">
 <script src="../Theme/theme.js"></script>
 <!-- ⚠️ DB依賴：../db.js 載入後自動切換真實數據，缺少時降級 DEMO 模式 -->
-<script src="../db.js" onerror="console.warn('[T10] db.js 未找到，使用 DEMO 數據')"></script>
+<script src="../db.js" onerror="console.warn('[D05] db.js 未找到，使用 DEMO 數據')"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden;}
 :root{
-  /* 本地補充色(theme.css 沒有定義的) */
+  /* 本地補充色（theme.css 未定義者）── 依 D-01 規範命名 */
   --yellow:#F5C518;--d-red:#EF4444;--d-purple:#8B5CF6;
   --d-blue:#3B82F6;--d-teal:#06B6D4;--d-lime:#22C55E;--d-orange:#F59E0B;
+  --ind:#818cf8;--ind-d:#6366f1;
 }
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-body{
-  font-family:'Segoe UI','Microsoft JhengHei',sans-serif;
-  background:var(--dark,#0b1220);
-  color:var(--text,#e5e7eb);
-  min-height:100vh;
-}
-.w{padding:16px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+body{font-family:'Segoe UI','PingFang HK','Microsoft JhengHei',sans-serif;
+     background:var(--dark,#0b0d12);color:var(--text,#e5e7eb);min-height:100vh;padding-bottom:40px;}
 
-/* ══ Topbar ══ */
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
-  background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:16px 20px;}
-.topbar h1{font-size:19px;font-weight:800;}
-.topbar h1 span{color:var(--yellow);}
-.topbar .sub{font-size:12px;color:var(--muted,#94a3b8);margin-top:4px;}
-.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.conn-wrap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted,#94a3b8);}
-.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.chip{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--co,#F59E0B);color:#000;}
+/* ── Sticky ── */
+.sticky-hdr{position:sticky;top:0;z-index:40;}
+#dbWarn{display:none;padding:5px 14px;font-size:11px;
+        background:rgba(239,68,68,.08);border-bottom:1px solid rgba(239,68,68,.2);color:#fca5a5;}
 
-.role-switch{display:flex;gap:3px;background:var(--card2,#1b2437);padding:3px;border-radius:10px;border:1px solid var(--border,#28364a);}
-.role-btn{padding:7px 13px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted,#94a3b8);cursor:pointer;white-space:nowrap;transition:all .15s;}
-.role-btn.active{background:var(--d-purple);color:#fff;}
-.role-btn:hover:not(.active){color:var(--text,#e5e7eb);}
+/* ── Topbar ── */
+.topbar{background:var(--card,#151822);border-bottom:1px solid var(--border,#272b36);
+        padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.tb-l{display:flex;align-items:center;gap:9px;}
+.tb-title{font-size:14px;font-weight:700;}
+.tb-path{font-size:10px;color:var(--muted,#8b93a7);margin-bottom:1px;}
+.tb-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+#modeChip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--d-orange);color:#000;}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+#dbTxt{font-size:11px;color:var(--muted,#8b93a7);white-space:nowrap;}
 
-/* ══ Tabbar ══ */
-.tabbar{display:flex;gap:8px;background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:8px;flex-wrap:wrap;}
-.tab-btn{flex:1;min-width:190px;padding:13px 14px;border:none;border-radius:10px;background:var(--card2,#1b2437);color:var(--muted,#94a3b8);
-  font-size:13.5px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;}
-.tab-btn.active{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(59,130,246,.3);}
-.tab-btn:hover:not(.active){background:var(--border,#28364a);color:var(--text,#e5e7eb);}
+/* ── Control bar ── */
+.ctrlbar{background:var(--card,#151822);border-bottom:1px solid var(--border,#272b36);
+         padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ctrl-grp{display:flex;align-items:center;gap:6px;}
+.ctrl-lbl{font-size:10px;color:var(--muted,#8b93a7);text-transform:uppercase;letter-spacing:.4px;font-weight:700;}
+.ctrl-sel{background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);border-radius:6px;
+          padding:5px 9px;color:var(--text,#e5e7eb);font-size:12px;outline:none;cursor:pointer;font-family:inherit;}
+.ctrl-sel:focus{border-color:var(--ind);}
+.ctrl-sel option{background:var(--card2,#1c2029);}
+.ctrl-gap{flex:1;}
+.switch{position:relative;display:inline-block;width:34px;height:18px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;position:absolute;}
+.switch .slider{position:absolute;cursor:pointer;inset:0;background:var(--card2,#1c2029);
+                border:1px solid var(--border,#272b36);border-radius:99px;transition:.2s;}
+.switch .slider:before{content:'';position:absolute;width:12px;height:12px;left:2px;top:2px;
+                        background:var(--muted,#8b93a7);border-radius:50%;transition:.2s;}
+.switch input:checked + .slider{background:rgba(245,158,11,.22);border-color:var(--d-orange);}
+.switch input:checked + .slider:before{transform:translateX(16px);background:var(--d-orange);}
+.exp-btn{background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);color:var(--muted,#8b93a7);
+         border-radius:6px;padding:5px 11px;font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.exp-btn:hover{color:var(--text,#e5e7eb);border-color:var(--ind);}
+.exp-btn.pri{background:var(--ind-d);color:#fff;border-color:var(--ind-d);font-weight:600;}
+.exp-btn.pri:hover{opacity:.85;}
 
-.tabpanel{display:none;}
-.tabpanel.active{display:block;}
+/* ── Tabs ── */
+.toolbar{background:var(--card,#151822);border-bottom:1px solid var(--border,#272b36);
+         padding:7px 14px;display:flex;align-items:center;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.toolbar::-webkit-scrollbar{display:none;}
+.seg{display:flex;background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);
+     border-radius:7px;padding:3px;gap:2px;}
+.sbtn{padding:6px 13px;border-radius:5px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;
+      color:var(--muted,#8b93a7);font-family:inherit;white-space:nowrap;transition:all .15s;}
+.sbtn.on{background:var(--ind-d);color:#fff;font-weight:700;}
+.sbtn:hover:not(.on){background:rgba(255,255,255,.04);color:var(--text,#e5e7eb);}
 
-/* ══ Layout grid ══ */
-.grid2{display:grid;grid-template-columns:420px 1fr;gap:14px;align-items:start;}
-.card{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:17px;}
-.card h3{font-size:14px;font-weight:800;color:var(--yellow);margin-bottom:13px;display:flex;align-items:center;gap:6px;}
+/* ── Layout ── */
+.pv{display:flex;flex-direction:column;gap:11px;padding:14px;}
+.panel{background:var(--card,#151822);border-radius:9px;border:1px solid var(--border,#272b36);padding:14px;}
+.ch-title{font-size:11px;font-weight:600;color:var(--muted,#8b93a7);margin-bottom:9px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.ch-wrap{position:relative;}
+.ch-sm{height:220px;} .ch-md{height:260px;}
 
-/* ══ Form fields ══ */
-.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;}
-.fld label{font-size:11.5px;color:var(--muted,#94a3b8);font-weight:600;}
-.fld input,.fld select{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:8px;
-  padding:9px 10px;color:var(--text,#e5e7eb);font-size:13px;outline:none;font-family:inherit;width:100%;}
-.fld input:focus,.fld select:focus{border-color:var(--d-blue);}
-.fld select option{background:var(--card2,#1b2437);}
-.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+/* ── KPI 5 cards ── */
+.kpi-g5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;}
+.kpi{background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);border-radius:9px;padding:12px;
+     cursor:default;transition:border-color .15s;}
+.kpi.clk{cursor:pointer;}
+.kpi.clk:hover{border-color:var(--ind);}
+.kpi-lbl{font-size:11px;color:var(--muted,#8b93a7);margin-bottom:6px;}
+.kpi-val{font-size:22px;font-weight:800;line-height:1;}
+.kpi-sub{font-size:11px;color:var(--muted,#8b93a7);margin-top:5px;}
 
-/* ══ Buttons ══ */
-.btn{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s,transform .1s;white-space:nowrap;}
-.btn:hover{opacity:.87;}
-.btn:active{transform:scale(.98);}
-.btn-primary{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));color:#fff;width:100%;}
-.btn-green{background:var(--d-lime);color:#06230f;}
-.btn-orange{background:var(--d-orange);color:#2b1700;}
-.btn-outline{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);color:var(--text,#e5e7eb);}
-.btn-red{background:var(--d-red);color:#fff;}
-.btn-sm{padding:6px 11px;font-size:11.5px;border-radius:7px;}
-.btn-block{width:100%;}
+/* ── KPI 4 cards（DSE 放榜） ── */
+.kpi-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
 
-/* ══ Venue cards ══ */
-.venue-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-.venue-card{background:var(--card2,#1b2437);border:2px solid var(--border,#28364a);border-radius:10px;padding:10px;cursor:pointer;transition:all .15s;}
-.venue-card:hover{border-color:var(--d-blue);}
-.venue-card.picked{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
-.venue-card .vn-name{font-size:12.5px;font-weight:800;margin-bottom:2px;}
-.venue-card .vn-cap{font-size:11px;color:var(--muted,#94a3b8);}
-.venue-card .vn-tag{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(245,197,24,.15);color:var(--yellow);}
+/* ── Tables ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:10px;color:var(--muted,#8b93a7);padding:8px 10px;text-align:left;
+         border-bottom:1px solid var(--border,#272b36);white-space:nowrap;font-weight:700;
+         text-transform:uppercase;letter-spacing:.4px;background:var(--card2,#1c2029);}
+.tc{text-align:center!important;}
+tbody tr{border-bottom:1px solid var(--border,#272b36);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr.clk{cursor:pointer;}
+tbody tr.clk:hover{background:var(--card2,#1c2029);}
+td{padding:9px 10px;vertical-align:middle;font-size:12.5px;}
+.nm{color:var(--ind);font-weight:600;}
 
-.equip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:5px;}
-.equip-chip{display:flex;align-items:center;gap:5px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
-  border-radius:20px;padding:5px 11px;font-size:11.5px;cursor:pointer;user-select:none;transition:all .15s;}
-.equip-chip input{accent-color:var(--d-lime);}
-.equip-chip.on{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
+/* ── Badges ── */
+.bdg{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid transparent;}
+.bdg-ahead {background:rgba(139,92,246,.14);color:#c4b5fd;border-color:rgba(139,92,246,.3);}
+.bdg-on    {background:rgba(34,197,94,.14); color:#86efac;border-color:rgba(34,197,94,.3);}
+.bdg-behind{background:rgba(239,68,68,.14); color:#fca5a5;border-color:rgba(239,68,68,.3);}
+.bdg-gift  {background:rgba(59,130,246,.14);color:#93c5fd;border-color:rgba(59,130,246,.3);}
+.bdg-none{color:var(--muted,#8b93a7);font-size:11px;}
+.gb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;font-size:13px;font-weight:700;}
 
-/* ══ Tables ══ */
-.tbl-wrap{overflow-x:auto;}
-table.bk-table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px;}
-table.bk-table th{text-align:left;padding:9px 10px;color:var(--muted,#94a3b8);font-weight:700;font-size:11px;
-  border-bottom:1px solid var(--border,#28364a);white-space:nowrap;}
-table.bk-table td{padding:9px 10px;border-bottom:1px solid rgba(42,61,85,.5);vertical-align:middle;}
-table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
-.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:800;white-space:nowrap;}
-.pill-pending{background:rgba(245,159,24,.15);color:#FDE68A;}
-.pill-approved{background:rgba(34,197,94,.15);color:#86EFAC;}
-.pill-rejected{background:rgba(239,68,68,.15);color:#FCA5A5;}
-.row-act{display:flex;gap:4px;}
+/* ── Buttons ── */
+.act-btn{padding:5px 11px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;
+         border:1px solid var(--border,#272b36);background:var(--card2,#1c2029);color:var(--muted,#8b93a7);
+         font-family:inherit;white-space:nowrap;transition:all .15s;}
+.act-btn:hover:not([disabled]){color:var(--text,#e5e7eb);border-color:var(--ind);}
+.act-btn[disabled]{opacity:.5;cursor:not-allowed;}
+.act-btn.pri{background:var(--ind-d);color:#fff;border-color:var(--ind-d);}
+.act-btn.pri:hover{opacity:.85;}
+.act-btn.done{background:rgba(34,197,94,.14);color:#86efac;border-color:rgba(34,197,94,.3);}
+.act-btn.warn{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.25);}
 
-/* ══ Warning / result banners ══ */
-.banner{border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-bottom:12px;display:flex;gap:9px;align-items:flex-start;}
-.banner-warn{background:rgba(245,159,24,.12);border:1px solid rgba(245,159,24,.35);color:#FDE68A;}
-.banner-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#86EFAC;}
-.banner-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.35);color:#93C5FD;}
-.banner .ico{font-size:17px;flex-shrink:0;}
+/* ── Warning / Gifted cards ── */
+.wcard{border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.04);border-radius:9px;padding:12px;margin-bottom:8px;}
+.wcard:last-child{margin-bottom:0;}
+.wcard-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap;}
+.wcard-nm{font-size:13px;font-weight:700;}
+.wcard-cls{font-size:11px;color:var(--muted,#8b93a7);}
+.wcard-reason{font-size:11px;color:var(--muted,#8b93a7);margin:2px 0;}
+.wcard-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.info-box{background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.18);border-radius:8px;
+          padding:11px 13px;font-size:12px;color:#a5b4fc;margin-bottom:12px;line-height:1.7;}
 
-.result-card{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:11px;padding:14px;margin-bottom:12px;}
-.result-row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(42,61,85,.6);}
-.result-row:last-child{border:none;}
-.result-row b{color:var(--text,#e5e7eb);}
-.result-row label{color:var(--muted,#94a3b8);}
+/* ── Gifted index bar ── */
+.gi-bar-track{background:rgba(255,255,255,.07);border-radius:99px;height:6px;width:90px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px;}
+.gi-bar-fill{height:100%;border-radius:99px;}
 
-/* ══ Student grid (Tab3) ══ */
-.stu-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
-.stu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:12px;padding-right:2px;}
-.stu-item{display:flex;align-items:center;gap:8px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
-  border-radius:8px;padding:8px 10px;cursor:pointer;transition:all .15s;}
-.stu-item:hover{border-color:var(--d-blue);}
-.stu-item.checked{border-color:var(--d-lime);background:rgba(34,197,94,.08);}
-.stu-item input{accent-color:var(--d-lime);flex-shrink:0;}
-.stu-item .si-name{font-size:12.5px;font-weight:700;}
-.stu-item .si-meta{font-size:10.5px;color:var(--muted,#94a3b8);}
+/* ── DSE 放榜：拖放匯入區塊 ── */
+.dse-dropzone{border:2px dashed var(--border,#272b36);border-radius:9px;margin-top:12px;
+              background:var(--card2,#1c2029);transition:all .15s;}
+.dse-dropzone.drag{border-color:var(--ind);background:rgba(99,102,241,.1);}
+#dse-results{display:flex;flex-direction:column;gap:11px;}
+.dse-sec-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.dse-sec-hd p{font-size:13px;font-weight:700;color:var(--text,#e5e7eb);}
 
-.date-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-.date-chip{font-size:10.5px;background:rgba(139,92,246,.12);color:#C4B5FD;border:1px solid rgba(139,92,246,.3);
-  padding:3px 8px;border-radius:7px;white-space:nowrap;}
+/* ── Drawer ── */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;display:none;}
+.drawer-overlay.show{display:block;}
+.drawer{position:fixed;top:0;right:0;height:100%;width:440px;max-width:94vw;background:var(--card,#151822);
+        border-left:1px solid var(--border,#272b36);z-index:401;transform:translateX(100%);
+        transition:transform .25s ease;overflow-y:auto;box-shadow:-10px 0 34px rgba(0,0,0,.55);}
+.drawer.show{transform:translateX(0);}
+.drawer-hd{padding:16px;border-bottom:1px solid var(--border,#272b36);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;position:sticky;top:0;background:var(--card,#151822);z-index:2;}
+.drawer-nm{font-size:16px;font-weight:700;}
+.drawer-sub{font-size:11px;color:var(--muted,#8b93a7);margin-top:3px;}
+.drawer-x{width:28px;height:28px;border-radius:7px;border:1px solid var(--border,#272b36);background:var(--card2,#1c2029);
+          color:var(--muted,#8b93a7);cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.drawer-x:hover{color:var(--text,#e5e7eb);}
+.drawer-body{padding:16px;}
+.dr-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
+.dr-kpi{background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);border-radius:8px;padding:9px 6px;text-align:center;}
+.dr-kpi-v{font-size:16px;font-weight:700;}
+.dr-kpi-l{font-size:9.5px;color:var(--muted,#8b93a7);margin-top:3px;}
+.dr-sec-lbl{font-size:11px;font-weight:700;color:var(--muted,#8b93a7);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 9px;}
+.diag-box{background:var(--card2,#1c2029);border:1px solid var(--border,#272b36);border-radius:8px;padding:12px;
+          font-size:12.5px;line-height:1.8;color:var(--text,#e5e7eb);}
+.sug-box{background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.18);border-radius:8px;padding:12px;
+         font-size:12px;line-height:1.8;color:#a5b4fc;margin-top:8px;}
+.copy-btn{width:100%;margin-top:10px;background:var(--ind-d);color:#fff;border:none;border-radius:7px;
+          padding:9px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s;}
+.copy-btn:hover{opacity:.85;}
 
-.export-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
-.export-row .btn{grid-column:span 1;}
-.sync-badge{display:none;margin-top:10px;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#86EFAC;
-  background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:8px 12px;}
-
-/* ══ Modal ══ */
-.mbg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:300;padding:14px;}
-.mbg.show{display:flex;}
-.mbox{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:14px;padding:22px;width:100%;max-width:460px;}
-.mbox h3{font-size:15px;font-weight:800;color:#FCA5A5;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
-.mbox .conflict-info{background:var(--card2,#1b2437);border-radius:9px;padding:11px;font-size:12.5px;line-height:1.8;margin-bottom:15px;border:1px solid var(--border,#28364a);}
-.alt-opt{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:10px;padding:12px;margin-bottom:10px;}
-.alt-opt .alt-title{font-size:12.5px;font-weight:800;margin-bottom:4px;color:var(--yellow);}
-.alt-opt .alt-desc{font-size:12px;color:var(--muted,#94a3b8);line-height:1.6;margin-bottom:8px;}
-.mbtn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
-
-/* ══ Toast ══ */
-.toast{position:fixed;bottom:18px;right:18px;background:var(--card,#111827);border:1px solid var(--border,#28364a);
-  border-radius:10px;padding:11px 16px;font-size:12.5px;z-index:400;display:none;align-items:center;gap:9px;
-  box-shadow:0 10px 28px rgba(0,0,0,.5);max-width:320px;}
+/* ── Toast ── */
+.toast{position:fixed;bottom:16px;right:16px;background:var(--card,#151822);border:1px solid var(--border,#272b36);
+       border-radius:7px;padding:9px 14px;font-size:12px;z-index:500;display:none;align-items:center;gap:8px;
+       box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:300px;}
 .toast.show{display:flex;}
 
-.hidden{display:none !important;}
-.empty-hint{text-align:center;padding:26px;color:var(--muted,#94a3b8);font-size:12.5px;}
-
-::-webkit-scrollbar{width:6px;}
-::-webkit-scrollbar-thumb{background:var(--border,#28364a);border-radius:4px;}
-
-@media(max-width:900px){
-  .grid2{grid-template-columns:1fr;}
-  .venue-grid{grid-template-columns:1fr;}
-  .stu-grid{grid-template-columns:1fr;}
-  .fld-row{grid-template-columns:1fr;}
-  .export-row{grid-template-columns:1fr;}
-  .tab-btn{min-width:140px;font-size:12px;padding:11px 8px;}
+@media(min-width:769px){.pv{max-width:1040px;margin:0 auto;}}
+@media(max-width:768px){
+  .topbar{padding:8px 12px;} .ctrlbar{padding:7px 12px;} .toolbar{padding:6px 12px;}
+  .pv{padding:0;gap:1px;background:var(--border,#272b36);}
+  .panel{border-radius:0;border:none;}
+  .g2{grid-template-columns:1fr;gap:1px;background:var(--border,#272b36);}
+  .kpi-g5{grid-template-columns:repeat(2,1fr);gap:8px;padding:11px;background:var(--card,#151822);}
+  .kpi-g4{grid-template-columns:repeat(2,1fr);}
+  .dr-kpi-row{grid-template-columns:repeat(2,1fr);}
+  .drawer{width:100vw;}
 }
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border,#272b36);border-radius:3px;}
 </style>
 </head>
 <body>
-<div class="w">
 
-  <!-- Topbar -->
+<!-- ══ Sticky Header ══ -->
+<div class="sticky-hdr">
+  <div id="dbWarn">⚠️ 此頁面必須搭配 db.js 使用，缺少該檔案將無法讀取或寫入任何資料。目前以 DEMO 模式運行。</div>
   <div class="topbar">
+    <div class="tb-l">
+      <span style="font-size:17px;">🧠</span>
+      <div>
+        <p class="tb-path">DataCenter / D-05</p>
+        <h1 class="tb-title">學情、考試與資優分析中心</h1>
+      </div>
+    </div>
+    <div class="tb-r">
+      <span id="modeChip">DEMO</span>
+      <span class="dot" id="dbDot" style="background:var(--d-orange);"></span>
+      <span id="dbTxt">連接中…</span>
+    </div>
+  </div>
+
+  <div class="ctrlbar">
+    <div class="ctrl-grp">
+      <span class="ctrl-lbl">班別</span>
+      <select class="ctrl-sel" id="selClass" onchange="onFilterChange()">
+        <option value="">全部班別</option>
+        <option value="3A">3A 班</option>
+        <option value="3B">3B 班</option>
+      </select>
+    </div>
+    <div class="ctrl-grp">
+      <span class="ctrl-lbl">考試時段</span>
+      <select class="ctrl-sel" id="selTerm" onchange="onFilterChange()">
+        <option value="mid">期中考試</option>
+        <option value="final" selected>期末考試</option>
+      </select>
+    </div>
+    <div class="ctrl-gap"></div>
+    <div class="ctrl-grp">
+      <span class="ctrl-lbl">DEMO 模式</span>
+      <label class="switch">
+        <input type="checkbox" id="demoSwitch" onchange="toggleForceDemo(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button class="exp-btn pri" onclick="doExportExcel()">📥 Excel</button>
+    <button class="exp-btn" onclick="doExportPDF()">🖨️ PDF</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg">
+      <button class="sbtn on" id="tab-overview" onclick="switchTab('overview')">📊 總覽</button>
+      <button class="sbtn"    id="tab-rank"     onclick="switchTab('rank')">🏆 排名診斷</button>
+      <button class="sbtn"    id="tab-subject"  onclick="switchTab('subject')">📈 科目分析</button>
+      <button class="sbtn"    id="tab-warn"     onclick="switchTab('warn')">⚠️ 預警名單</button>
+      <button class="sbtn"    id="tab-gift"     onclick="switchTab('gift')">🌟 資優識別</button>
+      <button class="sbtn"    id="tab-dse"      onclick="switchTab('dse')">🎓 DSE 放榜即時分析</button>
+    </div>
+  </div>
+</div>
+
+<div class="pv">
+  <!-- KPI 5卡 -->
+  <div class="kpi-g5" id="kpiRow"></div>
+</div>
+
+<!-- ══ TAB1 總覽 ══ -->
+<div id="pane-overview">
+  <div class="pv">
+    <div class="g2">
+      <div class="panel">
+        <p class="ch-title">🎯 成績等級分佈（A / B / C / D / F）</p>
+        <div class="ch-wrap ch-sm"><canvas id="cv-grade-pie"></canvas></div>
+      </div>
+      <div class="panel">
+        <p class="ch-title">📆 全級月份綜合趨勢（出席率 vs 平均分 vs 功課完成率）</p>
+        <div class="ch-wrap ch-sm"><canvas id="cv-trend"></canvas></div>
+      </div>
+    </div>
+    <div class="panel">
+      <p class="ch-title">🏫 各班成績對比總表</p>
+      <div class="tbl-wrap"><table id="tbl-cls-cmp"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB2 排名與診斷 ══ -->
+<div id="pane-rank" style="display:none;">
+  <div class="pv">
+    <div class="panel">
+      <p class="ch-title">🏆 學生排名與個人診斷 <span style="color:var(--muted,#8b93a7);font-weight:400;">· 點擊任一列展開個人診斷</span></p>
+      <div class="tbl-wrap"><table id="tbl-rank"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB3 科目分析 ══ -->
+<div id="pane-subject" style="display:none;">
+  <div class="pv">
+    <div class="panel">
+      <p class="ch-title">📊 各科平均分</p>
+      <div class="ch-wrap ch-sm"><canvas id="cv-subj-bar"></canvas></div>
+    </div>
+    <div class="panel">
+      <p class="ch-title">📏 分數段與標準差分布表</p>
+      <div class="tbl-wrap"><table id="tbl-subj-std"></table></div>
+      <div class="info-box" style="margin-top:12px;">💡 標準差越大，代表該科學生水平越參差或試卷深淺度差異較大，建議科主任重新評估試卷設計與分層教學安排。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB4 預警名單 ══ -->
+<div id="pane-warn" style="display:none;">
+  <div class="pv">
+    <div class="panel">
+      <p class="ch-title">⚠️ 需關注／預警名單 <span style="color:var(--muted,#8b93a7);font-weight:400;">· 成績不及格、功課欠交或進度落後自動篩選</span></p>
+      <div id="warn-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB5 資優識別 ══ -->
+<div id="pane-gift" style="display:none;">
+  <div class="pv">
+    <div class="panel">
+      <div class="info-box">
+        🌟 <strong>多維度加權識別規則：</strong> 綜合資優指數 ＝ 學科全級排名積分（前10%=60分／前20%=45分／前30%=30分／其他=15分） ＋ T-08 課外活動/比賽獲獎 OLE 積分（全港／學界級=40分／校內級=25分）。<br>
+        僅同時具備「學術排名」與「真實 OLE 獲獎紀錄」且綜合指數 ≥70 分者，方會被識別為資優潛力生。
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button class="exp-btn pri" onclick="doExportGiftedExcel()">📥 匯出拔尖名單 (Excel)</button>
+      </div>
+      <div id="gift-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB6 DSE 放榜即時分析 ══ -->
+<div id="pane-dse" style="display:none;">
+  <div class="pv">
+
+    <!-- CSV 匯入 / 模擬數據載入面板 -->
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div style="max-width:480px;">
+          <p class="ch-title" style="margin-bottom:4px;">📥 考評局 DSE 放榜原始數據匯入</p>
+          <p style="font-size:11.5px;color:var(--muted,#8b93a7);line-height:1.7;">
+            支援匯入考評局標準格式 CSV 檔案（建議 UTF-8 編碼），系統將 100% 於本機前端完成數據清洗、
+            JUPAS Best 5 / Best 6 積分運算及「332A22」聯招門檻自動篩選，全程零 AI 成本、零外部連線。
+          </p>
+        </div>
+        <button class="exp-btn pri" onclick="loadDseDemoData()" style="white-space:normal;max-width:220px;">⚡ 載入模擬考評局 DSE 放榜數據 (120名中六考生)</button>
+      </div>
+
+      <div class="dse-dropzone" id="dseDropzone"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDseDrop(event)">
+        <input type="file" id="dseFileInput" accept=".csv" onchange="handleDseFileSelect(event)" style="display:none;">
+        <div onclick="document.getElementById('dseFileInput').click()" style="cursor:pointer;text-align:center;padding:26px 10px;">
+          <p style="font-size:26px;margin-bottom:6px;">📄</p>
+          <p style="font-size:13px;font-weight:600;">點擊或拖放 DSE 成績 CSV 檔案至此</p>
+          <p style="font-size:11px;color:var(--muted,#8b93a7);margin-top:4px;">
+            建議欄位：考生編號、姓名、班別、中文、英文、數學、公民科(A/U)、選修科目1、等級1、選修科目2、等級2…
+          </p>
+        </div>
+      </div>
+      <p id="dseLoadStatus" style="font-size:11.5px;color:var(--muted,#8b93a7);margin-top:8px;">尚未載入任何放榜數據，請先匯入 CSV 或點擊右上角一鍵模擬演示按鈕。</p>
+    </div>
+
+    <!-- 結果區塊（載入數據後顯示） -->
+    <div id="dse-results" style="display:none;">
+
+      <div class="dse-sec-hd">
+        <p>🎓 DSE 放榜數據分析總覽</p>
+        <button class="exp-btn pri" onclick="exportDseCSV()">📥 匯出 DSE 放榜各班摘要表 (CSV / Excel)</button>
+      </div>
+
+      <!-- 4張核心統計卡 -->
+      <div class="kpi-g4" id="dseKpiRow"></div>
+
+      <div class="panel">
+        <p class="ch-title">🏫 各班 DSE 成績摘要對比表</p>
+        <div class="tbl-wrap"><table id="tbl-dse-cls"></table></div>
+      </div>
+
+      <div class="panel">
+        <p class="ch-title" style="margin-bottom:10px;">📋 考生個人明細（按 Best 5 總分由高至低排序）</p>
+        <div class="seg" style="margin-bottom:10px;display:inline-flex;">
+          <button class="sbtn on" id="dsef-all"  onclick="setDseFilter('all')">顯示全部考生</button>
+          <button class="sbtn"    id="dsef-pass" onclick="setDseFilter('pass')">✅ 僅顯示符合332A22考生</button>
+          <button class="sbtn"    id="dsef-warn" onclick="setDseFilter('warn')">⚠️ 僅顯示邊緣／需升學輔導考生</button>
+        </div>
+        <div class="tbl-wrap"><table id="tbl-dse-stu"></table></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ Drawer ══ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-hd">
     <div>
-      <h1>🏫 場地、校車及增潤班智能預約中心 <span>T-10</span></h1>
-      <p class="sub">OmniStompboxs School · 香港智慧校園管理系統 — 零 AI 成本 · 本地演算法即時運算</p>
+      <p class="drawer-nm" id="dr-name">—</p>
+      <p class="drawer-sub" id="dr-sub">—</p>
     </div>
-    <div class="top-right">
-      <div class="conn-wrap">
-        <span class="conn-dot" id="dbDot" style="background:#F59E0B;"></span>
-        <span id="dbTxt">Demo 模式</span>
-        <span class="chip" id="modeChip">DEMO</span>
-      </div>
-      <div class="role-switch">
-        <button class="role-btn active" id="roleTeacherBtn" onclick="setRole('teacher')">👨‍🏫 前線教師視角</button>
-        <button class="role-btn" id="roleAdminBtn" onclick="setRole('admin')">🗂️ 校務處／總務管理員視角</button>
-      </div>
-    </div>
+    <button class="drawer-x" onclick="closeDrawer()">✕</button>
   </div>
-
-  <!-- Tabbar -->
-  <div class="tabbar">
-    <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🏛️ 場地與物資智能預約</button>
-    <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">🚌 校車與旅遊巴智能調度</button>
-    <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">📚 輔導及增潤班智能排課</button>
-  </div>
-
-  <!-- ══════════ TAB 1：場地與物資智能預約 ══════════ -->
-  <div class="tabpanel active" id="tab1">
-    <div class="grid2">
-      <div class="card">
-        <h3>📝 新增場地預約申請</h3>
-        <div class="fld">
-          <label>活動名稱</label>
-          <input type="text" id="vActivity" placeholder="例：中一級家長日簡介會" value="中一級家長日簡介會">
-        </div>
-        <div class="fld-row">
-          <div class="fld"><label>活動日期</label><input type="date" id="vDate" onchange="recalcVenueRecommend()"></div>
-          <div class="fld"><label>活動性質</label>
-            <select id="vType" onchange="recalcVenueRecommend()">
-              <option value="講座" selected>講座</option>
-              <option value="排練">排練</option>
-              <option value="小組討論">小組討論</option>
-              <option value="運動比賽">運動比賽</option>
-            </select>
-          </div>
-        </div>
-        <div class="fld-row">
-          <div class="fld"><label>開始時間</label><input type="time" id="vStart" value="14:00"></div>
-          <div class="fld"><label>結束時間</label><input type="time" id="vEnd" value="16:00"></div>
-        </div>
-        <div class="fld">
-          <label>預計參與人數</label>
-          <input type="number" id="vParticipants" value="450" min="1" max="999" oninput="recalcVenueRecommend()">
-        </div>
-
-        <div class="fld"><label>🏛️ 智能推薦場地（可手動點選切換）</label></div>
-        <div class="venue-grid" id="venueGrid"></div>
-
-        <div class="fld"><label>📦 配套物資（自動勾選，可自行調整）</label></div>
-        <div class="equip-wrap" id="equipWrap"></div>
-
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="submitVenueBooking()">🔍 智能推薦並提交預約</button>
-      </div>
-
-      <div class="card">
-        <h3>📋 場地預約總表</h3>
-        <div class="tbl-wrap">
-          <table class="bk-table">
-            <thead>
-              <tr><th>活動名稱</th><th>場地</th><th>日期</th><th>時間</th><th>人數</th><th>性質</th><th>申請人</th><th>狀態</th><th class="admin-col">操作</th></tr>
-            </thead>
-            <tbody id="venueTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════ TAB 2：校車與旅遊巴智能調度 ══════════ -->
-  <div class="tabpanel" id="tab2">
-    <div class="grid2">
-      <div class="card">
-        <h3>🚌 新增校車 / 旅遊巴申請</h3>
-        <div class="fld">
-          <label>活動名稱</label>
-          <input type="text" id="bActivity" value="中二級戶外學習日" oninput="calcBusPlan()">
-        </div>
-        <div class="fld-row">
-          <div class="fld"><label>出發日期</label><input type="date" id="bDate" onchange="calcBusPlan()"></div>
-          <div class="fld"><label>活動開始時間</label><input type="time" id="bStart" value="09:30" onchange="calcBusPlan()"></div>
-        </div>
-        <div class="fld">
-          <label>目的地</label>
-          <select id="bDest" onchange="calcBusPlan()">
-            <option value="香港科學館" data-time="35">香港科學館 (車程約35分鐘)</option>
-            <option value="香港故宮文化博物館" data-time="45">香港故宮文化博物館 (車程約45分鐘)</option>
-            <option value="大埔海濱公園" data-time="20">大埔海濱公園 (車程約20分鐘)</option>
-            <option value="灣仔運動場" data-time="40">灣仔運動場 (車程約40分鐘)</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label>總乘車人數</label>
-          <input type="number" id="bPeople" value="45" min="1" max="300" oninput="calcBusPlan()">
-        </div>
-
-        <div id="busResultArea"></div>
-
-        <div id="outsourceArea" class="hidden">
-          <div class="banner banner-warn">
-            <span class="ico">🚨</span>
-            <div>總乘車人數超出單一校車負載上限（60座），建議啟動外包旅遊巴申請。</div>
-          </div>
-          <div class="card" style="background:var(--card2,#1b2437);">
-            <h3 style="color:var(--d-orange);">🚌 外包旅遊巴申請表</h3>
-            <div class="fld"><label>活動名稱</label><input type="text" id="osActivity" readonly></div>
-            <div class="fld-row">
-              <div class="fld"><label>日期</label><input type="text" id="osDate" readonly></div>
-              <div class="fld"><label>出發時間</label><input type="text" id="osTime" readonly></div>
-            </div>
-            <div class="fld"><label>目的地</label><input type="text" id="osDest" readonly></div>
-            <div class="fld"><label>建議租用輛數</label><input type="text" id="osCoaches" readonly></div>
-            <button class="btn btn-orange btn-block" onclick="submitOutsourceCoach()">📨 提交外判申請至校務處</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>📋 校車 / 旅遊巴調度總表</h3>
-        <div class="tbl-wrap">
-          <table class="bk-table">
-            <thead>
-              <tr><th>活動名稱</th><th>日期</th><th>出發時間</th><th>目的地</th><th>車程</th><th>車輛</th><th>人數</th><th>狀態</th><th class="admin-col">操作</th></tr>
-            </thead>
-            <tbody id="busTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══════════ TAB 3：輔導及增潤班智能排課 ══════════ -->
-  <div class="tabpanel" id="tab3">
-    <div class="grid2">
-      <div class="card">
-        <h3>📚 增潤班排課設定</h3>
-        <div class="fld">
-          <label>課程名稱</label>
-          <input type="text" id="rCourseName" value="中三數學拔尖增潤班">
-        </div>
-        <div class="fld-row">
-          <div class="fld"><label>上課星期</label>
-            <select id="rWeekday">
-              <option>星期一</option><option selected>星期二</option><option>星期三</option>
-              <option>星期四</option><option>星期五</option>
-            </select>
-          </div>
-          <div class="fld"><label>總堂數</label><input type="number" id="rLessons" value="6" min="1" max="20"></div>
-        </div>
-        <div class="fld-row">
-          <div class="fld"><label>開始時段</label><input type="time" id="rStart" value="16:00"></div>
-          <div class="fld"><label>結束時段</label><input type="time" id="rEnd" value="17:15"></div>
-        </div>
-
-        <div class="fld"><label>👥 學生名單（勾選參與增潤班學生）</label></div>
-        <div class="stu-tools">
-          <button class="btn btn-outline btn-sm" onclick="selectAllStudents(true)">✅ 全選</button>
-          <button class="btn btn-outline btn-sm" onclick="selectAllStudents(false)">⬜ 全部取消</button>
-          <button class="btn btn-outline btn-sm" onclick="filterByGrade('3')">🎯 只選中三</button>
-          <button class="btn btn-outline btn-sm" onclick="filterByGrade('2')">🎯 只選中二</button>
-        </div>
-        <div class="stu-grid" id="stuGrid"></div>
-
-        <button class="btn btn-primary" onclick="autoMatchRoom()">⚡ 自動比對空置教室並排課</button>
-      </div>
-
-      <div class="card">
-        <h3>🗓️ 排課結果與文書導出</h3>
-        <div id="scheduleResultArea">
-          <div class="empty-hint">尚未排課 — 請於左方設定課程資料並勾選學生後，點擊「⚡ 自動比對空置教室並排課」。</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</div><!-- .w -->
-
-<!-- 撞期防呆 Modal -->
-<div class="mbg" id="conflictModal">
-  <div class="mbox">
-    <h3>⚠️ 預約時段衝突警示</h3>
-    <div class="conflict-info" id="conflictInfo"></div>
-    <div class="alt-opt">
-      <div class="alt-title">替代方案 A</div>
-      <div class="alt-desc" id="altADesc"></div>
-      <button class="btn btn-green btn-block" onclick="applyAlternative('A')">✅ 一鍵套用方案 A</button>
-    </div>
-    <div class="alt-opt">
-      <div class="alt-title">替代方案 B</div>
-      <div class="alt-desc" id="altBDesc"></div>
-      <button class="btn btn-green btn-block" onclick="applyAlternative('B')">✅ 一鍵套用方案 B</button>
-    </div>
-    <div class="mbtn-row">
-      <button class="btn btn-outline" onclick="closeConflictModal()">關閉，稍後再調整</button>
-    </div>
+  <div class="drawer-body">
+    <div class="dr-kpi-row" id="dr-kpis"></div>
+    <p class="dr-sec-lbl">🎯 個人學科能力雷達圖（vs 全班平均）</p>
+    <div class="ch-wrap ch-md"><canvas id="cv-radar"></canvas></div>
+    <p class="dr-sec-lbl">🧩 零 AI 規則驅動智能診斷評語</p>
+    <div class="diag-box" id="dr-diag">—</div>
+    <div class="sug-box" id="dr-sug">—</div>
+    <button class="copy-btn" onclick="copyDiagnosis()">📋 一鍵複製評語</button>
   </div>
 </div>
 
@@ -384,21 +424,109 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
 
 <script>
 /* ══════════════════════════════════════════════════
-   DB INTERFACE · T-10
+   基礎工具
+══════════════════════════════════════════════════ */
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function avg(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+function r1(n){return Math.round(n*10)/10;}
+function stdDevOf(arr){const m=avg(arr);return r1(Math.sqrt(avg(arr.map(x=>(x-m)**2))));}
+
+let _seed = 0xD05C0FFE;
+function rnd(){_seed^=_seed<<13;_seed^=_seed>>>17;_seed^=_seed<<5;return (_seed>>>0)/4294967295;}
+
+const SUBJECTS=[
+  {id:'chi',name:'中文'},{id:'eng',name:'英文'},{id:'mth',name:'數學'},{id:'sci',name:'科學'},
+  {id:'his',name:'歷史'},{id:'geo',name:'地理'},{id:'pe',name:'體育'},{id:'art',name:'藝術'},
+];
+const SUBJ_MOD={chi:0,eng:-4,mth:-6,sci:-2,his:5,geo:3,pe:14,art:10};
+const TERMS=[{id:'mid',name:'期中考試'},{id:'final',name:'期末考試'}];
+const MONTHS=['9月','10月','11月','12月'];
+const CUR_M=MONTHS.length-1;
+const CLASS_LIST=[
+  {id:'3A',name:'3A 班',names:['陳大文','李美玲','王志明','張美儀','黃偉強','林曉彤','趙文龍','吳嘉怡','鄭志豪','何雅詩','蔡國輝','梁心怡']},
+  {id:'3B',name:'3B 班',names:['周子浩','謝雅婷','潘俊賢','盧心兒','馮家明','蘇惠玲','鄧浩然','岑雅文','阮志強','莫天佑','邱美詩','江欣怡']},
+];
+function clsName(id){return (CLASS_LIST.find(c=>c.id===id)||{}).name||id;}
+
+const STAGE_CFG={
+  ahead:{label:'🚀 超前',cls:'bdg-ahead'},
+  on:{label:'✅ 達標',cls:'bdg-on'},
+  behind:{label:'⚠️ 落後',cls:'bdg-behind'},
+};
+function gradeOf(s){return s>=80?'A':s>=70?'B':s>=60?'C':s>=50?'D':'F';}
+const GRADE_COLOR={A:'var(--d-lime,#22C55E)',B:'var(--d-blue,#3B82F6)',C:'var(--yellow,#F5C518)',D:'var(--d-orange,#F59E0B)',F:'var(--d-red,#EF4444)'};
+function gbadge(g){return `<span class="gb" style="background:${GRADE_COLOR[g]}22;color:${GRADE_COLOR[g]}">${g}</span>`;}
+
+/* ══════════════════════════════════════════════════
+   DEMO DATA 生成（db.js 未接駁時的備用數據）
+   實裝後此區塊仍保留作 fallback / 離線備份
+══════════════════════════════════════════════════ */
+function buildDemoStudents(){
+  const list=[];
+  CLASS_LIST.forEach(cls=>{
+    cls.names.forEach((name,i)=>{
+      const no=i+1, id=`${cls.id}-${String(no).padStart(2,'0')}`;
+      const base=62+rnd()*26;
+      const examScores={};
+      SUBJECTS.forEach(sub=>{
+        examScores[sub.id]={};
+        TERMS.forEach((term,ti)=>{
+          examScores[sub.id][term.id]=clamp(Math.round(base+(SUBJ_MOD[sub.id]||0)+(rnd()-0.5)*14+ti*2),20,100);
+        });
+      });
+      const attBase=clamp(72+(base-62)*0.5,60,96);
+      const hwBase =clamp(68+(base-62)*0.6,55,96);
+      const perfBase=clamp(55+(base-62)*0.9,40,95);
+      const att =MONTHS.map(()=>clamp(Math.round(attBase +(rnd()-0.5)*10),50,100));
+      const hw  =MONTHS.map(()=>clamp(Math.round(hwBase  +(rnd()-0.5)*12),45,100));
+      const perf=MONTHS.map(()=>clamp(Math.round(perfBase+(rnd()-0.5)*8),30,100));
+      list.push({id,name,no,classId:cls.id,examScores,att,hw,perf,stage:'on'});
+    });
+  });
+  return list;
+}
+const DEMO_STUDENTS_RAW = buildDemoStudents();
+
+/* 指定 8 位特例學生（4 預警 + 4 資優）覆寫完整數據，確保分類穩定 */
+const OVERRIDES={
+  '3A-03':{examScores:{chi:{mid:45,final:48},eng:{mid:40,final:43},mth:{mid:38,final:42},sci:{mid:36,final:40},his:{mid:50,final:52},geo:{mid:48,final:50},pe:{mid:55,final:58},art:{mid:52,final:54}},att:[58,55,60,56],hw:[35,30,38,32],perf:[42,40,45,41],stage:'behind'},
+  '3A-04':{examScores:{chi:{mid:50,final:52},eng:{mid:48,final:50},mth:{mid:44,final:46},sci:{mid:46,final:48},his:{mid:52,final:54},geo:{mid:50,final:52},pe:{mid:60,final:62},art:{mid:58,final:60}},att:[62,60,58,55],hw:[40,38,42,36],perf:[48,46,50,47],stage:'behind'},
+  '3B-09':{examScores:{chi:{mid:48,final:50},eng:{mid:42,final:44},mth:{mid:40,final:42},sci:{mid:38,final:40},his:{mid:46,final:48},geo:{mid:44,final:46},pe:{mid:50,final:52},art:{mid:45,final:47}},att:[55,52,58,54],hw:[30,28,32,29],perf:[40,38,43,41],stage:'behind'},
+  '3B-10':{examScores:{chi:{mid:52,final:54},eng:{mid:50,final:52},mth:{mid:46,final:48},sci:{mid:44,final:46},his:{mid:48,final:50},geo:{mid:50,final:52},pe:{mid:62,final:64},art:{mid:55,final:57}},att:[60,58,62,59],hw:[38,35,40,37],perf:[47,45,49,46],stage:'behind'},
+  '3A-01':{examScores:{chi:{mid:78,final:80},eng:{mid:75,final:78},mth:{mid:96,final:98},sci:{mid:94,final:95},his:{mid:70,final:72},geo:{mid:72,final:74},pe:{mid:65,final:68},art:{mid:60,final:62}},att:[96,97,95,98],hw:[95,96,94,97],perf:[92,94,91,95],stage:'ahead'},
+  '3A-02':{examScores:{chi:{mid:85,final:87},eng:{mid:80,final:82},mth:{mid:68,final:70},sci:{mid:65,final:68},his:{mid:72,final:74},geo:{mid:70,final:72},pe:{mid:75,final:76},art:{mid:97,final:98}},att:[94,95,93,96],hw:[92,93,91,94],perf:[90,92,89,93],stage:'ahead'},
+  '3B-01':{examScores:{chi:{mid:72,final:74},eng:{mid:68,final:70},mth:{mid:60,final:62},sci:{mid:62,final:64},his:{mid:65,final:66},geo:{mid:64,final:66},pe:{mid:98,final:99},art:{mid:58,final:60}},att:[95,96,94,97],hw:[93,94,92,95],perf:[93,94,92,96],stage:'ahead'},
+  '3B-02':{examScores:{chi:{mid:80,final:82},eng:{mid:78,final:80},mth:{mid:92,final:94},sci:{mid:88,final:90},his:{mid:75,final:76},geo:{mid:74,final:75},pe:{mid:70,final:72},art:{mid:68,final:70}},att:[93,94,92,95],hw:[90,91,89,92],perf:[88,90,87,91],stage:'ahead'},
+};
+const DEMO_STUDENTS = DEMO_STUDENTS_RAW.map(s => OVERRIDES[s.id] ? {...s, ...OVERRIDES[s.id]} : s);
+
+const DEMO_OLE_RECORDS={
+  '3A-01':{highlight:'🏆 全港創客大賽（STEM組）冠軍',category:'數理創科',level:'territory'},
+  '3A-02':{highlight:'🎨 全港學生繪畫比賽 金獎',category:'藝術',level:'territory'},
+  '3B-01':{highlight:'🏃 學界田徑比賽 100米 季軍',category:'體育',level:'territory'},
+  '3B-02':{highlight:'🧮 香港數學奧林匹克挑戰賽 優異獎',category:'數理創科',level:'school'},
+};
+
+/* 運行時活躍數據（DB 接駁後可被覆寫） */
+let students  = DEMO_STUDENTS;
+let oleRecords = DEMO_OLE_RECORDS;
+
+/* ══════════════════════════════════════════════════
+   DB INTERFACE · D-05
    ⚠️ 此頁面設計為配合 ../db.js 使用
    · db.js 存在且設定 window.DB → 自動切換真實數據
-   · 未偵測到 window.DB       → 使用下方 DEMO 數據
+   · 未偵測到 window.DB       → 使用上方 DEMO 數據
    ──────────────────────────────────────────────────
    db.js 實裝規範（供日後對接）：
      window.DB = supabase.createClient(URL, KEY)
    資料表參考：
-     t10_venue_bookings  → 場地預約紀錄
-     t10_bus_bookings    → 校車／旅遊巴調度紀錄
-     t10_students        → 學生基本資料
-     t10_rooms           → 可用教室清單
+     d05_students    → 學生成績/出席/進度主表
+     d05_ole_records → T-08 課外活動 OLE 獲獎紀錄
+     （班別/科目彙總為前端即時運算，不另設報表表）
 ══════════════════════════════════════════════════ */
-const T10_DB = {
-  hasDB: () => typeof window.DB !== 'undefined',
+let forceDemo = false;
+const D05_DB = {
+  hasDB: () => typeof window.DB !== 'undefined' && !forceDemo,
 
   updateStatus() {
     const dot = document.getElementById('dbDot');
@@ -409,620 +537,812 @@ const T10_DB = {
       txt.textContent = 'Supabase 已連線';
       chip.textContent = 'LIVE';
       chip.style.background = 'var(--cg, #34C759)';
+      document.getElementById('dbWarn').style.display = 'none';
     } else {
       dot.style.background = 'var(--co, #FF9500)';
       txt.textContent = 'Demo 模式';
       chip.textContent = 'DEMO';
-      chip.style.background = 'var(--co, #F59E0B)';
+      chip.style.background = 'var(--d-orange,#F59E0B)';
+      document.getElementById('dbWarn').style.display = '';
     }
   },
 
-  async getVenueBookings() {
-    if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_venue_bookings').select('*');
-      if (!error && data?.length) return data;
-    }
-    return DEMO_VENUE_BOOKINGS;
-  },
-  async getBusBookings() {
-    if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_bus_bookings').select('*');
-      if (!error && data?.length) return data;
-    }
-    return DEMO_BUS_BOOKINGS;
-  },
   async getStudents() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_students').select('*');
+      const { data, error } = await window.DB.from('d05_students').select('*');
       if (!error && data?.length) return data;
     }
-    return DEMO_STUDENTS_T10;
+    return DEMO_STUDENTS;
   },
-  async getRooms() {
+
+  async getOleRecords() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_rooms').select('*');
-      if (!error && data?.length) return data;
+      const { data, error } = await window.DB.from('d05_ole_records').select('*');
+      if (!error && data?.length) {
+        const map={}; data.forEach(r=>map[r.student_id]=r);
+        return map;
+      }
     }
-    return DEMO_ROOMS;
+    return DEMO_OLE_RECORDS;
   }
 };
 
-/* ══ DEMO DATA ══════════════════════════════════
-   db.js 未接駁時的備用數據
-   實裝後此區塊仍保留作 fallback / 離線備份
-═══════════════════════════════════════════════ */
-function pad(n){return n<10?'0'+n:''+n;}
-function todayStr(offsetDays=0){
-  const d=new Date(); d.setDate(d.getDate()+offsetDays);
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-}
-const TOMORROW = todayStr(1);
-
-const DEMO_VENUE_BOOKINGS = [
-  {id:1, activity:'中五級升學講座', venue:'學校禮堂', date:TOMORROW, start:'14:00', end:'16:00', participants:580, type:'講座', equipment:['投影機','無線咪高峰'], status:'approved', applicant:'張Sir（中五級級主任）'},
-  {id:2, activity:'辯論隊練習', venue:'多用途活動室', date:TOMORROW, start:'15:00', end:'17:00', participants:20, type:'排練', equipment:['摺疊椅'], status:'pending', applicant:'陳老師'}
-];
-
-const DEMO_BUS_BOOKINGS = [
-  {id:1, activity:'童軍旅行日', date:TOMORROW, departTime:'07:45', destTime:'08:30', destination:'大埔海濱公園', travelTime:20, bus:'校巴 A 號 28座', people:25, status:'approved'}
-];
-
-const DEMO_STUDENTS_T10 = [
-  {id:'S3A01', class:'3A', no:'01', name:'陳大文'},
-  {id:'S3A05', class:'3A', no:'05', name:'李小明'},
-  {id:'S3A12', class:'3A', no:'12', name:'馬芷晴'},
-  {id:'S3B02', class:'3B', no:'02', name:'黃詩雅'},
-  {id:'S3B07', class:'3B', no:'07', name:'張可晴'},
-  {id:'S3C03', class:'3C', no:'03', name:'林俊賢'},
-  {id:'S3C09', class:'3C', no:'09', name:'何梓諾'},
-  {id:'S2A10', class:'2A', no:'10', name:'周海棠'},
-  {id:'S2B06', class:'2B', no:'06', name:'吳子軒'},
-  {id:'S2C04', class:'2C', no:'04', name:'蔡雨桐'}
-];
-
-const DEMO_ROOMS = [
-  {room:'302室', cap:35},
-  {room:'STEAM創客室', cap:40},
-  {room:'多媒體語言室', cap:25},
-  {room:'305室', cap:30}
-];
-
-/* 模擬全校課室佔用表（用於自動比對空置教室） */
-const DEMO_ROOM_OCCUPANCY = [
-  {room:'302室', weekday:'星期三', start:'15:30', end:'16:30', course:'辯論隊訓練'},
-  {room:'305室', weekday:'星期二', start:'16:00', end:'17:15', course:'視覺藝術興趣班'},
-  {room:'多媒體語言室', weekday:'星期四', start:'15:30', end:'16:30', course:'朗誦隊'}
-];
-
-/* 運行時活躍數據（DB 接駁後可被覆寫） */
-let venueBookings = DEMO_VENUE_BOOKINGS;
-let busBookings   = DEMO_BUS_BOOKINGS;
-let studentsList  = DEMO_STUDENTS_T10;
-let roomsList     = DEMO_ROOMS;
-
 /* ══════════════════════════════════════════════════
-   共用工具函式
+   核心運算函式
 ══════════════════════════════════════════════════ */
-const $ = sel => document.querySelector(sel);
-let toastTimer=null;
-function showToast(msg){
-  const t=$('#toast'); $('#toastMsg').textContent=msg; t.classList.add('show');
-  if(toastTimer) clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+function examScore(stu,subjId,termId){return stu.examScores[subjId][termId];}
+function examAvgOf(stu,termId){return r1(avg(SUBJECTS.map(s=>examScore(stu,s.id,termId))));}
+function filteredStudents(classId){return classId?students.filter(s=>s.classId===classId):students;}
+function subjAvgOf(list,subjId,termId){return r1(avg(list.map(s=>examScore(s,subjId,termId))));}
+function passRateOf(list,termId){return Math.round(list.filter(s=>examAvgOf(s,termId)>=60).length/list.length*100);}
+function monthlyAgg(list,field){return MONTHS.map((_,mi)=>r1(avg(list.map(s=>s[field][mi]))));}
+function rankings(classId,termId){
+  const l=filteredStudents(classId).map(s=>({...s,avgScore:examAvgOf(s,termId)}));
+  l.sort((a,b)=>b.avgScore-a.avgScore);
+  l.forEach((s,i)=>{s.rank=i+1;s.percentile=r1((l.length-i)/l.length*100);});
+  return l;
 }
-function timeToMinutes(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
-function minutesToTime(min){ min=((min%1440)+1440)%1440; return `${pad(Math.floor(min/60))}:${pad(min%60)}`; }
-function overlap(aS,aE,bS,bE){ return aS<bE && bS<aE; }
-function formatDateDisplay(str){
-  const d=new Date(str+'T00:00:00'); const wd=['日','一','二','三','四','五','六'];
-  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 (星期${wd[d.getDay()]})`;
+function academicScoreFromRank(rank,total){
+  const pct=rank/total;
+  if(pct<=0.10)return 60; if(pct<=0.20)return 45; if(pct<=0.30)return 30; return 15;
 }
-function nowTimeStr(){
-  const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function oleScoreOf(stuId){
+  const rec=oleRecords[stuId]; if(!rec)return 0;
+  return rec.level==='territory'?40:rec.level==='school'?25:15;
 }
-
-/* ══════════════════════════════════════════════════
-   角色切換
-══════════════════════════════════════════════════ */
-let currentRole='teacher';
-function setRole(role){
-  currentRole=role;
-  $('#roleTeacherBtn').classList.toggle('active', role==='teacher');
-  $('#roleAdminBtn').classList.toggle('active', role==='admin');
-  document.querySelectorAll('.admin-col').forEach(el=>el.style.display = role==='admin'?'':'none');
-  renderVenueTable(); renderBusTable();
-  showToast(role==='admin' ? '🗂️ 已切換至校務處／總務管理員視角' : '👨‍🏫 已切換至前線教師視角');
-}
-
-/* ══════════════════════════════════════════════════
-   Tab 切換
-══════════════════════════════════════════════════ */
-function switchTab(n){
-  [1,2,3].forEach(i=>{
-    $('#tab'+i).classList.toggle('active', i===n);
-    $('#tabBtn'+i).classList.toggle('active', i===n);
+function giftedFullList(termId){
+  const gradeRank=rankings('',termId); // 全級排名（不受班別篩選影響）
+  return gradeRank.map(s=>{
+    const academicScore=academicScoreFromRank(s.rank,gradeRank.length);
+    const oleScore=oleScoreOf(s.id);
+    const giftedIndex=academicScore+oleScore;
+    const isCandidate=oleScore>0 && giftedIndex>=70;
+    return {...s,academicScore,oleScore,giftedIndex,isCandidate};
   });
 }
+function warningInfo(stu,termId){
+  const examAvg=examAvgOf(stu,termId);
+  const attCur=stu.att[CUR_M], hwCur=stu.hw[CUR_M];
+  const reasons=[];
+  if(examAvg<60) reasons.push(`整體考試均分僅 ${examAvg} 分，未達及格水平`);
+  if(attCur<65) reasons.push(`本月出席率低至 ${attCur}%`);
+  if(hwCur<50) reasons.push(`本月功課完成率僅 ${hwCur}%，欠交情況嚴重`);
+  if(stu.stage==='behind') reasons.push('日常學習進度已被標記為「落後」');
+  const weakSubjects=SUBJECTS.filter(sub=>examScore(stu,sub.id,termId)<60)
+    .sort((a,b)=>examScore(stu,a.id,termId)-examScore(stu,b.id,termId));
+  return {isWarning:reasons.length>0,reasons,weakSubjects,examAvg,attCur,hwCur};
+}
+function getWarningList(termId,classId){
+  return filteredStudents(classId).map(s=>({stu:s,...warningInfo(s,termId)})).filter(x=>x.isWarning);
+}
+
+/* ══ 校本評語規則庫 ══ */
+const COMMENT_BANK={
+  opening:{
+    ahead:n=>`${n}近期學習狀態理想，各項課堂與功課進度持續保持領先`,
+    on:n=>`${n}整體學習表現穩定達標，課堂參與及功課完成情況大致良好`,
+    behind:n=>`${n}近期學習進度被標記為落後，功課及課堂跟進情況需要加強留意`,
+  },
+  weak:{
+    chi:'中文科的閱讀理解及寫作組織能力仍有提升空間，建議加強閱讀量及段落結構訓練',
+    eng:'英文科的詞彙運用及文法基礎未夠穩固，建議安排針對性的詞彙及句型練習',
+    mth:'數學科的應用題理解及運算步驟仍須加強，建議從基礎概念重新鞏固',
+    sci:'科學科的實驗推論及概念應用能力有待提升，建議以生活化例子加強理解',
+    his:'歷史科的時序脈絡及史事分析能力仍需加強，建議以時間線整理協助記憶',
+    geo:'地理科的圖表判讀及空間概念掌握未夠純熟，建議多配合地圖及實例練習',
+    pe:'體育科的動作協調及體能表現仍有進步空間，建議安排漸進式體能訓練',
+    art:'視覺藝術科的創作構圖及表達技巧仍待發展，建議多作觀察寫生及技巧練習',
+  },
+  strong:{
+    chi:'中文科表現尤其出色',eng:'英文科表現尤其出色',mth:'數學科表現特別突出',sci:'科學科表現特別突出',
+    his:'歷史科表現令人滿意',geo:'地理科表現令人滿意',pe:'體育科表現相當出色',art:'視覺藝術科表現相當出色',
+  },
+  suggestion:{
+    ahead:['可考慮安排拔尖延伸課題或跨科專題，持續挑戰其學習能力','鼓勵參與相關學科的課外活動或比賽，發展潛能'],
+    on:['維持現時課堂參與節奏，適時以小測鞏固學習成果','可因應弱項科目安排額外練習，進一步提升均衡度'],
+    behind:['建議安排課後輔導或小組補課，針對弱項科目逐步追回進度','聯絡家長了解學習狀況，共同訂立短期功課跟進計劃','考慮調整課堂座位或配對學習夥伴，加強課堂專注度'],
+  }
+};
+function buildDiagnosis(stu,termId){
+  const classList=filteredStudents(stu.classId);
+  const scores=SUBJECTS.map(sub=>({sub,score:examScore(stu,sub.id,termId),cAvg:subjAvgOf(classList,sub.id,termId)}));
+  const weak=scores.filter(x=>x.score<60||x.score<x.cAvg-8).sort((a,b)=>a.score-b.score).slice(0,2);
+  const strong=scores.filter(x=>x.score>=85||x.score>=x.cAvg+10).sort((a,b)=>b.score-a.score).slice(0,1);
+  let text=COMMENT_BANK.opening[stu.stage](stu.name)+'。';
+  text+= weak.length ? weak.map(w=>COMMENT_BANK.weak[w.sub.id]).join('；')+'。' : '目前各科表現均算均衡，未見明顯弱項科目。';
+  if(strong.length) text+=strong.map(s=>`${COMMENT_BANK.strong[s.sub.id]}（${s.score}分）`).join('、')+'，建議繼續保持並適時給予肯定。';
+  const sugArr=COMMENT_BANK.suggestion[stu.stage]||COMMENT_BANK.suggestion.on;
+  const sugText='教學調整建議：'+sugArr.map((s,i)=>`${i+1}. ${s}`).join(' ');
+  return {diagnosis:text,suggestion:sugText};
+}
 
 /* ══════════════════════════════════════════════════
-   TAB 1：場地與物資智能預約
+   狀態
 ══════════════════════════════════════════════════ */
-const VENUES = [
-  {name:'學校禮堂', cap:600},
-  {name:'演講廳', cap:180},
-  {name:'多用途活動室', cap:80},
-  {name:'STEAM 創客室', cap:40},
-  {name:'有蓋操場', cap:300}
-];
-const EQUIP_MASTER = ['投影機','無線咪高峰','摺疊椅','音響系統','白板','活動桌'];
-const EQUIP_DEFAULT_BY_TYPE = {
-  '講座':['投影機','無線咪高峰','摺疊椅'],
-  '排練':['音響系統','摺疊椅'],
-  '小組討論':['白板','摺疊椅','活動桌'],
-  '運動比賽':['無線咪高峰','摺疊椅']
-};
-let selectedVenue = null;
-let selectedEquip = new Set();
+let filterClass='';
+let filterTerm='final';
+let followUpMarked={};
+let confirmedGifted={};
+let currentDrawerStu=null;
+const CH={};
+function mkChart(key,id,cfg){ if(CH[key]) CH[key].destroy(); CH[key]=new Chart(document.getElementById(id),cfg); }
+if(window.Chart){ Chart.defaults.color='#94a3b8'; Chart.defaults.borderColor='rgba(255,255,255,.07)'; }
+const COPTS={maintainAspectRatio:false,
+  plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8,color:'#94a3b8'}}},
+  scales:{y:{min:0,max:100,grid:{color:'rgba(255,255,255,.07)'},ticks:{font:{size:10}}},
+           x:{grid:{display:false},ticks:{font:{size:10}}}}};
 
-function recommendVenue(participants, type){
-  if(type==='運動比賽') return VENUES.find(v=>v.name==='有蓋操場');
-  const candidates = VENUES.filter(v=>v.name!=='有蓋操場').sort((a,b)=>a.cap-b.cap);
-  const fit = candidates.find(v=>v.cap>=participants);
-  return fit || VENUES.find(v=>v.name==='學校禮堂');
+/* ══════════════════════════════════════════════════
+   TAB 切換
+══════════════════════════════════════════════════ */
+const TABS=['overview','rank','subject','warn','gift','dse'];
+function switchTab(t){
+  TABS.forEach(id=>{
+    document.getElementById('pane-'+id).style.display=id===t?'':'none';
+    document.getElementById('tab-'+id).classList.toggle('on',id===t);
+  });
+  ({overview:renderOverview,rank:renderRank,subject:renderSubject,warn:renderWarn,gift:renderGift,dse:renderDseTab})[t]?.();
+}
+function onFilterChange(){
+  filterClass=document.getElementById('selClass').value;
+  filterTerm=document.getElementById('selTerm').value;
+  renderKPI();
+  TABS.forEach(t=>{
+    if(document.getElementById('pane-'+t).style.display!=='none'){
+      ({overview:renderOverview,rank:renderRank,subject:renderSubject,warn:renderWarn,gift:renderGift,dse:renderDseTab})[t]?.();
+    }
+  });
+}
+function toggleForceDemo(val){
+  forceDemo=val;
+  D05_DB.updateStatus();
+  showToast(val?'🟡 已切換為 DEMO 模式（不寫入 db.js）':'🟢 已切換為正式模式');
 }
 
-function recalcVenueRecommend(){
-  const participants = parseInt($('#vParticipants').value)||0;
-  const type = $('#vType').value;
-  const rec = recommendVenue(participants, type);
-  selectedVenue = rec.name;
-  selectedEquip = new Set(EQUIP_DEFAULT_BY_TYPE[type] || []);
-  renderVenueCards();
-  renderEquipChips();
+/* ══════════════════════════════════════════════════
+   KPI 5卡
+══════════════════════════════════════════════════ */
+function renderKPI(){
+  const list=filteredStudents(filterClass);
+  const examAvgAll=r1(avg(list.map(s=>examAvgOf(s,filterTerm))));
+  const passRate=passRateOf(list,filterTerm);
+  const attNow=r1(avg(list.map(s=>s.att[CUR_M])));
+  const hwNow=r1(avg(list.map(s=>s.hw[CUR_M])));
+  const warnCount=getWarningList(filterTerm,filterClass).length;
+  const giftCount=giftedFullList(filterTerm).filter(g=> !filterClass||g.classId===filterClass).filter(g=>g.isCandidate).length;
+
+  document.getElementById('kpiRow').innerHTML=`
+    <div class="kpi"><p class="kpi-lbl">📝 全級平均分</p>
+      <p class="kpi-val" style="color:var(--d-blue)">${examAvgAll}</p>
+      <p class="kpi-sub">及格率 ${passRate}%</p></div>
+    <div class="kpi"><p class="kpi-lbl">📅 全級出席率</p>
+      <p class="kpi-val" style="color:var(--d-lime)">${attNow}%</p>
+      <p class="kpi-sub">${MONTHS[CUR_M]}數據</p></div>
+    <div class="kpi"><p class="kpi-lbl">📋 功課完成率</p>
+      <p class="kpi-val" style="color:var(--d-teal)">${hwNow}%</p>
+      <p class="kpi-sub">${MONTHS[CUR_M]}數據</p></div>
+    <div class="kpi clk" onclick="switchTab('warn')"><p class="kpi-lbl">⚠️ 需關注／預警學生</p>
+      <p class="kpi-val" style="color:var(--d-red)">${warnCount} 人</p>
+      <p class="kpi-sub">點擊查看名單 →</p></div>
+    <div class="kpi clk" onclick="switchTab('gift')"><p class="kpi-lbl">🌟 資優潛力識別</p>
+      <p class="kpi-val" style="color:var(--d-purple)">${giftCount} 人</p>
+      <p class="kpi-sub">點擊查看名單 →</p></div>`;
 }
 
-function renderVenueCards(){
-  const participants = parseInt($('#vParticipants').value)||0;
-  $('#venueGrid').innerHTML = VENUES.map(v=>{
-    const picked = v.name===selectedVenue;
-    const isRec = v.name === recommendVenue(participants, $('#vType').value).name;
-    return `<div class="venue-card ${picked?'picked':''}" onclick="pickVenue('${v.name}')">
-      <div class="vn-name">${v.name}</div>
-      <div class="vn-cap">容量上限：${v.cap} 人</div>
-      ${isRec?'<span class="vn-tag">⭐ 智能推薦</span>':''}
+/* ══════════════════════════════════════════════════
+   TAB1 總覽
+══════════════════════════════════════════════════ */
+function renderOverview(){
+  const list=filteredStudents(filterClass);
+  const bands={A:0,B:0,C:0,D:0,F:0};
+  list.forEach(s=>bands[gradeOf(examAvgOf(s,filterTerm))]++);
+  mkChart('pie','cv-grade-pie',{type:'doughnut',
+    data:{labels:['A 優秀(≥80)','B 良好(70-79)','C 合格(60-69)','D 欠佳(50-59)','F 不及格(<50)'],
+      datasets:[{data:[bands.A,bands.B,bands.C,bands.D,bands.F],
+        backgroundColor:['#22C55E','#3B82F6','#F5C518','#F59E0B','#EF4444'],borderWidth:2,borderColor:'rgba(0,0,0,.3)'}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:7,color:'#94a3b8'}}}}});
+
+  mkChart('trend','cv-trend',{type:'line',
+    data:{labels:MONTHS,datasets:[
+      {label:'出席率%',data:monthlyAgg(list,'att'),borderColor:'#818cf8',backgroundColor:'rgba(129,140,248,.1)',tension:.35,fill:true,pointRadius:4},
+      {label:'平均分(校內評估)',data:monthlyAgg(list,'perf'),borderColor:'#22C55E',backgroundColor:'rgba(34,197,94,.08)',tension:.35,fill:true,pointRadius:4},
+      {label:'功課完成率%',data:monthlyAgg(list,'hw'),borderColor:'#F59E0B',backgroundColor:'rgba(245,158,11,.06)',tension:.35,fill:true,pointRadius:4},
+    ]},options:COPTS});
+
+  const cls=filterClass?CLASS_LIST.filter(c=>c.id===filterClass):CLASS_LIST;
+  const rows=cls.map(c=>{
+    const l=filteredStudents(c.id);
+    const avgSc=r1(avg(l.map(s=>examAvgOf(s,filterTerm))));
+    const maxSc=Math.max(...l.map(s=>examAvgOf(s,filterTerm)));
+    const minSc=Math.min(...l.map(s=>examAvgOf(s,filterTerm)));
+    const pR=passRateOf(l,filterTerm);
+    const best=SUBJECTS.reduce((a,b)=>subjAvgOf(l,a.id,filterTerm)>=subjAvgOf(l,b.id,filterTerm)?a:b);
+    const weak=SUBJECTS.reduce((a,b)=>subjAvgOf(l,a.id,filterTerm)<=subjAvgOf(l,b.id,filterTerm)?a:b);
+    return `<tr><td><strong>${c.name}</strong></td><td class="tc">${l.length}</td>
+      <td class="tc" style="font-weight:700;color:var(--d-blue)">${avgSc}</td>
+      <td class="tc" style="color:var(--d-lime)">${maxSc}</td>
+      <td class="tc" style="color:var(--d-red)">${minSc}</td>
+      <td class="tc">${pR}%</td>
+      <td class="tc" style="color:var(--d-lime)">${best.name}</td>
+      <td class="tc" style="color:var(--d-red)">${weak.name}</td></tr>`;
+  }).join('');
+  document.getElementById('tbl-cls-cmp').innerHTML=`
+    <thead><tr><th>班別</th><th class="tc">人數</th><th class="tc">平均分</th><th class="tc">最高</th><th class="tc">最低</th><th class="tc">及格率</th><th class="tc">強項科目</th><th class="tc">弱項科目</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+
+/* ══════════════════════════════════════════════════
+   TAB2 排名與診斷
+══════════════════════════════════════════════════ */
+function renderRank(){
+  const giftMap={}; giftedFullList(filterTerm).forEach(g=>giftMap[g.id]=g);
+  const l=rankings(filterClass,filterTerm);
+  const rows=l.map(s=>{
+    const g=gradeOf(s.avgScore);
+    const stg=STAGE_CFG[s.stage];
+    const gift=giftMap[s.id];
+    const giftBdg=gift&&gift.isCandidate?`<span class="bdg bdg-gift">🌟 ${oleRecords[s.id]?.category||'資優'}</span>`:'<span class="bdg-none">—</span>';
+    return `<tr class="clk" onclick="openDrawer('${s.id}')">
+      <td class="tc" style="color:var(--muted,#8b93a7)">${s.rank}</td>
+      <td class="nm">${s.name}</td>
+      <td style="color:var(--muted,#8b93a7);font-size:11px;">${clsName(s.classId)}</td>
+      <td class="tc" style="font-weight:700;">${s.avgScore}</td>
+      <td class="tc">${gbadge(g)}</td>
+      <td class="tc"><span class="bdg ${stg.cls}">${stg.label}</span></td>
+      <td class="tc">${giftBdg}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tbl-rank').innerHTML=`
+    <thead><tr><th class="tc">排名</th><th>姓名</th><th>班別</th><th class="tc">均分</th><th class="tc">等級</th><th class="tc">日常學習進度</th><th class="tc">智能識別</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+
+/* ══ 右側診斷抽屜 ══ */
+function openDrawer(stuId){
+  const stu=students.find(s=>s.id===stuId); if(!stu)return;
+  currentDrawerStu=stu;
+  const classList=filteredStudents(stu.classId);
+  const rankList=rankings('',filterTerm);
+  const rankEntry=rankList.find(r=>r.id===stuId);
+  const examAvg=examAvgOf(stu,filterTerm);
+
+  document.getElementById('dr-name').textContent=`👤 ${stu.name}`;
+  document.getElementById('dr-sub').textContent=`${clsName(stu.classId)} · 學號 ${String(stu.no).padStart(2,'0')} · 全級排名 ${rankEntry?.rank||'—'} / ${rankList.length}`;
+  document.getElementById('dr-kpis').innerHTML=`
+    <div class="dr-kpi"><p class="dr-kpi-v" style="color:var(--d-blue)">${examAvg}</p><p class="dr-kpi-l">考試均分</p></div>
+    <div class="dr-kpi"><p class="dr-kpi-v">${gbadge(gradeOf(examAvg))}</p><p class="dr-kpi-l">等級</p></div>
+    <div class="dr-kpi"><p class="dr-kpi-v" style="color:var(--d-lime)">${stu.att[CUR_M]}%</p><p class="dr-kpi-l">本月出席率</p></div>
+    <div class="dr-kpi"><p class="dr-kpi-v" style="color:var(--d-teal)">${stu.hw[CUR_M]}%</p><p class="dr-kpi-l">本月功課率</p></div>`;
+
+  mkChart('radar','cv-radar',{type:'radar',
+    data:{labels:SUBJECTS.map(s=>s.name),datasets:[
+      {label:stu.name,data:SUBJECTS.map(s=>examScore(stu,s.id,filterTerm)),borderColor:'#818cf8',backgroundColor:'rgba(129,140,248,.18)',borderWidth:2,pointRadius:3},
+      {label:'全班平均',data:SUBJECTS.map(s=>subjAvgOf(classList,s.id,filterTerm)),borderColor:'#64748b',backgroundColor:'rgba(100,116,139,.06)',borderWidth:1.5,borderDash:[4,3]},
+    ]},
+    options:{maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,color:'#94a3b8'}}},
+      scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,.08)'},angleLines:{color:'rgba(255,255,255,.1)'},
+        ticks:{display:false},pointLabels:{font:{size:11},color:'#94a3b8'}}}}});
+
+  const diag=buildDiagnosis(stu,filterTerm);
+  document.getElementById('dr-diag').textContent=diag.diagnosis;
+  document.getElementById('dr-sug').textContent=diag.suggestion;
+
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+}
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('show');
+  document.getElementById('drawer').classList.remove('show');
+}
+function copyDiagnosis(){
+  if(!currentDrawerStu)return;
+  const diag=buildDiagnosis(currentDrawerStu,filterTerm);
+  const text=`【${currentDrawerStu.name} 學習診斷評語】\n${diag.diagnosis}\n\n${diag.suggestion}`;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text).then(()=>showToast('✅ 評語已複製，可直接貼入成績表')).catch(()=>showToast('⚠️ 複製失敗，請手動選取文字'));
+  } else {
+    showToast('⚠️ 此瀏覽器不支援自動複製，請手動選取文字');
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   TAB3 科目與標準差分析
+══════════════════════════════════════════════════ */
+function renderSubject(){
+  const list=filteredStudents(filterClass);
+  mkChart('sb','cv-subj-bar',{type:'bar',
+    data:{labels:SUBJECTS.map(s=>s.name),datasets:[{data:SUBJECTS.map(s=>subjAvgOf(list,s.id,filterTerm)),
+      backgroundColor:['#818cf8','#34d399','#fbbf24','#22d3ee','#a78bfa','#f472b6','#f97316','#4ade80'],
+      borderRadius:5,borderSkipped:false}]},
+    options:{...COPTS,plugins:{legend:{display:false}}}});
+
+  const rows=SUBJECTS.map(sub=>{
+    const scores=list.map(s=>examScore(s,sub.id,filterTerm));
+    const m=r1(avg(scores)), sd=stdDevOf(scores);
+    const max=Math.max(...scores), min=Math.min(...scores);
+    const bands={b60:0,b70:0,b80:0,b90:0,b100:0};
+    scores.forEach(s=>{ if(s<60)bands.b60++; else if(s<70)bands.b70++; else if(s<80)bands.b80++; else if(s<90)bands.b90++; else bands.b100++; });
+    const tag= sd>12 ? '<span class="bdg bdg-behind">⚠️ 差異較大</span>' : '<span class="bdg bdg-on">✅ 分佈穩定</span>';
+    return `<tr><td><strong>${sub.name}</strong></td>
+      <td class="tc" style="font-weight:700;">${m}</td>
+      <td class="tc">${sd}</td>
+      <td class="tc" style="color:var(--d-lime)">${max}</td>
+      <td class="tc" style="color:var(--d-red)">${min}</td>
+      <td class="tc">${bands.b60}</td><td class="tc">${bands.b70}</td><td class="tc">${bands.b80}</td><td class="tc">${bands.b90}</td><td class="tc">${bands.b100}</td>
+      <td class="tc">${tag}</td></tr>`;
+  }).join('');
+  document.getElementById('tbl-subj-std').innerHTML=`
+    <thead><tr><th>科目</th><th class="tc">平均分</th><th class="tc">標準差</th><th class="tc">最高</th><th class="tc">最低</th>
+      <th class="tc">&lt;60</th><th class="tc">60-69</th><th class="tc">70-79</th><th class="tc">80-89</th><th class="tc">90-100</th><th class="tc">評估</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+
+/* ══════════════════════════════════════════════════
+   TAB4 預警名單
+══════════════════════════════════════════════════ */
+function renderWarn(){
+  const list=getWarningList(filterTerm,filterClass);
+  const box=document.getElementById('warn-list');
+  if(!list.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted,#8b93a7);padding:30px 0;font-size:13px;">✅ 目前沒有符合預警條件的學生</p>`; return; }
+  box.innerHTML=list.map(({stu,reasons,weakSubjects,examAvg})=>{
+    const stg=STAGE_CFG[stu.stage];
+    const followed=followUpMarked[stu.id];
+    return `<div class="wcard">
+      <div class="wcard-hd">
+        <div>
+          <span class="wcard-nm">${stu.name}</span>
+          <span class="wcard-cls">　${clsName(stu.classId)} · 學號${String(stu.no).padStart(2,'0')}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span class="bdg ${stg.cls}">${stg.label}</span>
+          <span class="bdg bdg-behind">均分 ${examAvg}</span>
+        </div>
+      </div>
+      ${reasons.map(r=>`<p class="wcard-reason">⚠️ ${r}</p>`).join('')}
+      ${weakSubjects.length?`<p class="wcard-reason">弱項科目：${weakSubjects.map(s=>`${s.name}(${examScore(stu,s.id,filterTerm)}分)`).join('、')}</p>`:''}
+      <div class="wcard-acts">
+        <button class="act-btn ${followed?'done':''}" onclick="toggleFollowUp('${stu.id}')">${followed?'✅ 已標記輔導跟進':'📌 標記輔導跟進'}</button>
+        <button class="act-btn pri" onclick="transferToT02('${stu.id}')">➡️ 轉送至 T-02 輔導分組</button>
+        <button class="act-btn" onclick="openDrawer('${stu.id}')">🔍 查看個人診斷</button>
+      </div>
     </div>`;
   }).join('');
 }
-function pickVenue(name){ selectedVenue=name; renderVenueCards(); }
-
-function renderEquipChips(){
-  $('#equipWrap').innerHTML = EQUIP_MASTER.map(e=>{
-    const on = selectedEquip.has(e);
-    return `<label class="equip-chip ${on?'on':''}">
-      <input type="checkbox" ${on?'checked':''} onchange="toggleEquip('${e}',this.checked)"> ${e}
-    </label>`;
-  }).join('');
+function toggleFollowUp(id){
+  followUpMarked[id]=!followUpMarked[id];
+  renderWarn();
+  showToast(followUpMarked[id]?'📌 已標記為輔導跟進中':'已取消輔導跟進標記');
 }
-function toggleEquip(name,checked){
-  if(checked) selectedEquip.add(name); else selectedEquip.delete(name);
-  renderEquipChips();
+function transferToT02(id){
+  const stu=students.find(s=>s.id===id);
+  showToast(`➡️ 已將「${stu.name}」轉送至 T-02 輔導分組（模擬操作）`);
 }
-
-let pendingVenueDraft = null;
-
-function submitVenueBooking(){
-  const activity = $('#vActivity').value.trim() || '未命名活動';
-  const date = $('#vDate').value;
-  const start = $('#vStart').value;
-  const end = $('#vEnd').value;
-  const participants = parseInt($('#vParticipants').value)||0;
-  const type = $('#vType').value;
-  const venue = selectedVenue;
-  const equipment = Array.from(selectedEquip);
-
-  if(timeToMinutes(start) >= timeToMinutes(end)){
-    showToast('⚠️ 結束時間必須晚於開始時間'); return;
-  }
-
-  const conflict = venueBookings.find(b =>
-    b.venue===venue && b.date===date && b.status!=='rejected' &&
-    overlap(timeToMinutes(start),timeToMinutes(end),timeToMinutes(b.start),timeToMinutes(b.end))
-  );
-
-  if(conflict){
-    pendingVenueDraft = {activity,date,start,end,participants,type,venue,equipment};
-    showConflictModal(conflict);
-    return;
-  }
-
-  const newId = (venueBookings.length ? Math.max(...venueBookings.map(b=>b.id)) : 0) + 1;
-  venueBookings.push({id:newId, activity, venue, date, start, end, participants, type, equipment, status:'pending', applicant:'本人（老師）'});
-  renderVenueTable();
-  showToast('✅ 預約已提交，等待校務處審批');
-}
-
-function showConflictModal(conflict){
-  $('#conflictInfo').innerHTML =
-    `⚠️ 您申請的場地 <b>${pendingVenueDraft.venue}</b> 於 <b>${formatDateDisplay(pendingVenueDraft.date)} ${pendingVenueDraft.start}–${pendingVenueDraft.end}</b>
-     時段，已被「<b>${conflict.activity}</b>」（申請人：${conflict.applicant}）佔用，無法重複預約。`;
-  $('#altADesc').textContent = `同場地（${pendingVenueDraft.venue}），改用同日空閒黃金時段 10:30–12:30`;
-  $('#altBDesc').textContent = `維持原時段（${pendingVenueDraft.start}–${pendingVenueDraft.end}），改用容量相近備用場地（演講廳）`;
-  $('#conflictModal').classList.add('show');
-}
-function closeConflictModal(){ $('#conflictModal').classList.remove('show'); }
-
-function applyAlternative(type){
-  if(type==='A'){
-    $('#vStart').value='10:30'; $('#vEnd').value='12:30';
-  } else {
-    selectedVenue='演講廳';
-  }
-  renderVenueCards();
-  closeConflictModal();
-  showToast(`✅ 已套用替代方案 ${type}，請再次確認並提交`);
-}
-
-function renderVenueTable(){
-  $('#venueTableBody').innerHTML = venueBookings.map(b=>{
-    const pillCls = b.status==='approved'?'pill-approved':b.status==='rejected'?'pill-rejected':'pill-pending';
-    const pillTxt = b.status==='approved'?'✅ 已批核':b.status==='rejected'?'❌ 已拒絕':'⏳ 待審批';
-    const actions = (currentRole==='admin' && b.status==='pending')
-      ? `<div class="row-act">
-           <button class="btn btn-green btn-sm" onclick="approveVenue(${b.id})">批核</button>
-           <button class="btn btn-red btn-sm" onclick="rejectVenue(${b.id})">拒絕</button>
-         </div>`
-      : '—';
-    return `<tr>
-      <td>${b.activity}</td><td>${b.venue}</td><td>${b.date}</td><td>${b.start}–${b.end}</td>
-      <td>${b.participants}</td><td>${b.type}</td><td>${b.applicant}</td>
-      <td><span class="pill ${pillCls}">${pillTxt}</span></td>
-      <td class="admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
-    </tr>`;
-  }).join('');
-}
-function approveVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='approved'; renderVenueTable(); showToast('✅ 已批核場地預約');} }
-function rejectVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderVenueTable(); showToast('❌ 已拒絕場地預約');} }
 
 /* ══════════════════════════════════════════════════
-   TAB 2：校車與旅遊巴智能調度
+   TAB5 資優潛力識別
 ══════════════════════════════════════════════════ */
-const DESTINATIONS = {
-  '香港科學館':35, '香港故宮文化博物館':45, '大埔海濱公園':20, '灣仔運動場':40
+const GIFT_COLOR={'數理創科':'var(--d-blue)','體育':'var(--d-orange)','藝術':'var(--d-teal)'};
+function renderGift(){
+  const all=giftedFullList(filterTerm).filter(g=>!filterClass||g.classId===filterClass).filter(g=>g.isCandidate)
+    .sort((a,b)=>b.giftedIndex-a.giftedIndex);
+  const box=document.getElementById('gift-list');
+  if(!all.length){ box.innerHTML=`<p style="text-align:center;color:var(--muted,#8b93a7);padding:30px 0;font-size:13px;">目前篩選範圍內暫無符合資優識別條件的學生</p>`; return; }
+  const rows=all.map(g=>{
+    const ole=oleRecords[g.id];
+    const bestSubj=SUBJECTS.reduce((a,b)=>examScore(g,a.id,filterTerm)>=examScore(g,b.id,filterTerm)?a:b);
+    const confirmed=confirmedGifted[g.id];
+    const catColor=GIFT_COLOR[ole.category]||'var(--d-purple)';
+    return `<tr>
+      <td class="nm">${g.name}</td>
+      <td style="font-size:11px;color:var(--muted,#8b93a7);">${clsName(g.classId)}</td>
+      <td class="tc">${bestSubj.name} <span style="color:var(--d-lime);font-weight:700;">${examScore(g,bestSubj.id,filterTerm)}</span></td>
+      <td style="font-size:12px;">${ole.highlight}</td>
+      <td class="tc"><span class="bdg" style="background:${catColor}22;color:${catColor};border-color:${catColor}55;">${ole.category}</span></td>
+      <td class="tc">
+        <strong style="color:var(--d-purple);">${g.giftedIndex}</strong>
+        <span class="gi-bar-track"><span class="gi-bar-fill" style="width:${g.giftedIndex}%;background:var(--d-purple);"></span></span>
+      </td>
+      <td class="tc">
+        <button class="act-btn ${confirmed?'done':'pri'}" onclick="confirmGifted('${g.id}')">${confirmed?'✅ 已納入拔尖培訓':'✅ 確認納入拔尖培訓'}</button>
+      </td>
+    </tr>`;
+  }).join('');
+  box.innerHTML=`<div class="tbl-wrap"><table>
+    <thead><tr><th>姓名</th><th>班別</th><th class="tc">學術強項</th><th>T-08 課外活動亮點</th><th class="tc">資優潛力類別</th><th class="tc">綜合資優指數</th><th class="tc">操作</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function confirmGifted(id){
+  confirmedGifted[id]=true;
+  renderGift();
+  const stu=students.find(s=>s.id===id);
+  showToast(`🌟 已將「${stu.name}」納入拔尖培訓名單`);
+}
+
+/* ══════════════════════════════════════════════════
+   TAB6 DSE 放榜即時分析（核心新增模組）
+══════════════════════════════════════════════════ */
+
+/* ── JUPAS 官方等級換算規則 ── */
+const DSE_GRADE_POINTS={'5**':7,'5*':6,'5':5,'4':4,'3':3,'2':2,'1':1,'U':0};
+function dseGP(g){ return DSE_GRADE_POINTS[(g||'U').toUpperCase?.()===g?.toUpperCase?.()?g:g] ?? (DSE_GRADE_POINTS[g] ?? 0); }
+/* 統一容錯：確保 '5**'/'5*'/數字字串皆可正確對應，U/u 皆視為 0 分 */
+function dseGradePoint(g){
+  if(g==null) return 0;
+  const s=String(g).trim();
+  if(s.toUpperCase()==='U') return 0;
+  return DSE_GRADE_POINTS[s] ?? 0;
+}
+
+/* ── 模擬數據：120名中六考生（6A-6D）專用隨機引擎（獨立 seed，不干擾主頁demo數據） ── */
+let _dseSeed = 0x05DEDA7A;
+function dseRnd(){_dseSeed^=_dseSeed<<13;_dseSeed^=_dseSeed>>>17;_dseSeed^=_dseSeed<<5;return (_dseSeed>>>0)/4294967295;}
+
+const DSE_SURNAMES=['陳','李','王','張','黃','林','趙','吳','鄭','何','蔡','梁','周','謝','潘','盧','馮','蘇','鄧','岑','阮','莫','邱','江','徐','胡','高','羅','葉','韓'];
+const DSE_GIVEN=['子軒','思穎','家豪','曉彤','俊賢','雅婷','志強','美詩','浩然','心兒','嘉怡','俊熙','詠詩','柏希','梓豪','詩雅','國偉','欣怡','文傑','曉琳','卓文','穎彤','俊禮','嘉soon','逸朗','海棠'];
+function dseRandName(){ return DSE_SURNAMES[Math.floor(dseRnd()*DSE_SURNAMES.length)]+DSE_GIVEN[Math.floor(dseRnd()*DSE_GIVEN.length)]; }
+
+const DSE_GRADE_POOL=['5**','5*','5','4','3','2','1','U'];
+/* 各班能力側寫（權重總和=100，用於生成貼近真實分佈的模擬成績） */
+const DSE_CLASS_PROFILE={
+  '6A':[5,12,18,28,22,10,4,1],
+  '6B':[2,6,14,26,28,16,6,2],
+  '6C':[1,3,10,22,30,22,9,3],
+  '6D':[0,1,5,15,28,28,16,7],
 };
-const BUSES = [{name:'校巴 A 號', seats:28}, {name:'校巴 B 號', seats:60}];
-let lastBusPlan = null;
+function dseWeightedGrade(weights){
+  const r=dseRnd()*100; let acc=0;
+  for(let i=0;i<DSE_GRADE_POOL.length;i++){ acc+=weights[i]; if(r<=acc) return DSE_GRADE_POOL[i]; }
+  return DSE_GRADE_POOL[DSE_GRADE_POOL.length-1];
+}
+const DSE_ELECTIVE_SUBJECTS=['物理','化學','經濟','BAFS','ICT','中史'];
 
-function calcBusPlan(){
-  const activity = $('#bActivity').value.trim() || '戶外學習活動';
-  const date = $('#bDate').value;
-  const startTime = $('#bStart').value;
-  const destName = $('#bDest').value;
-  const travelTime = DESTINATIONS[destName];
-  const people = parseInt($('#bPeople').value)||0;
-
-  const departMinutes = timeToMinutes(startTime) - (travelTime + 15);
-  const departTime = minutesToTime(departMinutes);
-
-  let matchedBus=null, overload=false, suggestedCoaches=0, busConflict=false;
-
-  if(people<=28) matchedBus = BUSES[0];
-  else if(people<=60) matchedBus = BUSES[1];
-  else { overload=true; suggestedCoaches = Math.ceil(people/60); }
-
-  if(matchedBus){
-    busConflict = busBookings.some(b=>
-      b.date===date && b.bus && b.bus.startsWith(matchedBus.name) && b.status!=='rejected' &&
-      overlap(departMinutes, timeToMinutes(startTime)+90, timeToMinutes(b.departTime)-15, timeToMinutes(b.destTime)+90)
-    );
+function generateDseDemoStudent(classId, globalSeq){
+  const profile=DSE_CLASS_PROFILE[classId];
+  const chi=dseWeightedGrade(profile), eng=dseWeightedGrade(profile), math=dseWeightedGrade(profile);
+  const citizenship = dseRnd()<0.95 ? 'A' : 'U';
+  const electiveCount = dseRnd()<0.6 ? 3 : 2;
+  const pool=[...DSE_ELECTIVE_SUBJECTS];
+  const electives=[];
+  for(let i=0;i<electiveCount;i++){
+    const idx=Math.floor(dseRnd()*pool.length);
+    const subj=pool.splice(idx,1)[0];
+    electives.push({subject:subj, grade:dseWeightedGrade(profile)});
   }
-
-  lastBusPlan = {activity,date,startTime,destName,travelTime,people,departTime,matchedBus,overload,suggestedCoaches,busConflict};
-  renderBusResult();
-
-  const outArea = $('#outsourceArea');
-  if(overload){
-    outArea.classList.remove('hidden');
-    $('#osActivity').value = activity;
-    $('#osDate').value = formatDateDisplay(date||TOMORROW);
-    $('#osTime').value = departTime + ' 出發';
-    $('#osDest').value = destName + `（車程約${travelTime}分鐘）`;
-    $('#osCoaches').value = `${suggestedCoaches} 輛 60座旅遊巴`;
-  } else {
-    outArea.classList.add('hidden');
-  }
+  return {
+    candidateNo:String(100001+globalSeq),
+    name:dseRandName(),
+    class:classId,
+    chi, eng, math, citizenship, electives
+  };
 }
 
-function renderBusResult(){
-  if(!lastBusPlan){ $('#busResultArea').innerHTML=''; return; }
-  const p = lastBusPlan;
-  let html = `<div class="result-card">
-    <div class="result-row"><label>建議學校出發時間</label><b>${p.departTime}</b></div>
-    <div class="result-row"><label>目的地車程</label><b>約 ${p.travelTime} 分鐘</b></div>
-    <div class="result-row"><label>總乘車人數</label><b>${p.people} 人</b></div>`;
+let dseStudents=[];   // 原始（清洗後）考生數據
+let dseProcessed=[];  // 加上 Best5/Best6/332A22 判斷並排序後的考生數據
+let dseFilter='all';
 
-  if(p.overload){
-    html += `<div class="result-row"><label>匹配車輛</label><b style="color:#FCA5A5;">⚠️ 超出單一校車上限</b></div></div>`;
-    html += `<div class="banner banner-warn"><span class="ico">🚨</span><div>總乘車人數超出單一校車負載上限（60座），建議啟動外包旅遊巴申請。</div></div>`;
-    html += `<button class="btn btn-orange btn-block" onclick="revealOutsourceForm()">⚡ 一鍵展開外包旅遊巴申請表</button>`;
-  } else {
-    html += `<div class="result-row"><label>匹配校車</label><b>${p.matchedBus.name}（${p.matchedBus.seats}座）</b></div></div>`;
-    if(p.busConflict){
-      html += `<div class="banner banner-warn"><span class="ico">⚠️</span><div>${p.matchedBus.name} 於同日時段已被預約，建議改選其他校車或調整出發時間。</div></div>`;
-    } else {
-      html += `<div class="banner banner-success"><span class="ico">✅</span><div>${p.matchedBus.name} 於該時段可用，無重複預約衝突。</div></div>`;
+function loadDseDemoData(){
+  _dseSeed = 0x05DEDA7A; // 重置種子，確保每次模擬演示數據一致、可重現
+  const classIds=['6A','6B','6C','6D'];
+  const list=[];
+  let g=0;
+  classIds.forEach(cid=>{
+    for(let i=1;i<=30;i++){ list.push(generateDseDemoStudent(cid,g)); g++; }
+  });
+  /* 鎖定一位「全級狀元」範例考生，確保統計卡示範數值穩定 */
+  list[0]={
+    candidateNo:'100001', name:'陳大文', class:'6A',
+    chi:'5*', eng:'5**', math:'5**', citizenship:'A',
+    electives:[{subject:'物理',grade:'5**'},{subject:'化學',grade:'5*'},{subject:'經濟',grade:'5'}]
+  };
+  dseStudents=list;
+  document.getElementById('dseLoadStatus').innerHTML=`✅ 已成功載入模擬考評局 DSE 放榜數據，共 <b>${list.length}</b> 名中六考生（6A - 6D），系統已完成即時清洗與運算。`;
+  processDseData();
+  showToast('⚡ 已載入120名中六考生模擬DSE放榜數據');
+}
+
+/* ── 真實 CSV 匯入與清洗 ── */
+function parseDseCsv(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length);
+  if(lines.length<2) throw new Error('CSV內容不足，請確認檔案格式');
+  const headers=lines[0].split(',').map(h=>h.trim().replace(/^\uFEFF/,''));
+  const idx=(names)=>{ for(const n of names){ const i=headers.indexOf(n); if(i>=0) return i; } return -1; };
+  const iNo=idx(['考生編號','考生编号','CandidateNo','編號']);
+  const iName=idx(['姓名','Name']);
+  const iClass=idx(['班別','班级','Class']);
+  const iChi=idx(['中文','中國語文','Chinese']);
+  const iEng=idx(['英文','English']);
+  const iMath=idx(['數學','数学','Math','Mathematics']);
+  const iCit=idx(['公民與社會發展科','公民科','公民與社會發展','Citizenship']);
+  const electiveSubjIdx=[], electiveGradeIdx=[];
+  headers.forEach((h,i)=>{
+    if(/^選修科目\d*$/.test(h)||/^選修\d*$/.test(h)) electiveSubjIdx.push(i);
+    if(/^等級\d*$/.test(h)||/^級別\d*$/.test(h)) electiveGradeIdx.push(i);
+  });
+  const out=[];
+  for(let r=1;r<lines.length;r++){
+    const cols=lines[r].split(',').map(c=>c.trim());
+    if(cols.length<3) continue;
+    const electives=[];
+    for(let k=0;k<electiveSubjIdx.length;k++){
+      const subj=cols[electiveSubjIdx[k]]; const grade=cols[electiveGradeIdx[k]];
+      if(subj && grade) electives.push({subject:subj, grade});
     }
-    html += `<button class="btn btn-primary" onclick="submitBusBooking()">✅ 確認提交預約</button>`;
+    out.push({
+      candidateNo: iNo>=0?cols[iNo]:`C${1000+r}`,
+      name: iName>=0?cols[iName]:`考生${r}`,
+      class: iClass>=0?cols[iClass]:'6A',
+      chi: iChi>=0?cols[iChi]:'U',
+      eng: iEng>=0?cols[iEng]:'U',
+      math: iMath>=0?cols[iMath]:'U',
+      citizenship: iCit>=0?(cols[iCit]||'U').toUpperCase():'U',
+      electives
+    });
   }
-  $('#busResultArea').innerHTML = html;
+  return out;
+}
+function readDseFile(file){
+  const reader=new FileReader();
+  reader.onload=function(evt){
+    try{
+      const parsed=parseDseCsv(evt.target.result);
+      if(!parsed.length) throw new Error('未能解析任何考生資料');
+      dseStudents=parsed;
+      document.getElementById('dseLoadStatus').innerHTML=`✅ 已成功匯入檔案「${file.name}」，共解析 <b>${parsed.length}</b> 名考生資料並完成即時清洗與運算。`;
+      processDseData();
+      showToast(`✅ 已匯入 ${parsed.length} 名考生的 DSE 成績數據`);
+    }catch(err){
+      showToast('❌ CSV 解析失敗：'+err.message);
+    }
+  };
+  reader.readAsText(file,'UTF-8');
+}
+function handleDseFileSelect(e){ const file=e.target.files[0]; if(file) readDseFile(file); }
+function handleDseDrop(e){
+  e.preventDefault();
+  document.getElementById('dseDropzone').classList.remove('drag');
+  const file=e.dataTransfer.files[0]; if(!file) return;
+  if(!file.name.toLowerCase().endsWith('.csv')){ showToast('⚠️ 請上傳 .csv 格式檔案'); return; }
+  readDseFile(file);
 }
 
-function revealOutsourceForm(){
-  $('#outsourceArea').classList.remove('hidden');
-  $('#outsourceArea').scrollIntoView({behavior:'smooth', block:'nearest'});
+/* ── Best5 / Best6 / 332A22 運算引擎 ── */
+function dseCore(s){ return dseGradePoint(s.chi)+dseGradePoint(s.eng)+dseGradePoint(s.math); }
+function dseElectivePointsDesc(s){ return s.electives.map(e=>dseGradePoint(e.grade)).sort((a,b)=>b-a); }
+function dseBest5(s){ const ep=dseElectivePointsDesc(s); return dseCore(s)+ep.slice(0,2).reduce((a,b)=>a+b,0); }
+function dseBest6(s){ const ep=dseElectivePointsDesc(s); return dseCore(s)+ep.slice(0,3).reduce((a,b)=>a+b,0); }
+function dseMeets332A22(s){
+  const chiOK=dseGradePoint(s.chi)>=3;
+  const engOK=dseGradePoint(s.eng)>=3;
+  const mathOK=dseGradePoint(s.math)>=2;
+  const citOK=(s.citizenship||'U').toUpperCase()==='A';
+  const elecOK=s.electives.filter(e=>dseGradePoint(e.grade)>=2).length>=2;
+  return chiOK && engOK && mathOK && citOK && elecOK;
 }
 
-function submitBusBooking(){
-  const p = lastBusPlan;
-  if(!p || p.overload) return;
-  if(p.busConflict){ showToast('⚠️ 該校車時段已被預約，請調整時間或改選其他車輛'); return; }
-  const newId = (busBookings.length ? Math.max(...busBookings.map(b=>b.id)) : 0) + 1;
-  busBookings.push({
-    id:newId, activity:p.activity, date:p.date||TOMORROW, departTime:p.departTime, destTime:p.startTime,
-    destination:p.destName, travelTime:p.travelTime, bus:`${p.matchedBus.name} ${p.matchedBus.seats}座`,
-    people:p.people, status:'pending'
+function processDseData(){
+  dseProcessed=dseStudents.map(s=>({
+    ...s,
+    best5:dseBest5(s),
+    best6:dseBest6(s),
+    meets:dseMeets332A22(s),
+  })).sort((a,b)=>b.best5-a.best5);
+  dseProcessed.forEach((s,i)=>s.rank=i+1);
+
+  document.getElementById('dse-results').style.display='flex';
+  dseFilter='all';
+  renderDseStats();
+  renderDseClassSummary();
+  setDseFilter('all');
+}
+
+function renderDseStats(){
+  const total=dseProcessed.length;
+  const passCount=dseProcessed.filter(s=>s.meets).length;
+  const passPct=total?r1(passCount/total*100):0;
+  const top=dseProcessed[0];
+
+  let totalEntries=0, passEntries=0;
+  dseProcessed.forEach(s=>{
+    [s.chi,s.eng,s.math,...s.electives.map(e=>e.grade)].forEach(g=>{
+      totalEntries++; if(dseGradePoint(g)>=2) passEntries++;
+    });
   });
-  renderBusTable();
-  showToast('✅ 校車預約已提交，等待校務處審批');
+  const overallPassRate=totalEntries?r1(passEntries/totalEntries*100):0;
+  const classCount=new Set(dseProcessed.map(s=>s.class)).size;
+
+  document.getElementById('dseKpiRow').innerHTML=`
+    <div class="kpi"><p class="kpi-lbl">👥 全級考生人數</p>
+      <p class="kpi-val" style="color:var(--d-blue)">${total} 人</p>
+      <p class="kpi-sub">共 ${classCount} 班考生</p></div>
+    <div class="kpi"><p class="kpi-lbl">✅「332A22」聯招達標</p>
+      <p class="kpi-val" style="color:var(--d-lime)">${passCount} 人</p>
+      <p class="kpi-sub">達標比率 ${passPct}%</p></div>
+    <div class="kpi"><p class="kpi-lbl">🏆 全級最高 Best 5 總分</p>
+      <p class="kpi-val" style="color:var(--d-purple)">${top?top.best5:'—'} 分</p>
+      <p class="kpi-sub">${top?`${top.class} ${top.name}`:'—'}</p></div>
+    <div class="kpi"><p class="kpi-lbl">📊 全級整體及格率 (Level 2+)</p>
+      <p class="kpi-val" style="color:var(--d-teal)">${overallPassRate}%</p>
+      <p class="kpi-sub">核心與選修科目綜合計算</p></div>`;
 }
 
-function submitOutsourceCoach(){
-  const p = lastBusPlan;
-  if(!p || !p.overload) return;
-  const newId = (busBookings.length ? Math.max(...busBookings.map(b=>b.id)) : 0) + 1;
-  busBookings.push({
-    id:newId, activity:p.activity, date:p.date||TOMORROW, departTime:p.departTime, destTime:p.startTime,
-    destination:p.destName, travelTime:p.travelTime, bus:`外判旅遊巴 ×${p.suggestedCoaches}（60座）`,
-    people:p.people, status:'pending', outsource:true
-  });
-  renderBusTable();
-  showToast('📨 外判旅遊巴申請已提交至校務處跟進');
-  $('#outsourceArea').classList.add('hidden');
-}
-
-function renderBusTable(){
-  $('#busTableBody').innerHTML = busBookings.map(b=>{
-    const pillCls = b.status==='approved'?'pill-approved':b.status==='rejected'?'pill-rejected':'pill-pending';
-    const pillTxt = b.status==='approved'?'✅ 已批核':b.status==='rejected'?'❌ 已拒絕':'⏳ 待審批';
-    const actions = (currentRole==='admin' && b.status==='pending')
-      ? `<div class="row-act">
-           <button class="btn btn-green btn-sm" onclick="approveBus(${b.id})">批核</button>
-           <button class="btn btn-red btn-sm" onclick="rejectBus(${b.id})">拒絕</button>
-         </div>`
-      : '—';
-    return `<tr>
-      <td>${b.activity}</td><td>${b.date}</td><td>${b.departTime}</td><td>${b.destination}</td>
-      <td>${b.travelTime} 分鐘</td><td>${b.bus}</td><td>${b.people}</td>
-      <td><span class="pill ${pillCls}">${pillTxt}</span></td>
-      <td class="admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
-    </tr>`;
+function renderDseClassSummary(){
+  const classIds=[...new Set(dseProcessed.map(s=>s.class))].sort();
+  const rows=classIds.map(cid=>{
+    const list=dseProcessed.filter(s=>s.class===cid);
+    const cnt=list.length;
+    const passCnt=list.filter(s=>s.meets).length;
+    const passPct=cnt?r1(passCnt/cnt*100):0;
+    const avgBest5=cnt?r1(avg(list.map(s=>s.best5))):0;
+    let goodSubjCount=0;
+    list.forEach(s=>{
+      [s.chi,s.eng,s.math,...s.electives.map(e=>e.grade)].forEach(g=>{ if(dseGradePoint(g)>=4) goodSubjCount++; });
+    });
+    return `<tr><td><strong>${cid}</strong></td>
+      <td class="tc">${cnt}</td>
+      <td class="tc" style="color:var(--d-lime);font-weight:700;">${passCnt} 人 (${passPct}%)</td>
+      <td class="tc" style="color:var(--d-blue);font-weight:700;">${avgBest5}</td>
+      <td class="tc">${goodSubjCount}</td></tr>`;
   }).join('');
-}
-function approveBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='approved'; renderBusTable(); showToast('✅ 已批核調度申請');} }
-function rejectBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderBusTable(); showToast('❌ 已拒絕調度申請');} }
-
-/* ══════════════════════════════════════════════════
-   TAB 3：輔導及增潤班智能排課
-══════════════════════════════════════════════════ */
-let selectedStudentIds = new Set();
-let scheduleResult = null;
-
-function renderStudentGrid(){
-  $('#stuGrid').innerHTML = studentsList.map(s=>{
-    const checked = selectedStudentIds.has(s.id);
-    return `<label class="stu-item ${checked?'checked':''}">
-      <input type="checkbox" ${checked?'checked':''} onchange="toggleStudent('${s.id}',this.checked)">
-      <div>
-        <div class="si-name">${s.name}</div>
-        <div class="si-meta">${s.class} 班 · 學號 ${s.no}</div>
-      </div>
-    </label>`;
-  }).join('');
-}
-function toggleStudent(id,checked){
-  if(checked) selectedStudentIds.add(id); else selectedStudentIds.delete(id);
-  renderStudentGrid();
-}
-function selectAllStudents(all){
-  selectedStudentIds = all ? new Set(studentsList.map(s=>s.id)) : new Set();
-  renderStudentGrid();
-}
-function filterByGrade(gradeDigit){
-  selectedStudentIds = new Set(studentsList.filter(s=>s.class.startsWith(gradeDigit)).map(s=>s.id));
-  renderStudentGrid();
-  showToast(`🎯 已篩選中${gradeDigit==='3'?'三':'二'}學生`);
+  document.getElementById('tbl-dse-cls').innerHTML=`
+    <thead><tr><th>班別</th><th class="tc">考生人數</th><th class="tc">332A22達標人數(%)</th><th class="tc">平均Best5分數</th><th class="tc">Level4+優良科目總數</th></tr></thead>
+    <tbody>${rows}</tbody>`;
 }
 
-const WEEKDAY_MAP = {'星期日':0,'星期一':1,'星期二':2,'星期三':3,'星期四':4,'星期五':5,'星期六':6};
-function generateLessonDates(weekdayLabel,count){
-  const targetDow = WEEKDAY_MAP[weekdayLabel];
-  let d = new Date(); d.setDate(d.getDate()+1);
-  while(d.getDay()!==targetDow){ d.setDate(d.getDate()+1); }
-  const dates=[];
-  for(let i=0;i<count;i++){ dates.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`); d.setDate(d.getDate()+7); }
-  return dates;
+function setDseFilter(f){
+  dseFilter=f;
+  ['all','pass','warn'].forEach(k=>document.getElementById('dsef-'+k).classList.toggle('on',k===f));
+  renderDseStudentTable();
 }
-
-function isRoomConflict(roomName, weekday, start, end){
-  return DEMO_ROOM_OCCUPANCY.some(o =>
-    o.room===roomName && o.weekday===weekday &&
-    overlap(timeToMinutes(start),timeToMinutes(end),timeToMinutes(o.start),timeToMinutes(o.end))
-  );
-}
-
-function autoMatchRoom(){
-  const courseName = $('#rCourseName').value.trim() || '增潤班';
-  const weekday = $('#rWeekday').value;
-  const start = $('#rStart').value;
-  const end = $('#rEnd').value;
-  const totalLessons = parseInt($('#rLessons').value)||6;
-  const chosenStudents = studentsList.filter(s=>selectedStudentIds.has(s.id));
-
-  if(chosenStudents.length===0){ showToast('⚠️ 請先勾選最少一位學生'); return; }
-  if(timeToMinutes(start) >= timeToMinutes(end)){ showToast('⚠️ 結束時間必須晚於開始時間'); return; }
-
-  const priorityOrder = ['302室','STEAM創客室','多媒體語言室','305室'];
-  const count = chosenStudents.length;
-  let room = null;
-  for(const name of priorityOrder){
-    const r = roomsList.find(x=>x.room===name);
-    if(r && r.cap>=count && !isRoomConflict(r.room, weekday, start, end)){ room = r; break; }
-  }
-  if(!room){
-    $('#scheduleResultArea').innerHTML = `<div class="banner banner-warn"><span class="ico">⚠️</span><div>目前所有合適教室於該時段均已滿或衝堂，建議調整上課時段或人手安排課室。</div></div>`;
-    scheduleResult = null;
+function renderDseStudentTable(){
+  let list=dseProcessed;
+  if(dseFilter==='pass') list=list.filter(s=>s.meets);
+  if(dseFilter==='warn') list=list.filter(s=>!s.meets);
+  if(!list.length){
+    document.getElementById('tbl-dse-stu').innerHTML=`<tbody><tr><td style="padding:24px;text-align:center;color:var(--muted,#8b93a7);">此篩選條件下暫無考生資料</td></tr></tbody>`;
     return;
   }
-
-  const lessonDates = generateLessonDates(weekday, totalLessons);
-  scheduleResult = {courseName, weekday, start, end, totalLessons, chosenStudents, room, lessonDates};
-  renderScheduleSuccessCard();
-  showToast(`✅ 排課成功！已鎖定 ${room.room}`);
+  const rows=list.map(s=>{
+    const elecTxt=s.electives.map(e=>`${e.subject} ${e.grade}`).join('、');
+    const badge = s.meets ? '<span class="bdg bdg-on">✅ 達標</span>' : '<span class="bdg bdg-behind">⚠️ 未達標</span>';
+    return `<tr>
+      <td class="tc" style="color:var(--muted,#8b93a7);">${s.rank}</td>
+      <td style="font-size:11px;color:var(--muted,#8b93a7);">${s.candidateNo}</td>
+      <td class="nm">${s.name}</td>
+      <td style="font-size:11px;color:var(--muted,#8b93a7);">${s.class}</td>
+      <td class="tc">${s.chi}</td><td class="tc">${s.eng}</td><td class="tc">${s.math}</td>
+      <td class="tc">${(s.citizenship||'U').toUpperCase()==='A'?'✅A':'❌U'}</td>
+      <td style="font-size:11.5px;">${elecTxt}</td>
+      <td class="tc" style="font-weight:700;color:var(--d-blue);">${s.best5}</td>
+      <td class="tc">${s.best6}</td>
+      <td class="tc">${badge}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tbl-dse-stu').innerHTML=`
+    <thead><tr><th class="tc">排名</th><th>考生編號</th><th>姓名</th><th>班別</th>
+      <th class="tc">中文</th><th class="tc">英文</th><th class="tc">數學</th><th class="tc">公民科</th>
+      <th>選修科目</th><th class="tc">Best5</th><th class="tc">Best6</th><th class="tc">聯招狀態</th></tr></thead>
+    <tbody>${rows}</tbody>`;
 }
 
-function renderScheduleSuccessCard(){
-  const r = scheduleResult;
-  const classDist = {};
-  r.chosenStudents.forEach(s=>{ classDist[s.class]=(classDist[s.class]||0)+1; });
-  const classDistTxt = Object.entries(classDist).map(([c,n])=>`${c}班 ${n}人`).join('　');
-  const dateChips = r.lessonDates.map((d,i)=>`<span class="date-chip">第${i+1}堂 · ${d.slice(5)}</span>`).join('');
-
-  $('#scheduleResultArea').innerHTML = `
-    <div class="banner banner-success">
-      <span class="ico">✅</span>
-      <div><b>排課成功！</b>系統已自動比對全校課室佔用表，無衝堂情況。</div>
-    </div>
-    <div class="result-card">
-      <div class="result-row"><label>課程名稱</label><b>${r.courseName}</b></div>
-      <div class="result-row"><label>上課時段</label><b>逢${r.weekday} ${r.start}–${r.end}</b></div>
-      <div class="result-row"><label>總堂數</label><b>${r.totalLessons} 堂</b></div>
-      <div class="result-row"><label>已選學生</label><b>${r.chosenStudents.length} 位（${classDistTxt}）</b></div>
-      <div class="result-row"><label>配對教室</label><b style="color:#86EFAC;">${r.room.room}（容納 ${r.room.cap}人 · 無衝堂）</b></div>
-      <div style="margin-top:8px;"><label style="font-size:11px;color:var(--muted,#94a3b8);">上課日期一覽：</label>
-        <div class="date-chips">${dateChips}</div>
-      </div>
-    </div>
-    <div class="export-row">
-      <button class="btn btn-outline btn-block" onclick="exportParentConsentDoc()">📄 一鍵匯出 Word 家長同意書</button>
-      <button class="btn btn-outline btn-block" onclick="exportAttendanceRoster()">📋 一鍵匯出學生點名冊 (Word)</button>
-    </div>
-    <button class="btn btn-primary btn-block" style="margin-top:9px;" onclick="syncToOtherSystems()">🔗 同步至 D-02 電子點名 & T-16 電子通告</button>
-    <div class="sync-badge" id="syncBadge"></div>
-  `;
+function renderDseTab(){
+  /* 切換回此分頁時，若已有數據則保持顯示，否則顯示上傳提示 */
+  document.getElementById('dse-results').style.display = dseProcessed.length ? 'flex' : 'none';
 }
 
-/* ══ Word 匯出（純前端 Blob，無需後端） ══ */
-function exportWordDoc(filename, innerHtml){
-  const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export</title></head><body>";
-  const footer = "</body></html>";
-  const sourceHTML = header + innerHtml + footer;
-  const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
+/* 真實觸發 CSV 下載（Blob，無需後端） */
+function exportDseCSV(){
+  if(!dseProcessed.length){ showToast('⚠️ 請先載入或匯入DSE放榜數據'); return; }
+  const classIds=[...new Set(dseProcessed.map(s=>s.class))].sort();
+  let csv='【各班DSE成績摘要】\n';
+  csv+='班別,考生人數,332A22達標人數,達標比率(%),平均Best5分數,Level4以上優良科目總數\n';
+  classIds.forEach(cid=>{
+    const list=dseProcessed.filter(s=>s.class===cid);
+    const cnt=list.length;
+    const passCnt=list.filter(s=>s.meets).length;
+    const passPct=cnt?r1(passCnt/cnt*100):0;
+    const avgBest5=cnt?r1(avg(list.map(s=>s.best5))):0;
+    let goodSubjCount=0;
+    list.forEach(s=>{ [s.chi,s.eng,s.math,...s.electives.map(e=>e.grade)].forEach(g=>{ if(dseGradePoint(g)>=4) goodSubjCount++; }); });
+    csv+=`${cid},${cnt},${passCnt},${passPct},${avgBest5},${goodSubjCount}\n`;
+  });
+  csv+='\n【考生個人明細】\n';
+  csv+='考生編號,姓名,班別,中文,英文,數學,公民科,選修科目,Best5,Best6,聯招狀態\n';
+  dseProcessed.forEach(s=>{
+    const elecTxt=s.electives.map(e=>`${e.subject}(${e.grade})`).join('|');
+    csv+=`${s.candidateNo},${s.name},${s.class},${s.chi},${s.eng},${s.math},${s.citizenship},"${elecTxt}",${s.best5},${s.best6},${s.meets?'達標':'未達標'}\n`;
+  });
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`D05_DSE放榜成績摘要_${new Date().toISOString().slice(0,10)}.csv`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
-}
-
-function exportParentConsentDoc(){
-  if(!scheduleResult){ showToast('⚠️ 請先完成排課'); return; }
-  const r = scheduleResult;
-  const dateListHtml = r.lessonDates.map((d,i)=>`<li>第${i+1}堂：${formatDateDisplay(d)}　${r.start}–${r.end}</li>`).join('');
-  const html = `
-    <div style="font-family:'Microsoft JhengHei',sans-serif;font-size:14px;line-height:1.8;">
-      <h2 style="text-align:center;">OmniStompboxs School 香港智慧校園管理系統</h2>
-      <h3 style="text-align:center;">《輔導／增潤班家長同意書》</h3>
-      <p>親愛的家長／監護人：</p>
-      <p>　　茲通知　貴子弟獲安排參加本校舉辦之「<b>${r.courseName}</b>」，課堂詳情如下：</p>
-      <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
-        <tr><td style="width:30%;"><b>課程名稱</b></td><td>${r.courseName}</td></tr>
-        <tr><td><b>上課時段</b></td><td>逢${r.weekday} ${r.start} – ${r.end}</td></tr>
-        <tr><td><b>總堂數</b></td><td>共 ${r.totalLessons} 堂</td></tr>
-        <tr><td><b>上課地點</b></td><td>${r.room.room}（容納 ${r.room.cap} 人）</td></tr>
-      </table>
-      <p style="margin-top:14px;"><b>上課日期一覽：</b></p>
-      <ul>${dateListHtml}</ul>
-      <p style="margin-top:14px;">敬請家長填妥下方回條，並交回班主任，謝謝合作！</p>
-      <hr>
-      <h3 style="text-align:center;">回　條</h3>
-      <p>學生姓名：＿＿＿＿＿＿＿＿＿＿　　班別：＿＿＿＿＿　　學號：＿＿＿＿＿</p>
-      <p>本人　☐ 同意　　☐ 不同意　　貴子弟參加上述「${r.courseName}」。</p>
-      <p style="margin-top:30px;">家長／監護人簽署：＿＿＿＿＿＿＿＿＿＿＿＿　　日期：＿＿＿＿＿＿＿＿＿＿</p>
-    </div>`;
-  exportWordDoc(`家長同意書_${r.courseName}.doc`, html);
-  showToast('📄 已匯出家長同意書 Word 檔案');
-}
-
-function exportAttendanceRoster(){
-  if(!scheduleResult){ showToast('⚠️ 請先完成排課'); return; }
-  const r = scheduleResult;
-  const headerCells = r.lessonDates.map((d,i)=>`<th>第${i+1}堂<br>${d.slice(5)}</th>`).join('');
-  const rows = r.chosenStudents.map((s,i)=>{
-    const cells = r.lessonDates.map(()=>`<td style="height:28px;"></td>`).join('');
-    return `<tr><td>${i+1}</td><td>${s.class}</td><td>${s.no}</td><td>${s.name}</td>${cells}</tr>`;
-  }).join('');
-  const html = `
-    <div style="font-family:'Microsoft JhengHei',sans-serif;font-size:13px;">
-      <h2 style="text-align:center;">OmniStompboxs School 香港智慧校園管理系統</h2>
-      <h3 style="text-align:center;">《學生點名冊》— ${r.courseName}</h3>
-      <p>上課時段：逢${r.weekday} ${r.start}–${r.end}　　地點：${r.room.room}　　總堂數：${r.totalLessons}堂</p>
-      <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;text-align:center;">
-        <tr style="background:#eee;"><th>序號</th><th>班別</th><th>學號</th><th>姓名</th>${headerCells}</tr>
-        ${rows}
-      </table>
-      <p style="margin-top:16px;">備註：請導師於每堂課堂後，於相應欄位簽署或蓋章確認出席。</p>
-    </div>`;
-  exportWordDoc(`點名冊_${r.courseName}.doc`, html);
-  showToast('📋 已匯出學生點名冊 Word 檔案');
-}
-
-function syncToOtherSystems(){
-  if(!scheduleResult){ showToast('⚠️ 請先完成排課'); return; }
-  const badge = $('#syncBadge');
-  badge.style.display = 'inline-flex';
-  badge.innerHTML = `✅ 已同步至 D-02 電子點名 &amp; T-16 電子通告（${nowTimeStr()}）`;
-  showToast('🔗 已成功同步排課資料至 D-02 及 T-16 系統');
+  showToast('✅ DSE放榜摘要CSV已匯出，可直接以Excel開啟');
 }
 
 /* ══════════════════════════════════════════════════
-   INIT — 三步驟模式
+   匯出功能（原有五分頁）
+══════════════════════════════════════════════════ */
+function doExportExcel(){
+  if(!window.XLSX){showToast('❌ Excel 庫未載入');return;}
+  const wb=XLSX.utils.book_new();
+  const list=filteredStudents(filterClass);
+  const s1=[['班別','人數','平均分','及格率(%)','最強科目','最弱科目']];
+  (filterClass?CLASS_LIST.filter(c=>c.id===filterClass):CLASS_LIST).forEach(c=>{
+    const l=filteredStudents(c.id);
+    const best=SUBJECTS.reduce((a,b)=>subjAvgOf(l,a.id,filterTerm)>=subjAvgOf(l,b.id,filterTerm)?a:b);
+    const weak=SUBJECTS.reduce((a,b)=>subjAvgOf(l,a.id,filterTerm)<=subjAvgOf(l,b.id,filterTerm)?a:b);
+    s1.push([c.name,l.length,r1(avg(l.map(s=>examAvgOf(s,filterTerm)))),passRateOf(l,filterTerm),best.name,weak.name]);
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s1),'班別總覽');
+
+  const s2=[['班別','姓名','均分','等級','日常進度',...SUBJECTS.map(s=>s.name)]];
+  list.forEach(s=>s2.push([clsName(s.classId),s.name,examAvgOf(s,filterTerm),gradeOf(examAvgOf(s,filterTerm)),STAGE_CFG[s.stage].label,...SUBJECTS.map(sub=>examScore(s,sub.id,filterTerm))]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s2),'學生成績');
+
+  const warnList=getWarningList(filterTerm,filterClass);
+  const s3=[['班別','姓名','均分','原因']];
+  warnList.forEach(w=>s3.push([clsName(w.stu.classId),w.stu.name,w.examAvg,w.reasons.join('；')]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s3),'預警名單');
+
+  XLSX.writeFile(wb,`D05_學情分析報告_${TERMS.find(t=>t.id===filterTerm).name}.xlsx`);
+  showToast('✅ Excel 報告已匯出');
+}
+function doExportGiftedExcel(){
+  if(!window.XLSX){showToast('❌ Excel 庫未載入');return;}
+  const all=giftedFullList(filterTerm).filter(g=>!filterClass||g.classId===filterClass).filter(g=>g.isCandidate);
+  const rows=[['姓名','班別','綜合資優指數','資優類別','OLE亮點','學術排名','是否已確認']];
+  all.forEach(g=>{
+    const ole=oleRecords[g.id];
+    rows.push([g.name,clsName(g.classId),g.giftedIndex,ole.category,ole.highlight,g.rank,confirmedGifted[g.id]?'是':'待確認']);
+  });
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'拔尖名單');
+  XLSX.writeFile(wb,'D05_資優拔尖名單.xlsx');
+  showToast('✅ 拔尖名單已匯出');
+}
+function doExportPDF(){
+  if(!window.jspdf){showToast('❌ PDF 庫未載入');return;}
+  const {jsPDF}=window.jspdf; const doc=new jsPDF(); let y=18;
+  const ln=(t,sz=10,b=false,c=[200,200,200])=>{doc.setFontSize(sz);doc.setFont('helvetica',b?'bold':'normal');doc.setTextColor(...c);doc.text(t,15,y);y+=sz<12?6:8;};
+  ln('D-05 Learning & Exam Analysis Report',15,true,[150,150,255]);
+  ln(`${new Date().toLocaleDateString('zh-HK')} · ${TERMS.find(t=>t.id===filterTerm).name} · ${filterClass||'全級'}`,9,false,[130,130,130]);y+=4;
+  const list=filteredStudents(filterClass);
+  ln(`Grade Avg: ${r1(avg(list.map(s=>examAvgOf(s,filterTerm))))}  PassRate: ${passRateOf(list,filterTerm)}%`,10,true);y+=4;
+  ln('Early Warning List:',12,true,[255,120,120]);
+  getWarningList(filterTerm,filterClass).forEach(w=>{ if(y>270){doc.addPage();y=20;} ln(`${w.stu.name}(${clsName(w.stu.classId)}) Avg:${w.examAvg} - ${w.reasons.join('; ')}`,9); });
+  y+=4; ln('Gifted Candidates:',12,true,[180,150,255]);
+  giftedFullList(filterTerm).filter(g=>g.isCandidate).forEach(g=>{ if(y>270){doc.addPage();y=20;} ln(`${g.name}(${clsName(g.classId)}) Index:${g.giftedIndex} - ${oleRecords[g.id]?.category}`,9); });
+  doc.save('D05_Report.pdf');
+  showToast('✅ PDF 報告已匯出');
+}
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show'); clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════════════════════
+   初始化（三步驟：狀態 → 拉真數據 → 渲染）
 ══════════════════════════════════════════════════ */
 (async () => {
-  /* 1. 更新連線狀態 UI */
-  T10_DB.updateStatus();
+  D05_DB.updateStatus();
 
-  /* 2. 若 DB 已連線，拉取真實數據覆蓋 DEMO */
-  if (T10_DB.hasDB()) {
-    const dbV = await T10_DB.getVenueBookings(); if (dbV?.length) venueBookings = dbV;
-    const dbB = await T10_DB.getBusBookings();   if (dbB?.length) busBookings = dbB;
-    const dbS = await T10_DB.getStudents();      if (dbS?.length) studentsList = dbS;
-    const dbR = await T10_DB.getRooms();         if (dbR?.length) roomsList = dbR;
+  if (D05_DB.hasDB()) {
+    const dbStudents = await D05_DB.getStudents();
+    if (dbStudents?.length) students = dbStudents;
+    const dbOle = await D05_DB.getOleRecords();
+    if (dbOle) oleRecords = dbOle;
   }
 
-  /* 3. 初始表單預設值與畫面渲染 */
-  $('#vDate').value = TOMORROW;
-  $('#bDate').value = TOMORROW;
-
-  selectedStudentIds = new Set(studentsList.filter(s=>s.class.startsWith('3')).map(s=>s.id));
-
-  recalcVenueRecommend();
-  renderVenueTable();
-
-  calcBusPlan();
-  renderBusTable();
-
-  renderStudentGrid();
-
-  document.querySelectorAll('.admin-col').forEach(el=>el.style.display='none');
+  renderKPI();
+  renderOverview();
 })();
 </script>
 </body>
