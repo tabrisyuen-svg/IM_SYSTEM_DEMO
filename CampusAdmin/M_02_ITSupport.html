@@ -3,61 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>M07 · IT支援與設備報修系統</title>
+<title>M-02 · IT支援與設備報修系統</title>
 
-<!-- ⚠️ 依賴 Theme：理論上與其他頁面共用 ../Theme/theme.css，缺少時用本地 fallback 值 -->
-<link rel="stylesheet" href="../Theme/theme.css" onerror="console.warn('[M07] theme.css 未找到，使用內建 fallback 樣式')">
-<script src="../Theme/theme.js" onerror="console.warn('[M07] theme.js 未找到，略過')"></script>
-<!-- ⚠️ DB依賴：../db.js 載入後自動切換真實數據，缺少時降級 DEMO 模式 -->
-<script src="../db.js" onerror="console.warn('[M07] db.js 未找到，使用 DEMO 數據')"></script>
-
-<!-- React 執行環境（CDN） -->
-<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+<link rel="stylesheet" href="../Theme/theme.css" onerror="console.warn('[M02] theme.css 未找到，使用內建 fallback 樣式')">
+<script src="../Theme/theme.js" onerror="console.warn('[M02] theme.js 未找到，略過')"></script>
+<script src="../db.js" onerror="console.warn('[M02] db.js 未找到，使用 DEMO 數據')"></script>
 
 <style>
 :root{
-  /* 本地補充色（theme.css 沒有定義的） */
   --yellow:#F5C518;--d-red:#EF4444;--d-purple:#8B5CF6;
   --d-blue:#3B82F6;--d-teal:#06B6D4;--d-lime:#22C55E;--d-orange:#F59E0B;
 }
 *{box-sizing:border-box;}
 body{
-  margin:0;
-  background:var(--dark,#0b0b0f);
-  color:var(--text,#f4f4f5);
+  margin:0;background:var(--dark,#0b0b0f);color:var(--text,#f4f4f5);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Microsoft JhengHei",sans-serif;
 }
 a{color:inherit;}
-
-/* ── 頂部連線狀態列 ── */
-#dbStatusBar{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 16px;
-  background:var(--card2,#15151a);
-  border-bottom:1px solid var(--border,#27272a);
-  font-size:12px;color:var(--muted,#a1a1aa);
-}
+#dbStatusBar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--card2,#15151a);
+  border-bottom:1px solid var(--border,#27272a);font-size:12px;color:var(--muted,#a1a1aa);}
 #dbDot{width:8px;height:8px;border-radius:50%;background:var(--co,#FF9500);flex-shrink:0;}
-#modeChip{
-  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
-  background:var(--co,#FF9500);color:#fff;
-}
-
-/* ── 共用元件樣式（Tailwind 風 utility class 手刻精簡版） ── */
+#modeChip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--co,#FF9500);color:#fff;}
 .wrap{max-width:1200px;margin:0 auto;padding:16px;}
-.card{
-  background:var(--card,#18181b);
-  border:1px solid var(--border,#27272a);
-  border-radius:16px;padding:16px;
-}
+.card{background:var(--card,#18181b);border:1px solid var(--border,#27272a);border-radius:16px;padding:16px;margin-bottom:16px;}
 .grid3{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
 @media (max-width:900px){.grid3{grid-template-columns:1fr;}}
-.btn{
-  padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;
-  border:none;cursor:pointer;transition:.15s;
-}
+.btn{padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:.15s;}
 .btn-primary{background:var(--cg,#34C759);color:#fff;}
 .btn-primary:hover{opacity:.85;}
 .btn-secondary{background:var(--card2,#1f1f23);color:var(--text,#f4f4f5);border:1px solid var(--border,#3f3f46);}
@@ -65,43 +36,30 @@ a{color:inherit;}
 .btn-danger{background:var(--d-red,#EF4444);color:#fff;}
 .btn-ghost{background:transparent;color:var(--muted,#a1a1aa);}
 .btn:disabled{opacity:.4;cursor:not-allowed;}
-.pill{
-  padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;
-  border:1px solid var(--border,#3f3f46);background:var(--card,#18181b);
-  color:var(--muted,#a1a1aa);cursor:pointer;white-space:nowrap;
-}
+.pill{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--border,#3f3f46);
+  background:var(--card,#18181b);color:var(--muted,#a1a1aa);cursor:pointer;white-space:nowrap;}
 .pill.active{background:var(--cg,#34C759);color:#fff;border-color:var(--cg,#34C759);}
-.badge{
-  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
-  padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap;
-}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap;}
 .badge-green{background:rgba(52,199,89,.15);color:var(--cg,#34C759);border-color:rgba(52,199,89,.3);}
 .badge-amber{background:rgba(255,149,0,.15);color:var(--co,#FF9500);border-color:rgba(255,149,0,.3);}
 .badge-red{background:rgba(239,68,68,.15);color:var(--d-red,#EF4444);border-color:rgba(239,68,68,.3);}
 .badge-blue{background:rgba(59,130,246,.15);color:var(--cb,#3B82F6);border-color:rgba(59,130,246,.3);}
 .badge-purple{background:rgba(139,92,246,.15);color:var(--d-purple,#8B5CF6);border-color:rgba(139,92,246,.3);}
 .badge-zinc{background:rgba(161,161,170,.15);color:var(--muted,#a1a1aa);border-color:rgba(161,161,170,.3);}
-label.field-label{display:block;font-size:11px;font-weight:700;color:var(--muted,#a1a1aa);
-  margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+label.field-label{display:block;font-size:11px;font-weight:700;color:var(--muted,#a1a1aa);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
 .field{margin-bottom:16px;}
-.input,select,textarea{
-  width:100%;background:var(--card2,#1f1f23);border:1px solid var(--border,#3f3f46);
-  border-radius:10px;padding:8px 12px;font-size:13px;color:var(--text,#f4f4f5);outline:none;
-}
+.input,select,textarea{width:100%;background:var(--card2,#1f1f23);border:1px solid var(--border,#3f3f46);
+  border-radius:10px;padding:8px 12px;font-size:13px;color:var(--text,#f4f4f5);outline:none;}
 .input:focus,select:focus,textarea:focus{border-color:var(--cg,#34C759);}
 .hint{font-size:11px;color:var(--muted,#71717a);margin-top:4px;}
-.row{display:flex;gap:12px;}
-.chk-item{
-  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;
-  border:1px solid var(--border,#3f3f46);font-size:13px;cursor:pointer;color:var(--muted,#a1a1aa);
-}
+.row{display:flex;gap:12px;flex-wrap:wrap;}
+.chk-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--border,#3f3f46);font-size:13px;cursor:pointer;color:var(--muted,#a1a1aa);}
 .chk-item.checked{border-color:var(--cg,#34C759);background:rgba(52,199,89,.1);color:var(--cg,#34C759);}
 .log-item{font-size:12px;border-left:2px solid var(--border,#3f3f46);padding-left:10px;margin-bottom:8px;}
 .scroll-y{max-height:380px;overflow-y:auto;padding-right:4px;}
-.booking-row,.ticket-row{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
-  border:1px solid var(--border,#27272a);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px;
-}
+.booking-row,.ticket-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+  border:1px solid var(--border,#27272a);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px;}
 h1,h2,h3{margin:0;}
 </style>
 </head>
@@ -111,14 +69,12 @@ h1,h2,h3{margin:0;}
   <span id="dbDot"></span>
   <span id="dbTxt">Demo 模式</span>
   <span id="modeChip">DEMO</span>
-  <span style="margin-left:auto;color:var(--muted,#71717a);">M07 · IT支援與設備報修系統</span>
+  <span style="margin-left:auto;color:var(--muted,#71717a);">M-02 · IT支援與設備報修系統</span>
 </div>
 
-<div id="root"></div>
+<div id="root"><div id="appRoot"></div></div>
 
-<script type="text/babel" data-presets="react">
-const { useState, useEffect } = React;
-
+<script>
 /* ══════════════════════════════════════════════════
    工具函式
 ══════════════════════════════════════════════════ */
@@ -133,16 +89,18 @@ function addMinutesToTime(hhmm,mins){
 }
 let _idCounter=1;
 function uid(prefix){ return `${prefix}-${(_idCounter++).toString().padStart(4,"0")}`; }
+function escapeHtml(str){
+  if(str==null) return "";
+  return String(str).replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
 
 /* ══════════════════════════════════════════════════
-   DB INTERFACE · M07
+   DB INTERFACE · M-02
    ⚠️ 此頁面設計為配合 ../db.js 使用
    · db.js 存在且設定 window.DB → 自動切換真實數據
    · 未偵測到 window.DB       → 使用下方 DEMO 數據
    ──────────────────────────────────────────────────
-   db.js 實裝規範（供日後對接）：
-     window.DB = supabase.createClient(URL, KEY)
-   資料表參考：
+   資料表沿用舊有命名（避免破壞現有資料庫結構）：
      m07_technicians_m1 → 場地支援技術員值勤表
      m07_bookings       → 活動場地技術支援工單
      m07_logs_m1        → 模組一通知日誌
@@ -150,74 +108,47 @@ function uid(prefix){ return `${prefix}-${(_idCounter++).toString().padStart(4,"
      m07_tickets        → 設備報修工單
      m07_logs_m2        → 模組二通知日誌
 ══════════════════════════════════════════════════ */
-const M07_DB = {
+const M02_DB = {
   hasDB: () => typeof window.DB !== 'undefined',
-
   updateStatus(){
-    const dot = document.getElementById('dbDot');
-    const txt = document.getElementById('dbTxt');
-    const chip = document.getElementById('modeChip');
+    const dot=document.getElementById('dbDot');
+    const txt=document.getElementById('dbTxt');
+    const chip=document.getElementById('modeChip');
     if (this.hasDB()){
-      dot.style.background = 'var(--cg, #34C759)';
-      txt.textContent = 'Supabase 已連線';
-      chip.textContent = 'LIVE';
-      chip.style.background = 'var(--cg, #34C759)';
+      dot.style.background='var(--cg, #34C759)'; txt.textContent='Supabase 已連線';
+      chip.textContent='LIVE'; chip.style.background='var(--cg, #34C759)';
     } else {
-      dot.style.background = 'var(--co, #FF9500)';
-      txt.textContent = 'Demo 模式';
-      chip.textContent = 'DEMO';
-      chip.style.background = 'var(--co, #FF9500)';
+      dot.style.background='var(--co, #FF9500)'; txt.textContent='Demo 模式';
+      chip.textContent='DEMO'; chip.style.background='var(--co, #FF9500)';
     }
   },
-
   async getTechniciansM1(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_technicians_m1').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_technicians_m1').select('*'); if(!error && data?.length) return data; }
     return DEMO_TECHS_M1;
   },
   async getBookingsM1(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_bookings').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_bookings').select('*'); if(!error && data?.length) return data; }
     return DEMO_BOOKINGS_M1;
   },
   async getLogsM1(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_logs_m1').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_logs_m1').select('*'); if(!error && data?.length) return data; }
     return DEMO_LOGS_M1;
   },
   async getTechniciansM2(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_technicians_m2').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_technicians_m2').select('*'); if(!error && data?.length) return data; }
     return DEMO_TECHS_M2;
   },
   async getTicketsM2(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_tickets').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_tickets').select('*'); if(!error && data?.length) return data; }
     return DEMO_TICKETS_M2;
   },
   async getLogsM2(){
-    if (this.hasDB()){
-      const { data, error } = await window.DB.from('m07_logs_m2').select('*');
-      if (!error && data?.length) return data;
-    }
+    if (this.hasDB()){ const {data,error}=await window.DB.from('m07_logs_m2').select('*'); if(!error && data?.length) return data; }
     return DEMO_LOGS_M2;
   },
 };
 
-/* ══ DEMO DATA ══════════════════════════════════
-   db.js 未接駁時的備用數據
-   實裝後此區塊仍保留作 fallback / 離線備份
-═══════════════════════════════════════════════ */
+/* ══ DEMO DATA ══════════════════════════════════ */
 const VENUES = ["學校禮堂","多用途室","操場","3A 課室","電腦室"];
 const SUPPORT_ITEMS = [
   { id:"audio", label:"🔊 音響系統",     skill:"音響" },
@@ -226,15 +157,11 @@ const SUPPORT_ITEMS = [
   { id:"mic",   label:"🎤 無線咪高峰",   skill:"音響" },
   { id:"net",   label:"📡 臨時網絡支援", skill:"網絡" },
 ];
-
-// ⚠️ 示範設計：張助理故意設為「休假」→ 提交網絡類需求必觸發人力緊張警示
 const DEMO_TECHS_M1 = [
   { id:"t1", name:"陳師傅",   skills:["音響"],         status:"值勤中" },
   { id:"t2", name:"李技術員", skills:["影音"],         status:"值勤中" },
   { id:"t3", name:"張助理",   skills:["網絡","音響"],  status:"休假" },
 ];
-
-// ⚠️ 既有工單已佔用李技術員 10:00-12:00，示範時間衝突自動跳過邏輯
 const DEMO_BOOKINGS_M1 = [{
   id:"BK-0001", activityName:"九龍城區聯校辯論賽", date:todayStr(),
   start:"10:00", end:"12:00", venue:"多用途室",
@@ -242,26 +169,21 @@ const DEMO_BOOKINGS_M1 = [{
   attachment:"辯論賽流程表.pdf", status:"已指派", assignedTech:"t2",
   createdAtLabel:`${todayStr()} 08:21`,
 }];
-
 const DEMO_LOGS_M1 = [
   { id:uid("LOG"), time:`${todayStr()} 08:21`, channel:"系統", text:"工單 BK-0001 已建立", tone:"zinc" },
   { id:uid("LOG"), time:`${todayStr()} 08:21`, channel:"電郵", text:"已通知李技術員：10:00-12:00 多用途室支援", tone:"green" },
 ];
-
 const FAULT_CATEGORIES = [
   { id:"c1", label:"電腦系統／藍屏軟件問題",   skill:"電腦軟硬件與系統" },
   { id:"c2", label:"投影機／互動白板無訊號",   skill:"影音與投影設備" },
   { id:"c3", label:"課室 WiFi／網絡斷線",     skill:"網絡與伺服器" },
   { id:"c4", label:"音響／打印機硬件故障",     skill:"硬件維修" },
 ];
-
-// ⚠️ 示範設計：技術員B/C 同時掛「硬件維修」，示範「專長相符+負載最少」平分邏輯
 const DEMO_TECHS_M2 = [
   { id:"a", name:"技術員 A", skills:["網絡與伺服器"] },
   { id:"b", name:"技術員 B", skills:["電腦軟硬件與系統","硬件維修"] },
   { id:"c", name:"技術員 C", skills:["影音與投影設備","硬件維修"] },
 ];
-
 const DEMO_ASSETS = [
   { assetId:"PROJ-302",   location:"3樓 302 課室",       suggestCategory:"c2" },
   { assetId:"PC-105",     location:"1樓 105 電腦室",     suggestCategory:"c1" },
@@ -269,10 +191,8 @@ const DEMO_ASSETS = [
   { assetId:"SPK-HALL",   location:"學校禮堂 音響主機房", suggestCategory:"c4" },
   { assetId:"PRT-STAFF",  location:"教員室 打印機",       suggestCategory:"c4" },
 ];
-
 const STATUS_LABEL = { Pending:"待處理", "In Progress":"維修中", "Waiting Parts":"待零件", Resolved:"已完成" };
 const STATUS_COLOR = { Pending:"amber", "In Progress":"blue", "Waiting Parts":"purple", Resolved:"green" };
-
 const DEMO_TICKETS_M2 = [
   { id:"WO-9001", assetId:"PRT-201", location:"2樓 201 教員室", categoryId:"c4", urgency:"一般",
     description:"打印機卡紙，印不出來", status:"Resolved", assignedTech:"b",
@@ -290,62 +210,13 @@ const DEMO_TICKETS_M2 = [
     createdAtLabel:"2026-12-08 13:02", resolvedAtLabel:"2026-12-08 13:20",
     resolutionNote:"重啟 AP 並更新韌體，訊號已回復正常。", durationMin:18 },
 ];
-
 const DEMO_LOGS_M2 = [
   { id:uid("L2"), time:"2026-12-08 13:20", text:"✅ WO-9003 已修復完成，通知已發送至申報老師", tone:"green" },
 ];
-
-/* 運行時活躍數據（DB 接駁後可被覆寫，於 render 前的 IIFE 內替換） */
-let techniciansM1 = DEMO_TECHS_M1;
-let bookingsM1    = DEMO_BOOKINGS_M1;
-let logsM1Init    = DEMO_LOGS_M1;
-let techniciansM2 = DEMO_TECHS_M2;
-let ticketsM2Init = DEMO_TICKETS_M2;
-let logsM2Init    = DEMO_LOGS_M2;
-
 const STATUS_CYCLE = ["值勤中","外出支援","休假"];
 
 /* ══════════════════════════════════════════════════
-   共用 UI 元件
-══════════════════════════════════════════════════ */
-function Card({children,className=""}){ return <div className={`card ${className}`}>{children}</div>; }
-function Badge({children,color="zinc"}){ return <span className={`badge badge-${color}`}>{children}</span>; }
-function Btn({children,onClick,variant="primary",className="",disabled,type="button"}){
-  return <button type={type} disabled={disabled} onClick={onClick}
-    className={`btn btn-${variant} ${className}`}>{children}</button>;
-}
-function Pill({active,onClick,children}){
-  return <button className={`pill ${active?"active":""}`} onClick={onClick}>{children}</button>;
-}
-function Field({label,children,hint}){
-  return <div className="field">
-    <label className="field-label">{label}</label>
-    {children}
-    {hint && <p className="hint">{hint}</p>}
-  </div>;
-}
-function LogPanel({logs,title="🔔 系統通知日誌"}){
-  return <Card>
-    <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>{title}</h3>
-    <div className="scroll-y">
-      {logs.map(l=>(
-        <div key={l.id} className="log-item" style={{borderColor:
-          l.tone==="green"?"#34d399": l.tone==="red"?"#f87171":
-          l.tone==="amber"?"#fbbf24": l.tone==="purple"?"#c084fc":
-          l.tone==="blue"?"#60a5fa":"#52525b"}}>
-          <div style={{display:"flex",justifyContent:"space-between",color:"var(--muted,#71717a)",marginBottom:2}}>
-            <span>{l.channel==="電郵"?"📧":l.channel==="WhatsApp"?"💬":"🔔"} {l.channel||"系統"}</span>
-            <span>{l.time}</span>
-          </div>
-          <p style={{margin:0,color:"var(--text,#e4e4e7)"}}>{l.text}</p>
-        </div>
-      ))}
-    </div>
-  </Card>;
-}
-
-/* ══════════════════════════════════════════════════
-   核心邏輯：模組一自動派單引擎
+   核心業務邏輯
 ══════════════════════════════════════════════════ */
 function autoAssignTech(request, technicians, bookings){
   const neededSkills=[...new Set(request.supportItems.map(id=>SUPPORT_ITEMS.find(s=>s.id===id)?.skill).filter(Boolean))];
@@ -365,265 +236,6 @@ function autoAssignTech(request, technicians, bookings){
   });
   return {kind:"assigned", tech:candidates[0], matched:candidates[0].matched};
 }
-
-/* ══════════════════════════════════════════════════
-   模組一：IT 支援與場地技術人員調配系統
-══════════════════════════════════════════════════ */
-function ModuleOne(){
-  const [role,setRole]=useState("teacher");
-  const [technicians,setTechnicians]=useState(techniciansM1);
-  const [bookings,setBookings]=useState(bookingsM1);
-  const [logs,setLogs]=useState(logsM1Init);
-  const [reminders,setReminders]=useState([]);
-  const [result,setResult]=useState(null);
-  const [form,setForm]=useState({
-    activityName:"",date:todayStr(),start:"09:00",end:"10:00",
-    venue:VENUES[0],supportItems:[],notes:"",attachment:null,
-  });
-
-  function pushLog(channel,text,tone="zinc"){
-    setLogs(prev=>[{id:uid("LOG"),time:nowLabel(),channel,text,tone},...prev]);
-  }
-  function toggleSupportItem(id){
-    setForm(f=>({...f, supportItems: f.supportItems.includes(id)
-      ? f.supportItems.filter(x=>x!==id) : [...f.supportItems,id]}));
-  }
-  function toggleAttachment(){
-    setForm(f=>({...f, attachment: f.attachment ? null : "活動流程表.pdf"}));
-  }
-  function handleSubmit(e){
-    e.preventDefault();
-    if(!form.activityName.trim()) return alert("請輸入活動名稱");
-    if(form.start>=form.end) return alert("結束時間必須晚於開始時間");
-    const id=uid("BK");
-    const engineResult=autoAssignTech(form,technicians,bookings);
-    const newBooking={id,...form,createdAtLabel:nowLabel()};
-    if(engineResult.kind==="no-support-needed"){
-      newBooking.status="已確認（無需支援）"; newBooking.assignedTech=null;
-      pushLog("系統",`工單 ${id} 已建立，無需技術支援，場地已直接確認`,"blue");
-    } else if(engineResult.kind==="assigned"){
-      newBooking.status="已指派"; newBooking.assignedTech=engineResult.tech.id;
-      pushLog("系統",`工單 ${id} 已建立`,"zinc");
-      pushLog("電郵",`已自動指派 ${engineResult.tech.name}（符合技能：${engineResult.matched.join("、")}）支援「${form.activityName}」`,"green");
-    } else {
-      newBooking.status="待IT主任協調"; newBooking.assignedTech=null;
-      pushLog("系統",`工單 ${id} 已建立`,"zinc");
-      pushLog("WhatsApp",`⚠️ 人力緊張警示：所需技能（${engineResult.neededSkills.join("、")}）暫無空檔技術員，已轉交IT主任手動協調`,"red");
-    }
-    setBookings(prev=>[newBooking,...prev]);
-    setResult({booking:newBooking,engineResult});
-    setReminders(prev=>[...prev,
-      {id:uid("RM"),bookingId:id,label:`活動開始前30分鐘提醒（預定 ${addMinutesToTime(form.start,-30)}）`,fired:false,activityName:form.activityName},
-      {id:uid("RM"),bookingId:id,label:`活動結束後總結通知（預定 ${form.end}）`,fired:false,activityName:form.activityName},
-    ]);
-    setForm(f=>({...f,activityName:"",notes:"",attachment:null,supportItems:[]}));
-  }
-  function fireReminder(rid){
-    const r=reminders.find(x=>x.id===rid);
-    setReminders(prev=>prev.map(x=>x.id===rid?{...x,fired:true}:x));
-    const channels=["電郵","WhatsApp","系統"];
-    const ch=channels[Math.floor(Math.random()*channels.length)];
-    pushLog(ch,`🔔 [模擬觸發] ${r.label.split("（")[0]} － ${r.activityName}`,"amber");
-  }
-  function handleManualAssign(bookingId,techId){
-    setBookings(prev=>prev.map(b=>b.id===bookingId?{...b,status:"已指派（主任手動）",assignedTech:techId}:b));
-    const tech=technicians.find(t=>t.id===techId);
-    pushLog("系統",`IT主任已手動指派 ${tech.name} 處理工單 ${bookingId}`,"purple");
-  }
-  function cycleTechStatus(techId){
-    setTechnicians(prev=>prev.map(t=>{
-      if(t.id!==techId) return t;
-      const idx=STATUS_CYCLE.indexOf(t.status);
-      return {...t,status:STATUS_CYCLE[(idx+1)%STATUS_CYCLE.length]};
-    }));
-  }
-
-  const pendingManual=bookings.filter(b=>b.status==="待IT主任協調");
-
-  return <div className="grid3">
-    <div style={{display:"flex",flexDirection:"column",gap:20}}>
-      <div style={{display:"flex",gap:8}}>
-        <Pill active={role==="teacher"} onClick={()=>setRole("teacher")}>👩‍🏫 教師視角</Pill>
-        <Pill active={role==="director"} onClick={()=>setRole("director")}>🛠️ IT主任／技術員視角</Pill>
-      </div>
-
-      {role==="teacher" ? <>
-        <Card>
-          <h2 style={{fontWeight:700,marginBottom:16}}>📝 活動技術支援申請</h2>
-          <form onSubmit={handleSubmit}>
-            <Field label="活動名稱">
-              <input className="input" value={form.activityName}
-                onChange={e=>setForm(f=>({...f,activityName:e.target.value}))}
-                placeholder="例：中二級科學週開幕禮" />
-            </Field>
-            <div className="row">
-              <Field label="活動日期"><input type="date" className="input" value={form.date}
-                onChange={e=>setForm(f=>({...f,date:e.target.value}))} /></Field>
-              <Field label="開始時間"><input type="time" className="input" value={form.start}
-                onChange={e=>setForm(f=>({...f,start:e.target.value}))} /></Field>
-              <Field label="結束時間"><input type="time" className="input" value={form.end}
-                onChange={e=>setForm(f=>({...f,end:e.target.value}))} /></Field>
-            </div>
-            <Field label="活動場地">
-              <select className="input" value={form.venue}
-                onChange={e=>setForm(f=>({...f,venue:e.target.value}))}>
-                {VENUES.map(v=><option key={v}>{v}</option>)}
-              </select>
-            </Field>
-            <Field label="所需技術支援項目" hint="可多選，系統將依技能自動比對並派單">
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                {SUPPORT_ITEMS.map(item=>(
-                  <label key={item.id} className={`chk-item ${form.supportItems.includes(item.id)?"checked":""}`}>
-                    <input type="checkbox" checked={form.supportItems.includes(item.id)}
-                      onChange={()=>toggleSupportItem(item.id)} />
-                    {item.label}
-                  </label>
-                ))}
-              </div>
-            </Field>
-            <Field label="備註">
-              <textarea className="input" rows={2} value={form.notes}
-                onChange={e=>setForm(f=>({...f,notes:e.target.value}))}
-                placeholder="其他特別需求……" />
-            </Field>
-            <Field label="活動流程表附件">
-              {form.attachment ? (
-                <div style={{display:"flex",gap:8,alignItems:"center",fontSize:13,
-                  background:"var(--card2,#1f1f23)",border:"1px solid var(--border,#3f3f46)",
-                  borderRadius:10,padding:"8px 12px"}}>
-                  <span>📎 {form.attachment}</span>
-                  <button type="button" onClick={toggleAttachment}
-                    style={{marginLeft:"auto",color:"var(--d-red,#EF4444)",fontSize:12,background:"none",border:"none",cursor:"pointer"}}>移除 ✕</button>
-                </div>
-              ) : (
-                <Btn variant="secondary" type="button" onClick={toggleAttachment}>📎 模擬上傳活動流程表</Btn>
-              )}
-            </Field>
-            <Btn type="submit" className="btn-primary" style={{width:"100%",marginTop:8}}>🚀 提交申請（自動派單）</Btn>
-          </form>
-        </Card>
-
-        {result && (
-          <Card className={result.engineResult.kind==="assigned"?"":"" }>
-            <h3 style={{fontWeight:700,marginBottom:8}}>
-              {result.engineResult.kind==="assigned" && "✅ 自動指派成功"}
-              {result.engineResult.kind==="no-candidate" && "⚠️ 人力緊張警示"}
-              {result.engineResult.kind==="no-support-needed" && "ℹ️ 場地已確認"}
-            </h3>
-            {result.engineResult.kind==="assigned" && (
-              <p style={{fontSize:13,color:"var(--muted,#d4d4d8)"}}>
-                已自動指派 <b style={{color:"var(--cg,#34C759)"}}>
-                  {technicians.find(t=>t.id===result.engineResult.tech.id)?.name}
-                </b> 負責「{result.booking.activityName}」，符合技能：{result.engineResult.matched.join("、")}
-              </p>
-            )}
-            {result.engineResult.kind==="no-candidate" && (
-              <p style={{fontSize:13,color:"var(--muted,#d4d4d8)"}}>
-                所需技能（{result.engineResult.neededSkills.join("、")}）的技術員目前均已滿檔或不在值勤，
-                已自動轉交 <b style={{color:"var(--d-red,#EF4444)"}}>IT主任</b> 手動協調，請留意後續通知。
-              </p>
-            )}
-            {result.engineResult.kind==="no-support-needed" && (
-              <p style={{fontSize:13,color:"var(--muted,#d4d4d8)"}}>本次申請無需技術支援，場地已直接確認。</p>
-            )}
-          </Card>
-        )}
-
-        <Card>
-          <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>📋 活動申請記錄</h3>
-          {bookings.map(b=><BookingRow key={b.id} b={b} technicians={technicians} />)}
-        </Card>
-      </> : <>
-        <Card>
-          <h2 style={{fontWeight:700,marginBottom:16}}>🧑‍🔧 技術員值勤與排班看板</h2>
-          {technicians.map(t=>(
-            <div key={t.id} style={{border:"1px solid var(--border,#27272a)",borderRadius:12,padding:12,marginBottom:12}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,flexWrap:"wrap",gap:8}}>
-                <div style={{display:"flex",alignItems:"center",gap:8}}>
-                  <span style={{fontWeight:600}}>{t.name}</span>
-                  <Badge color={t.status==="值勤中"?"green":t.status==="外出支援"?"amber":"red"}>{t.status}</Badge>
-                  <span style={{fontSize:12,color:"var(--muted,#71717a)"}}>專長：{t.skills.join("、")}</span>
-                </div>
-                <Btn variant="ghost" onClick={()=>cycleTechStatus(t.id)}>🔄 切換狀態</Btn>
-              </div>
-              <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-                {bookings.filter(b=>b.assignedTech===t.id).map(b=>(
-                  <span key={b.id} style={{fontSize:12,background:"var(--card2,#1f1f23)",padding:"4px 8px",borderRadius:8}}>
-                    ⏰ {b.start}-{b.end} · {b.activityName}
-                  </span>
-                ))}
-                {bookings.filter(b=>b.assignedTech===t.id).length===0 && (
-                  <span style={{fontSize:12,color:"var(--muted,#52525b)"}}>今日暫無已分配活動</span>
-                )}
-              </div>
-            </div>
-          ))}
-        </Card>
-
-        {pendingManual.length>0 && (
-          <Card>
-            <h3 style={{fontWeight:700,marginBottom:12,color:"var(--d-red,#EF4444)"}}>⚠️ 待手動協調工單</h3>
-            {pendingManual.map(b=>(
-              <ManualAssignRow key={b.id} b={b} technicians={technicians} onAssign={handleManualAssign} />
-            ))}
-          </Card>
-        )}
-
-        <Card>
-          <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>📑 全部工單一覽</h3>
-          {bookings.map(b=><BookingRow key={b.id} b={b} technicians={technicians} />)}
-        </Card>
-      </>}
-    </div>
-
-    <div style={{display:"flex",flexDirection:"column",gap:16}}>
-      <Card>
-        <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>⏳ 已排程提醒（示範觸發）</h3>
-        {reminders.filter(r=>!r.fired).length===0 && <p style={{fontSize:12,color:"var(--muted,#52525b)"}}>暫無待觸發提醒</p>}
-        {reminders.filter(r=>!r.fired).map(r=>(
-          <div key={r.id} style={{border:"1px dashed var(--border,#3f3f46)",borderRadius:10,padding:10,marginBottom:8}}>
-            <p style={{fontSize:12,color:"var(--muted,#a1a1aa)",marginBottom:6}}>{r.label}</p>
-            <Btn variant="secondary" style={{width:"100%",fontSize:12,padding:"6px 0"}} onClick={()=>fireReminder(r.id)}>▶ 模擬觸發（示範用）</Btn>
-          </div>
-        ))}
-      </Card>
-      <LogPanel logs={logs} title="🔔 系統通知中心日誌" />
-    </div>
-  </div>;
-}
-
-function BookingRow({b,technicians}){
-  const tech=technicians.find(t=>t.id===b.assignedTech);
-  const statusColor = (b.status==="已指派"||b.status==="已指派（主任手動）") ? "green"
-    : b.status==="待IT主任協調" ? "red" : "blue";
-  return <div className="booking-row">
-    <div>
-      <p style={{margin:0,fontWeight:600}}>{b.activityName}</p>
-      <p style={{margin:0,fontSize:12,color:"var(--muted,#71717a)"}}>
-        {b.date} {b.start}-{b.end} · {b.venue}{tech?` · 👤 ${tech.name}`:""}
-      </p>
-    </div>
-    <Badge color={statusColor}>{b.status}</Badge>
-  </div>;
-}
-
-function ManualAssignRow({b,technicians,onAssign}){
-  const [pick,setPick]=useState(technicians[0]?.id);
-  return <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:10}}>
-    <div style={{flex:1,minWidth:160}}>
-      <p style={{margin:0,fontSize:13,fontWeight:600}}>{b.activityName}</p>
-      <p style={{margin:0,fontSize:12,color:"var(--muted,#71717a)"}}>{b.date} {b.start}-{b.end} · {b.venue}</p>
-    </div>
-    <select className="input" style={{width:"auto"}} value={pick} onChange={e=>setPick(e.target.value)}>
-      {technicians.map(t=><option key={t.id} value={t.id}>{t.name}（{t.skills.join("/")}）</option>)}
-    </select>
-    <Btn onClick={()=>onAssign(b.id,pick)}>確認指派</Btn>
-  </div>;
-}
-
-/* ══════════════════════════════════════════════════
-   核心邏輯：模組二智能派單（專長標籤）
-══════════════════════════════════════════════════ */
 function dispatchTech(categoryId, technicians, tickets){
   const skill=FAULT_CATEGORIES.find(c=>c.id===categoryId)?.skill;
   const candidates=technicians.filter(t=>t.skills.includes(skill));
@@ -634,264 +246,622 @@ function dispatchTech(categoryId, technicians, tickets){
 }
 
 /* ══════════════════════════════════════════════════
-   模組二：IT 設備報修與智能派單系統
+   共用 UI 小工具
 ══════════════════════════════════════════════════ */
-function ModuleTwo(){
-  const [role,setRole]=useState("teacher");
-  const [techFilter,setTechFilter]=useState("a");
-  const [technicians]=useState(techniciansM2);
-  const [tickets,setTickets]=useState(ticketsM2Init);
-  const [logs,setLogs]=useState(logsM2Init);
-  const [scanToast,setScanToast]=useState(null);
-  const [form,setForm]=useState({location:"",assetId:"",categoryId:FAULT_CATEGORIES[0].id,urgency:"一般",description:""});
-  const [resolvingId,setResolvingId]=useState(null);
-  const [resolveNote,setResolveNote]=useState("");
-
-  function pushLog(text,tone="zinc"){ setLogs(prev=>[{id:uid("L2"),time:nowLabel(),text,tone},...prev]); }
-
-  function handleScan(){
-    const asset=DEMO_ASSETS[Math.floor(Math.random()*DEMO_ASSETS.length)];
-    setForm(f=>({...f,assetId:asset.assetId,location:asset.location,categoryId:asset.suggestCategory}));
-    setScanToast(`✅ 已掃描 ${asset.assetId} － ${asset.location}，資料已自動帶入`);
-    setTimeout(()=>setScanToast(null),3000);
-  }
-
-  function handleSubmit(e){
-    e.preventDefault();
-    if(!form.location.trim()||!form.assetId.trim()) return alert("請填寫地點及設備編號");
-    if(!form.description.trim()) return alert("請簡述問題");
-    const id=uid("WO");
-    const dispatch=dispatchTech(form.categoryId,technicians,tickets);
-    const newTicket={
-      id,...form,status:"Pending",
-      assignedTech:dispatch.success?dispatch.tech.id:null,
-      dispatchReason:dispatch.success
-        ? `${dispatch.tech.name} 專長符合「${dispatch.skill}」，目前未結工單最少（${dispatch.load} 張）`
-        : `暫無符合「${dispatch.skill}」專長之技術員，已轉交IT主任手動安排`,
-      createdAtLabel:nowLabel(), createdAtMs:Date.now(),
-      resolvedAtLabel:null, resolutionNote:null, durationMin:null,
-    };
-    setTickets(prev=>[newTicket,...prev]);
-    pushLog(`🔧 工單 ${id} 已建立並自動派單：${newTicket.dispatchReason}`, dispatch.success?"blue":"red");
-    setForm({location:"",assetId:"",categoryId:FAULT_CATEGORIES[0].id,urgency:"一般",description:""});
-  }
-
-  function startRepair(id){ setTickets(prev=>prev.map(t=>t.id===id?{...t,status:"In Progress"}:t)); pushLog(`▶ 工單 ${id} 已開始維修`,"blue"); }
-  function markWaitingParts(id){ setTickets(prev=>prev.map(t=>t.id===id?{...t,status:"Waiting Parts"}:t)); pushLog(`⏸ 工單 ${id} 標記為待零件`,"purple"); }
-  function resumeRepair(id){ setTickets(prev=>prev.map(t=>t.id===id?{...t,status:"In Progress"}:t)); pushLog(`▶ 工單 ${id} 零件已到，恢復維修`,"blue"); }
-  function openResolve(id){ setResolvingId(id); setResolveNote(""); }
-  function confirmResolve(){
-    setTickets(prev=>prev.map(t=>{
-      if(t.id!==resolvingId) return t;
-      const durationMin = t.createdAtMs ? Math.max(1, Math.round((Date.now()-t.createdAtMs)/60000)) : 20;
-      return {...t,status:"Resolved",resolutionNote:resolveNote||"已完成維修",resolvedAtLabel:nowLabel(),durationMin};
-    }));
-    pushLog(`✅ 工單 ${resolvingId} 已完成維修，「設備已修復完成通知」已發送至申報老師`,"green");
-    setResolvingId(null);
-  }
-
-  const resolvedTickets=tickets.filter(t=>t.status==="Resolved" && t.durationMin!=null);
-  const avgRepairMin=resolvedTickets.length
-    ? Math.round(resolvedTickets.reduce((s,t)=>s+t.durationMin,0)/resolvedTickets.length) : 0;
-  const myTickets=tickets.filter(t=>t.assignedTech===techFilter);
-
-  return <div className="grid3">
-    <div style={{display:"flex",flexDirection:"column",gap:20}}>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        <Pill active={role==="teacher"} onClick={()=>setRole("teacher")}>👩‍🏫 教師視角</Pill>
-        <Pill active={role==="tech"} onClick={()=>setRole("tech")}>🔧 技術員視角</Pill>
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}}>
-        <Card className="" ><div style={{textAlign:"center"}}>
-          <p style={{fontSize:24,fontWeight:700,color:"var(--cg,#34C759)",margin:0}}>{tickets.length}</p>
-          <p style={{fontSize:12,color:"var(--muted,#71717a)",marginTop:4}}>總工單數</p>
-        </div></Card>
-        <Card><div style={{textAlign:"center"}}>
-          <p style={{fontSize:24,fontWeight:700,color:"var(--co,#FF9500)",margin:0}}>{tickets.filter(t=>t.status!=="Resolved").length}</p>
-          <p style={{fontSize:12,color:"var(--muted,#71717a)",marginTop:4}}>未結工單</p>
-        </div></Card>
-        <Card><div style={{textAlign:"center"}}>
-          <p style={{fontSize:24,fontWeight:700,color:"var(--cb,#3B82F6)",margin:0}}>{avgRepairMin} 分</p>
-          <p style={{fontSize:12,color:"var(--muted,#71717a)",marginTop:4}}>平均修復時間</p>
-        </div></Card>
-      </div>
-
-      {role==="teacher" ? (
-        <Card>
-          <h2 style={{fontWeight:700,marginBottom:16}}>⚡ 極速報修單</h2>
-          {scanToast && (
-            <div style={{marginBottom:12,fontSize:12,background:"rgba(52,199,89,.15)",color:"var(--cg,#34C759)",
-              border:"1px solid rgba(52,199,89,.3)",borderRadius:10,padding:"8px 12px"}}>{scanToast}</div>
-          )}
-          <Btn variant="secondary" style={{width:"100%",marginBottom:16}} onClick={handleScan}>📷 模擬掃描設備 QR Code</Btn>
-          <form onSubmit={handleSubmit}>
-            <div className="row">
-              <Field label="故障地點"><input className="input" value={form.location}
-                onChange={e=>setForm(f=>({...f,location:e.target.value}))} placeholder="例：3樓 302 課室" /></Field>
-              <Field label="設備編號 Asset ID"><input className="input" value={form.assetId}
-                onChange={e=>setForm(f=>({...f,assetId:e.target.value}))} placeholder="例：PROJ-302" /></Field>
-            </div>
-            <Field label="故障類別">
-              <select className="input" value={form.categoryId} onChange={e=>setForm(f=>({...f,categoryId:e.target.value}))}>
-                {FAULT_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}
-              </select>
-            </Field>
-            <Field label="緊急程度">
-              <div style={{display:"flex",gap:8}}>
-                {["一般","影響上課需緊急處理"].map(u=>(
-                  <label key={u} style={{flex:1,textAlign:"center",fontSize:13,padding:"8px 12px",borderRadius:10,
-                    border:`1px solid ${form.urgency===u?"var(--d-red,#EF4444)":"var(--border,#3f3f46)"}`,
-                    background:form.urgency===u?"rgba(239,68,68,.1)":"transparent",
-                    color:form.urgency===u?"var(--d-red,#EF4444)":"var(--muted,#a1a1aa)",cursor:"pointer"}}>
-                    <input type="radio" style={{display:"none"}} checked={form.urgency===u}
-                      onChange={()=>setForm(f=>({...f,urgency:u}))} />
-                    {u}
-                  </label>
-                ))}
-              </div>
-            </Field>
-            <Field label="問題簡述">
-              <textarea className="input" rows={2} value={form.description}
-                onChange={e=>setForm(f=>({...f,description:e.target.value}))} placeholder="請簡述故障情況……" />
-            </Field>
-            <Btn type="submit" style={{width:"100%"}}>🚀 提交報修（自動派單）</Btn>
-          </form>
-        </Card>
-      ) : (
-        <Card>
-          <h2 style={{fontWeight:700,marginBottom:12}}>🔧 技術員視角 － 我的工單</h2>
-          <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
-            {technicians.map(t=>(
-              <Pill key={t.id} active={techFilter===t.id} onClick={()=>setTechFilter(t.id)}>
-                {t.name}（{t.skills.join("/")}）
-              </Pill>
-            ))}
-          </div>
-          {myTickets.length===0 && <p style={{fontSize:13,color:"var(--muted,#71717a)"}}>目前沒有分配到的工單</p>}
-          {myTickets.map(t=>(
-            <TicketCard key={t.id} t={t} actionable
-              onStart={()=>startRepair(t.id)} onWaitingParts={()=>markWaitingParts(t.id)}
-              onResume={()=>resumeRepair(t.id)} onResolve={()=>openResolve(t.id)} />
-          ))}
-        </Card>
-      )}
-
-      <Card>
-        <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>📑 全部工單一覽</h3>
-        {tickets.map(t=><TicketCard key={t.id} t={t} />)}
-      </Card>
+function badgeHTML(text,color="zinc"){ return `<span class="badge badge-${color}">${text}</span>`; }
+function logItemHTML(l){
+  const borderColor = l.tone==="green"?"#34d399": l.tone==="red"?"#f87171":
+    l.tone==="amber"?"#fbbf24": l.tone==="purple"?"#c084fc":
+    l.tone==="blue"?"#60a5fa":"#52525b";
+  const icon = l.channel==="電郵"?"📧":l.channel==="WhatsApp"?"💬":"🔔";
+  return `<div class="log-item" style="border-color:${borderColor};">
+    <div style="display:flex;justify-content:space-between;color:var(--muted,#71717a);margin-bottom:2px;">
+      <span>${icon} ${escapeHtml(l.channel||"系統")}</span><span>${l.time}</span>
     </div>
+    <p style="margin:0;color:var(--text,#e4e4e7);">${escapeHtml(l.text)}</p>
+  </div>`;
+}
+function logPanelListHTML(logs){ return logs.map(logItemHTML).join(""); }
 
-    <div style={{display:"flex",flexDirection:"column",gap:16}}>
-      {resolvingId && (
-        <Card>
-          <h3 style={{fontWeight:700,marginBottom:8}}>✅ 標記完成 － {resolvingId}</h3>
-          <Field label="維修簡述">
-            <textarea className="input" rows={3} value={resolveNote}
-              onChange={e=>setResolveNote(e.target.value)} placeholder="說明已處理的方式……" />
-          </Field>
-          <div style={{display:"flex",gap:8}}>
-            <Btn onClick={confirmResolve} style={{flex:1}}>確認完成</Btn>
-            <Btn variant="secondary" onClick={()=>setResolvingId(null)}>取消</Btn>
-          </div>
-        </Card>
-      )}
-      <Card>
-        <h3 style={{fontWeight:700,marginBottom:12,fontSize:14,color:"var(--muted,#a1a1aa)"}}>👥 技術員專長 / 負載</h3>
-        {technicians.map(t=>{
-          const load=tickets.filter(tk=>tk.assignedTech===t.id && tk.status!=="Resolved").length;
-          return <div key={t.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",
-            fontSize:13,border:"1px solid var(--border,#27272a)",borderRadius:10,padding:"8px 12px",marginBottom:8}}>
-            <div><p style={{margin:0,fontWeight:600}}>{t.name}</p>
-              <p style={{margin:0,fontSize:12,color:"var(--muted,#71717a)"}}>{t.skills.join("、")}</p></div>
-            <Badge color={load===0?"green":load<=2?"amber":"red"}>未結 {load} 張</Badge>
-          </div>;
-        })}
-      </Card>
-      <LogPanel logs={logs} title="🔔 系統通知日誌" />
+/* ══════════════════════════════════════════════════
+   全域狀態
+══════════════════════════════════════════════════ */
+const state = {
+  module: "m1",
+  m1: { role:"teacher", technicians:[], bookings:[], logs:[], reminders:[], result:null, selectedItems:new Set(), attachment:null },
+  m2: { role:"teacher", techFilter:"a", technicians:[], tickets:[], logs:[], resolvingId:null },
+};
+
+/* ══════════════════════════════════════════════════
+   模組一：render
+══════════════════════════════════════════════════ */
+function bookingRowHTML(b, technicians){
+  const tech = technicians.find(t=>t.id===b.assignedTech);
+  const statusColor = (b.status==="已指派"||b.status==="已指派（主任手動）") ? "green"
+    : b.status==="待IT主任協調" ? "red" : "blue";
+  return `<div class="booking-row">
+    <div>
+      <p style="margin:0;font-weight:600;">${escapeHtml(b.activityName)}</p>
+      <p style="margin:0;font-size:12px;color:var(--muted,#71717a);">
+        ${b.date} ${b.start}-${b.end} · ${escapeHtml(b.venue)}${tech?` · 👤 ${escapeHtml(tech.name)}`:""}
+      </p>
     </div>
-  </div>;
+    ${badgeHTML(b.status, statusColor)}
+  </div>`;
+}
+function renderM1AttachmentHTML(attachment){
+  if(attachment){
+    return `<div style="display:flex;gap:8px;align-items:center;font-size:13px;background:var(--card2,#1f1f23);
+      border:1px solid var(--border,#3f3f46);border-radius:10px;padding:8px 12px;">
+      <span>📎 ${escapeHtml(attachment)}</span>
+      <button type="button" data-action="toggle-attachment" style="margin-left:auto;color:var(--d-red,#EF4444);font-size:12px;background:none;border:none;cursor:pointer;">移除 ✕</button>
+    </div>`;
+  }
+  return `<button type="button" class="btn btn-secondary" data-action="toggle-attachment">📎 模擬上傳活動流程表</button>`;
+}
+function renderM1ResultHTML(result, technicians){
+  const {booking, engineResult} = result;
+  let title="", body="";
+  if(engineResult.kind==="assigned"){
+    const t = technicians.find(x=>x.id===engineResult.tech.id);
+    title="✅ 自動指派成功";
+    body=`已自動指派 <b style="color:var(--cg,#34C759);">${escapeHtml(t?.name||"")}</b> 負責「${escapeHtml(booking.activityName)}」，符合技能：${engineResult.matched.join("、")}`;
+  } else if(engineResult.kind==="no-candidate"){
+    title="⚠️ 人力緊張警示";
+    body=`所需技能（${engineResult.neededSkills.join("、")}）的技術員目前均已滿檔或不在值勤，已自動轉交 <b style="color:var(--d-red,#EF4444);">IT主任</b> 手動協調，請留意後續通知。`;
+  } else {
+    title="ℹ️ 場地已確認";
+    body="本次申請無需技術支援，場地已直接確認。";
+  }
+  return `<div class="card"><h3 style="font-weight:700;margin-bottom:8px;">${title}</h3>
+    <p style="font-size:13px;color:var(--muted,#d4d4d8);">${body}</p></div>`;
+}
+function renderM1RemindersHTML(reminders){
+  const pending = reminders.filter(r=>!r.fired);
+  if(pending.length===0) return `<p style="font-size:12px;color:var(--muted,#52525b);">暫無待觸發提醒</p>`;
+  return pending.map(r=>`
+    <div style="border:1px dashed var(--border,#3f3f46);border-radius:10px;padding:10px;margin-bottom:8px;">
+      <p style="font-size:12px;color:var(--muted,#a1a1aa);margin-bottom:6px;">${escapeHtml(r.label)}</p>
+      <button class="btn btn-secondary" style="width:100%;font-size:12px;padding:6px 0;" data-action="fire-reminder" data-id="${r.id}">▶ 模擬觸發（示範用）</button>
+    </div>`).join("");
+}
+function renderM1TechBoardHTML(technicians, bookings){
+  return technicians.map(t=>{
+    const assigned = bookings.filter(b=>b.assignedTech===t.id);
+    const statusColor = t.status==="值勤中"?"green":t.status==="外出支援"?"amber":"red";
+    return `<div style="border:1px solid var(--border,#27272a);border-radius:12px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-weight:600;">${escapeHtml(t.name)}</span>
+          ${badgeHTML(t.status, statusColor)}
+          <span style="font-size:12px;color:var(--muted,#71717a);">專長：${t.skills.join("、")}</span>
+        </div>
+        <button class="btn btn-ghost" data-action="cycle-tech-status" data-id="${t.id}">🔄 切換狀態</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${assigned.length>0 ? assigned.map(b=>`<span style="font-size:12px;background:var(--card2,#1f1f23);padding:4px 8px;border-radius:8px;">⏰ ${b.start}-${b.end} · ${escapeHtml(b.activityName)}</span>`).join("")
+          : `<span style="font-size:12px;color:var(--muted,#52525b);">今日暫無已分配活動</span>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderM1ManualPendingHTML(pendingManual, technicians){
+  if(pendingManual.length===0) return "";
+  return pendingManual.map(b=>`
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="flex:1;min-width:160px;">
+        <p style="margin:0;font-size:13px;font-weight:600;">${escapeHtml(b.activityName)}</p>
+        <p style="margin:0;font-size:12px;color:var(--muted,#71717a);">${b.date} ${b.start}-${b.end} · ${escapeHtml(b.venue)}</p>
+      </div>
+      <select class="input" style="width:auto;" id="manual-pick-${b.id}">
+        ${technicians.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}（${t.skills.join("/")}）</option>`).join("")}
+      </select>
+      <button class="btn btn-primary" data-action="manual-assign-confirm" data-booking="${b.id}">確認指派</button>
+    </div>`).join("");
 }
 
-function TicketCard({t,actionable,onStart,onWaitingParts,onResume,onResolve}){
-  const cat=FAULT_CATEGORIES.find(c=>c.id===t.categoryId);
-  return <div className="ticket-row" style={{flexDirection:"column",alignItems:"stretch"}}>
-    <div style={{display:"flex",justifyContent:"space-between",gap:8,marginBottom:6}}>
-      <div>
-        <p style={{margin:0,fontWeight:700,fontSize:13}}>{t.id} · {t.assetId}</p>
-        <p style={{margin:0,fontSize:12,color:"var(--muted,#71717a)"}}>{t.location} · {cat?.label}</p>
+function renderM1TeacherView(m1){
+  return `
+  <div class="card">
+    <h2 style="font-weight:700;margin-bottom:16px;">📝 活動技術支援申請</h2>
+    <form id="m1-form">
+      <div class="field"><label class="field-label">活動名稱</label>
+        <input class="input" id="m1-activityName" placeholder="例：中二級科學週開幕禮"></div>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:140px;"><label class="field-label">活動日期</label><input type="date" class="input" id="m1-date" value="${todayStr()}"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label class="field-label">開始時間</label><input type="time" class="input" id="m1-start" value="09:00"></div>
+        <div class="field" style="flex:1;min-width:120px;"><label class="field-label">結束時間</label><input type="time" class="input" id="m1-end" value="10:00"></div>
       </div>
-      <div style={{display:"flex",gap:6,flexShrink:0}}>
-        {t.urgency?.includes("緊急") && <Badge color="red">緊急</Badge>}
-        <Badge color={STATUS_COLOR[t.status]}>{STATUS_LABEL[t.status]}</Badge>
+      <div class="field"><label class="field-label">活動場地</label>
+        <select class="input" id="m1-venue">${VENUES.map(v=>`<option value="${v}">${v}</option>`).join("")}</select></div>
+      <div class="field">
+        <label class="field-label">所需技術支援項目</label>
+        <div id="m1-support-items" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${SUPPORT_ITEMS.map(item=>{
+            const checked = state.m1.selectedItems.has(item.id);
+            return `<label class="chk-item ${checked?"checked":""}" data-action="toggle-support-item" data-id="${item.id}">
+              <input type="checkbox" ${checked?"checked":""} style="pointer-events:none;"> ${item.label}
+            </label>`;
+          }).join("")}
+        </div>
+        <p class="hint">可多選，系統將依技能自動比對並派單</p>
+      </div>
+      <div class="field"><label class="field-label">備註</label>
+        <textarea class="input" id="m1-notes" rows="2" placeholder="其他特別需求……"></textarea></div>
+      <div class="field"><label class="field-label">活動流程表附件</label>
+        <div id="m1-attachment-box">${renderM1AttachmentHTML(state.m1.attachment)}</div></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">🚀 提交申請（自動派單）</button>
+    </form>
+  </div>
+  <div id="m1-result-container">${m1.result?renderM1ResultHTML(m1.result, m1.technicians):""}</div>
+  <div class="card">
+    <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">📋 活動申請記錄</h3>
+    <div id="m1-bookings-list">${m1.bookings.map(b=>bookingRowHTML(b,m1.technicians)).join("")}</div>
+  </div>`;
+}
+function renderM1DirectorView(m1, pendingManual){
+  return `
+  <div class="card">
+    <h2 style="font-weight:700;margin-bottom:16px;">🧑‍🔧 技術員值勤與排班看板</h2>
+    <div id="m1-tech-board">${renderM1TechBoardHTML(m1.technicians, m1.bookings)}</div>
+  </div>
+  <div class="card" id="m1-manual-pending-card" style="${pendingManual.length>0?"":"display:none;"}">
+    <h3 style="font-weight:700;margin-bottom:12px;color:var(--d-red,#EF4444);">⚠️ 待手動協調工單</h3>
+    <div id="m1-manual-pending">${renderM1ManualPendingHTML(pendingManual, m1.technicians)}</div>
+  </div>
+  <div class="card">
+    <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">📑 全部工單一覽</h3>
+    <div id="m1-bookings-list">${m1.bookings.map(b=>bookingRowHTML(b,m1.technicians)).join("")}</div>
+  </div>`;
+}
+function renderM1(){
+  const m1 = state.m1;
+  const pendingManual = m1.bookings.filter(b=>b.status==="待IT主任協調");
+  return `
+  <div class="grid3">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div style="display:flex;gap:8px;">
+        <button class="pill ${m1.role==="teacher"?"active":""}" data-action="switch-m1-role" data-value="teacher">👩‍🏫 教師視角</button>
+        <button class="pill ${m1.role==="director"?"active":""}" data-action="switch-m1-role" data-value="director">🛠️ IT主任／技術員視角</button>
+      </div>
+      ${m1.role==="teacher" ? renderM1TeacherView(m1) : renderM1DirectorView(m1, pendingManual)}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">⏳ 已排程提醒（示範觸發）</h3>
+        <div id="m1-reminders-list">${renderM1RemindersHTML(m1.reminders)}</div>
+      </div>
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">🔔 系統通知中心日誌</h3>
+        <div class="scroll-y" id="m1-logs-list">${logPanelListHTML(m1.logs)}</div>
       </div>
     </div>
-    <p style={{fontSize:12,color:"var(--muted,#a1a1aa)",margin:"0 0 6px"}}>{t.description}</p>
-    <p style={{fontSize:11,color:"var(--muted,#71717a)",margin:"0 0 4px"}}>🧩 {t.dispatchReason}</p>
-    {t.resolutionNote && (
-      <p style={{fontSize:11,color:"var(--cg,#34C759)",margin:0}}>✅ {t.resolutionNote}（耗時 {t.durationMin} 分鐘）</p>
-    )}
-    {actionable && t.status!=="Resolved" && (
-      <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap"}}>
-        {t.status==="Pending" && <Btn style={{fontSize:12,padding:"6px 12px"}} onClick={onStart}>▶ 開始維修</Btn>}
-        {t.status==="In Progress" && <>
-          <Btn variant="secondary" style={{fontSize:12,padding:"6px 12px"}} onClick={onWaitingParts}>⏸ 標記待零件</Btn>
-          <Btn style={{fontSize:12,padding:"6px 12px"}} onClick={onResolve}>✅ 標記完成</Btn>
-        </>}
-        {t.status==="Waiting Parts" && <>
-          <Btn variant="secondary" style={{fontSize:12,padding:"6px 12px"}} onClick={onResume}>▶ 零件已到，恢復維修</Btn>
-          <Btn style={{fontSize:12,padding:"6px 12px"}} onClick={onResolve}>✅ 標記完成</Btn>
-        </>}
-      </div>
-    )}
-  </div>;
+  </div>`;
+}
+
+/* ── M1 局部更新函式 ── */
+function pushM1Log(channel,text,tone="zinc"){ state.m1.logs.unshift({id:uid("LOG"),time:nowLabel(),channel,text,tone}); }
+function updateM1Result(){ const el=document.getElementById("m1-result-container"); if(el) el.innerHTML = state.m1.result? renderM1ResultHTML(state.m1.result, state.m1.technicians):""; }
+function updateM1BookingsList(){ const el=document.getElementById("m1-bookings-list"); if(el) el.innerHTML = state.m1.bookings.map(b=>bookingRowHTML(b,state.m1.technicians)).join(""); }
+function updateM1Reminders(){ const el=document.getElementById("m1-reminders-list"); if(el) el.innerHTML = renderM1RemindersHTML(state.m1.reminders); }
+function updateM1Logs(){ const el=document.getElementById("m1-logs-list"); if(el) el.innerHTML = logPanelListHTML(state.m1.logs); }
+function updateM1TechBoard(){ const el=document.getElementById("m1-tech-board"); if(el) el.innerHTML = renderM1TechBoardHTML(state.m1.technicians, state.m1.bookings); }
+function updateM1ManualPendingCard(){
+  const pendingManual = state.m1.bookings.filter(b=>b.status==="待IT主任協調");
+  const card=document.getElementById("m1-manual-pending-card");
+  const inner=document.getElementById("m1-manual-pending");
+  if(card) card.style.display = pendingManual.length>0 ? "" : "none";
+  if(inner) inner.innerHTML = renderM1ManualPendingHTML(pendingManual, state.m1.technicians);
+}
+function handleM1Submit(){
+  const activityName = document.getElementById("m1-activityName").value.trim();
+  const date = document.getElementById("m1-date").value;
+  const start = document.getElementById("m1-start").value;
+  const end = document.getElementById("m1-end").value;
+  const venue = document.getElementById("m1-venue").value;
+  const notes = document.getElementById("m1-notes").value;
+  if(!activityName){ alert("請輸入活動名稱"); return; }
+  if(start>=end){ alert("結束時間必須晚於開始時間"); return; }
+  const supportItems = Array.from(state.m1.selectedItems);
+  const attachment = state.m1.attachment;
+  const id = uid("BK");
+  const form = {activityName, date, start, end, venue, supportItems, notes, attachment};
+  const engineResult = autoAssignTech(form, state.m1.technicians, state.m1.bookings);
+  const newBooking = {id, ...form, createdAtLabel: nowLabel()};
+  if(engineResult.kind==="no-support-needed"){
+    newBooking.status="已確認（無需支援）"; newBooking.assignedTech=null;
+    pushM1Log("系統", `工單 ${id} 已建立，無需技術支援，場地已直接確認`, "blue");
+  } else if(engineResult.kind==="assigned"){
+    newBooking.status="已指派"; newBooking.assignedTech=engineResult.tech.id;
+    pushM1Log("系統", `工單 ${id} 已建立`, "zinc");
+    pushM1Log("電郵", `已自動指派 ${engineResult.tech.name}（符合技能：${engineResult.matched.join("、")}）支援「${activityName}」`, "green");
+  } else {
+    newBooking.status="待IT主任協調"; newBooking.assignedTech=null;
+    pushM1Log("系統", `工單 ${id} 已建立`, "zinc");
+    pushM1Log("WhatsApp", `⚠️ 人力緊張警示：所需技能（${engineResult.neededSkills.join("、")}）暫無空檔技術員，已轉交IT主任手動協調`, "red");
+  }
+  state.m1.bookings.unshift(newBooking);
+  state.m1.result = {booking:newBooking, engineResult};
+  state.m1.reminders.push(
+    {id:uid("RM"), bookingId:id, label:`活動開始前30分鐘提醒（預定 ${addMinutesToTime(start,-30)}）`, fired:false, activityName},
+    {id:uid("RM"), bookingId:id, label:`活動結束後總結通知（預定 ${end}）`, fired:false, activityName}
+  );
+  document.getElementById("m1-activityName").value="";
+  document.getElementById("m1-notes").value="";
+  state.m1.selectedItems.clear();
+  document.querySelectorAll("#m1-support-items .chk-item").forEach(elx=>{
+    elx.classList.remove("checked");
+    const cb = elx.querySelector("input[type=checkbox]"); if(cb) cb.checked=false;
+  });
+  state.m1.attachment = null;
+  const attBox = document.getElementById("m1-attachment-box");
+  if(attBox) attBox.innerHTML = renderM1AttachmentHTML(null);
+  updateM1Result(); updateM1BookingsList(); updateM1Reminders(); updateM1Logs(); updateM1ManualPendingCard();
 }
 
 /* ══════════════════════════════════════════════════
-   App（頂層入口）
+   模組二：render
 ══════════════════════════════════════════════════ */
-function App(){
-  const [module,setModule]=useState("m1");
-  return <div className="wrap">
-    <header style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:12,marginBottom:24}}>
+function ticketCardHTML(t, actionable){
+  const cat = FAULT_CATEGORIES.find(c=>c.id===t.categoryId);
+  let actionsHTML="";
+  if(actionable && t.status!=="Resolved"){
+    if(t.status==="Pending"){
+      actionsHTML = `<button class="btn btn-primary" style="font-size:12px;padding:6px 12px;" data-action="m2-start-repair" data-id="${t.id}">▶ 開始維修</button>`;
+    } else if(t.status==="In Progress"){
+      actionsHTML = `
+        <button class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" data-action="m2-waiting-parts" data-id="${t.id}">⏸ 標記待零件</button>
+        <button class="btn btn-primary" style="font-size:12px;padding:6px 12px;" data-action="m2-open-resolve" data-id="${t.id}">✅ 標記完成</button>`;
+    } else if(t.status==="Waiting Parts"){
+      actionsHTML = `
+        <button class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" data-action="m2-resume-repair" data-id="${t.id}">▶ 零件已到，恢復維修</button>
+        <button class="btn btn-primary" style="font-size:12px;padding:6px 12px;" data-action="m2-open-resolve" data-id="${t.id}">✅ 標記完成</button>`;
+    }
+  }
+  return `<div class="ticket-row" style="flex-direction:column;align-items:stretch;">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
       <div>
-        <h1 style={{fontSize:20,fontWeight:700}}>🏫 校園 IT 支援中心</h1>
-        <p style={{color:"var(--muted,#71717a)",fontSize:13,margin:"4px 0 0"}}>M07 · 智能派單引擎展示</p>
+        <p style="margin:0;font-weight:700;font-size:13px;">${t.id} · ${escapeHtml(t.assetId)}</p>
+        <p style="margin:0;font-size:12px;color:var(--muted,#71717a);">${escapeHtml(t.location)} · ${cat?cat.label:""}</p>
       </div>
-      <div style={{display:"flex",gap:8}}>
-        <Pill active={module==="m1"} onClick={()=>setModule("m1")}>🎚️ 模組一・場地技術調配</Pill>
-        <Pill active={module==="m2"} onClick={()=>setModule("m2")}>🛠️ 模組二・設備報修</Pill>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        ${t.urgency && t.urgency.includes("緊急") ? badgeHTML("緊急","red") : ""}
+        ${badgeHTML(STATUS_LABEL[t.status], STATUS_COLOR[t.status])}
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted,#a1a1aa);margin:0 0 6px;">${escapeHtml(t.description)}</p>
+    <p style="font-size:11px;color:var(--muted,#71717a);margin:0 0 4px;">🧩 ${escapeHtml(t.dispatchReason)}</p>
+    ${t.resolutionNote?`<p style="font-size:11px;color:var(--cg,#34C759);margin:0;">✅ ${escapeHtml(t.resolutionNote)}（耗時 ${t.durationMin} 分鐘）</p>`:""}
+    ${actionsHTML?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">${actionsHTML}</div>`:""}
+  </div>`;
+}
+function renderM2TechLoadHTML(technicians, tickets){
+  return technicians.map(t=>{
+    const load = tickets.filter(tk=>tk.assignedTech===t.id && tk.status!=="Resolved").length;
+    const color = load===0?"green":load<=2?"amber":"red";
+    return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;border:1px solid var(--border,#27272a);border-radius:10px;padding:8px 12px;margin-bottom:8px;">
+      <div><p style="margin:0;font-weight:600;">${escapeHtml(t.name)}</p><p style="margin:0;font-size:12px;color:var(--muted,#71717a);">${t.skills.join("、")}</p></div>
+      ${badgeHTML(`未結 ${load} 張`, color)}
+    </div>`;
+  }).join("");
+}
+function renderM2ResolvePanelHTML(resolvingId){
+  return `<div class="card">
+    <h3 style="font-weight:700;margin-bottom:8px;">✅ 標記完成 － ${resolvingId}</h3>
+    <div class="field"><label class="field-label">維修簡述</label>
+      <textarea class="input" id="m2-resolve-note" rows="3" placeholder="說明已處理的方式……"></textarea></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" data-action="m2-confirm-resolve">確認完成</button>
+      <button class="btn btn-secondary" data-action="m2-cancel-resolve">取消</button>
+    </div>
+  </div>`;
+}
+function renderM2TeacherForm(){
+  return `
+  <div class="card">
+    <h2 style="font-weight:700;margin-bottom:16px;">⚡ 極速報修單</h2>
+    <div id="m2-scan-toast"></div>
+    <button type="button" class="btn btn-secondary" style="width:100%;margin-bottom:16px;" data-action="m2-scan">📷 模擬掃描設備 QR Code</button>
+    <form id="m2-form">
+      <div class="row">
+        <div class="field" style="flex:1;min-width:160px;"><label class="field-label">故障地點</label><input class="input" id="m2-location" placeholder="例：3樓 302 課室"></div>
+        <div class="field" style="flex:1;min-width:160px;"><label class="field-label">設備編號 Asset ID</label><input class="input" id="m2-assetId" placeholder="例：PROJ-302"></div>
+      </div>
+      <div class="field"><label class="field-label">故障類別</label>
+        <select class="input" id="m2-categoryId">${FAULT_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join("")}</select></div>
+      <div class="field"><label class="field-label">緊急程度</label>
+        <div id="m2-urgency-box" data-selected="一般" style="display:flex;gap:8px;">
+          ${["一般","影響上課需緊急處理"].map(u=>`
+            <div data-action="set-urgency" data-value="${u}" style="flex:1;text-align:center;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer;
+              border:1px solid ${u==="一般"?"var(--d-red,#EF4444)":"var(--border,#3f3f46)"};
+              background:${u==="一般"?"rgba(239,68,68,.1)":"transparent"};
+              color:${u==="一般"?"var(--d-red,#EF4444)":"var(--muted,#a1a1aa)"};">${u}</div>`).join("")}
+        </div></div>
+      <div class="field"><label class="field-label">問題簡述</label>
+        <textarea class="input" id="m2-description" rows="2" placeholder="請簡述故障情況……"></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">🚀 提交報修（自動派單）</button>
+    </form>
+  </div>`;
+}
+function renderM2TechView(m2){
+  const myTickets = m2.tickets.filter(t=>t.assignedTech===m2.techFilter);
+  return `
+  <div class="card">
+    <h2 style="font-weight:700;margin-bottom:12px;">🔧 技術員視角 － 我的工單</h2>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      ${m2.technicians.map(t=>`<button class="pill ${m2.techFilter===t.id?"active":""}" data-action="switch-tech-filter" data-value="${t.id}">${escapeHtml(t.name)}（${t.skills.join("/")}）</button>`).join("")}
+    </div>
+    <div id="m2-my-tickets">
+      ${myTickets.length===0 ? `<p style="font-size:13px;color:var(--muted,#71717a);">目前沒有分配到的工單</p>` : myTickets.map(t=>ticketCardHTML(t,true)).join("")}
+    </div>
+  </div>`;
+}
+function renderM2(){
+  const m2 = state.m2;
+  const resolvedTickets = m2.tickets.filter(t=>t.status==="Resolved" && t.durationMin!=null);
+  const avgRepairMin = resolvedTickets.length ? Math.round(resolvedTickets.reduce((s,t)=>s+t.durationMin,0)/resolvedTickets.length) : 0;
+  return `
+  <div class="grid3">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="pill ${m2.role==="teacher"?"active":""}" data-action="switch-m2-role" data-value="teacher">👩‍🏫 教師視角</button>
+        <button class="pill ${m2.role==="tech"?"active":""}" data-action="switch-m2-role" data-value="tech">🔧 技術員視角</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div class="card"><div style="text-align:center;">
+          <p id="m2-stat-total" style="font-size:24px;font-weight:700;color:var(--cg,#34C759);margin:0;">${m2.tickets.length}</p>
+          <p style="font-size:12px;color:var(--muted,#71717a);margin-top:4px;">總工單數</p></div></div>
+        <div class="card"><div style="text-align:center;">
+          <p id="m2-stat-open" style="font-size:24px;font-weight:700;color:var(--co,#FF9500);margin:0;">${m2.tickets.filter(t=>t.status!=="Resolved").length}</p>
+          <p style="font-size:12px;color:var(--muted,#71717a);margin-top:4px;">未結工單</p></div></div>
+        <div class="card"><div style="text-align:center;">
+          <p id="m2-stat-avg" style="font-size:24px;font-weight:700;color:var(--cb,#3B82F6);margin:0;">${avgRepairMin} 分</p>
+          <p style="font-size:12px;color:var(--muted,#71717a);margin-top:4px;">平均修復時間</p></div></div>
+      </div>
+      ${m2.role==="teacher" ? renderM2TeacherForm() : renderM2TechView(m2)}
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">📑 全部工單一覽</h3>
+        <div id="m2-tickets-all">${m2.tickets.map(t=>ticketCardHTML(t,false)).join("")}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div id="m2-resolve-panel">${m2.resolvingId ? renderM2ResolvePanelHTML(m2.resolvingId) : ""}</div>
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">👥 技術員專長 / 負載</h3>
+        <div id="m2-tech-load">${renderM2TechLoadHTML(m2.technicians, m2.tickets)}</div>
+      </div>
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:14px;color:var(--muted,#a1a1aa);">🔔 系統通知日誌</h3>
+        <div class="scroll-y" id="m2-logs-list">${logPanelListHTML(m2.logs)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── M2 局部更新函式 ── */
+function pushM2Log(text, tone="zinc"){ state.m2.logs.unshift({id:uid("L2"), time: nowLabel(), text, tone}); }
+function refreshM2TicketLists(){
+  const all = document.getElementById("m2-tickets-all");
+  if(all) all.innerHTML = state.m2.tickets.map(t=>ticketCardHTML(t,false)).join("");
+  const my = document.getElementById("m2-my-tickets");
+  if(my){
+    const myTickets = state.m2.tickets.filter(t=>t.assignedTech===state.m2.techFilter);
+    my.innerHTML = myTickets.length===0 ? `<p style="font-size:13px;color:var(--muted,#71717a);">目前沒有分配到的工單</p>` : myTickets.map(t=>ticketCardHTML(t,true)).join("");
+  }
+}
+function updateM2Logs(){ const el=document.getElementById("m2-logs-list"); if(el) el.innerHTML = logPanelListHTML(state.m2.logs); }
+function updateM2TechLoad(){ const el=document.getElementById("m2-tech-load"); if(el) el.innerHTML = renderM2TechLoadHTML(state.m2.technicians, state.m2.tickets); }
+function updateM2Stats(){
+  const resolvedTickets = state.m2.tickets.filter(t=>t.status==="Resolved" && t.durationMin!=null);
+  const avg = resolvedTickets.length ? Math.round(resolvedTickets.reduce((s,t)=>s+t.durationMin,0)/resolvedTickets.length) : 0;
+  const totalEl=document.getElementById("m2-stat-total"); if(totalEl) totalEl.textContent = state.m2.tickets.length;
+  const openEl=document.getElementById("m2-stat-open"); if(openEl) openEl.textContent = state.m2.tickets.filter(t=>t.status!=="Resolved").length;
+  const avgEl=document.getElementById("m2-stat-avg"); if(avgEl) avgEl.textContent = avg + " 分";
+}
+function handleM2Submit(){
+  const location = document.getElementById("m2-location").value.trim();
+  const assetId = document.getElementById("m2-assetId").value.trim();
+  const categoryId = document.getElementById("m2-categoryId").value;
+  const urgency = document.getElementById("m2-urgency-box").dataset.selected || "一般";
+  const description = document.getElementById("m2-description").value.trim();
+  if(!location || !assetId){ alert("請填寫地點及設備編號"); return; }
+  if(!description){ alert("請簡述問題"); return; }
+  const id = uid("WO");
+  const dispatch = dispatchTech(categoryId, state.m2.technicians, state.m2.tickets);
+  const newTicket = {
+    id, location, assetId, categoryId, urgency, description, status:"Pending",
+    assignedTech: dispatch.success ? dispatch.tech.id : null,
+    dispatchReason: dispatch.success
+      ? `${dispatch.tech.name} 專長符合「${dispatch.skill}」，目前未結工單最少（${dispatch.load} 張）`
+      : `暫無符合「${dispatch.skill}」專長之技術員，已轉交IT主任手動安排`,
+    createdAtLabel: nowLabel(), createdAtMs: Date.now(),
+    resolvedAtLabel:null, resolutionNote:null, durationMin:null,
+  };
+  state.m2.tickets.unshift(newTicket);
+  pushM2Log(`🔧 工單 ${id} 已建立並自動派單：${newTicket.dispatchReason}`, dispatch.success?"blue":"red");
+
+  document.getElementById("m2-location").value="";
+  document.getElementById("m2-assetId").value="";
+  document.getElementById("m2-categoryId").value = FAULT_CATEGORIES[0].id;
+  document.getElementById("m2-description").value="";
+  const box=document.getElementById("m2-urgency-box"); box.dataset.selected="一般";
+  Array.from(box.children).forEach(child=>{
+    const isActive = child.dataset.value==="一般";
+    child.style.border = `1px solid ${isActive?"var(--d-red,#EF4444)":"var(--border,#3f3f46)"}`;
+    child.style.background = isActive?"rgba(239,68,68,.1)":"transparent";
+    child.style.color = isActive?"var(--d-red,#EF4444)":"var(--muted,#a1a1aa)";
+  });
+  refreshM2TicketLists(); updateM2Logs(); updateM2Stats(); updateM2TechLoad();
+}
+
+/* ══════════════════════════════════════════════════
+   頂層 App render + 事件委派
+══════════════════════════════════════════════════ */
+const appRoot = document.getElementById("appRoot");
+function renderApp(){
+  appRoot.innerHTML = `
+  <div class="wrap">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;">
+      <div>
+        <h1 style="font-size:20px;font-weight:700;">🏫 校園 IT 支援中心</h1>
+        <p style="color:var(--muted,#71717a);font-size:13px;margin:4px 0 0;">M-02 · 智能派單引擎展示</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="pill ${state.module==="m1"?"active":""}" data-action="switch-module" data-value="m1">🎚️ 模組一・場地技術調配</button>
+        <button class="pill ${state.module==="m2"?"active":""}" data-action="switch-module" data-value="m2">🛠️ 模組二・設備報修</button>
       </div>
     </header>
-    {module==="m1" ? <ModuleOne/> : <ModuleTwo/>}
-  </div>;
+    <div id="moduleContainer">${state.module==="m1" ? renderM1() : renderM2()}</div>
+  </div>`;
+}
+function renderCurrentModule(){
+  const container = document.getElementById("moduleContainer");
+  if(container) container.innerHTML = state.module==="m1"?renderM1():renderM2();
 }
 
-/* ══════════════════════════════════════════════════
-   初始化流程（三步驟）：
-   1. 更新連線狀態 UI
-   2. 若 DB 已連線，拉取真實數據覆蓋 DEMO
-   3. 渲染畫面
-══════════════════════════════════════════════════ */
-(async () => {
-  M07_DB.updateStatus();
+appRoot.addEventListener("click", function(e){
+  const el = e.target.closest("[data-action]");
+  if(!el) return;
+  const action = el.dataset.action;
+  switch(action){
+    case "switch-module": state.module = el.dataset.value; renderApp(); break;
+    case "switch-m1-role": state.m1.role = el.dataset.value; renderCurrentModule(); break;
+    case "switch-m2-role": state.m2.role = el.dataset.value; renderCurrentModule(); break;
+    case "switch-tech-filter": state.m2.techFilter = el.dataset.value; renderCurrentModule(); break;
 
-  if (M07_DB.hasDB()){
-    const [dbT1, dbB1, dbL1, dbT2, dbTk2, dbL2] = await Promise.all([
-      M07_DB.getTechniciansM1(), M07_DB.getBookingsM1(), M07_DB.getLogsM1(),
-      M07_DB.getTechniciansM2(), M07_DB.getTicketsM2(), M07_DB.getLogsM2(),
-    ]);
-    if (dbT1?.length) techniciansM1 = dbT1;
-    if (dbB1?.length) bookingsM1    = dbB1;
-    if (dbL1?.length) logsM1Init    = dbL1;
-    if (dbT2?.length) techniciansM2 = dbT2;
-    if (dbTk2?.length) ticketsM2Init = dbTk2;
-    if (dbL2?.length) logsM2Init    = dbL2;
+    case "toggle-support-item": {
+      const id = el.dataset.id;
+      const set = state.m1.selectedItems;
+      const checkbox = el.querySelector("input[type=checkbox]");
+      if(set.has(id)){ set.delete(id); el.classList.remove("checked"); if(checkbox) checkbox.checked=false; }
+      else { set.add(id); el.classList.add("checked"); if(checkbox) checkbox.checked=true; }
+      break;
+    }
+    case "toggle-attachment": {
+      state.m1.attachment = state.m1.attachment ? null : "活動流程表.pdf";
+      const box=document.getElementById("m1-attachment-box"); if(box) box.innerHTML = renderM1AttachmentHTML(state.m1.attachment);
+      break;
+    }
+    case "fire-reminder": {
+      const r = state.m1.reminders.find(x=>x.id===el.dataset.id);
+      r.fired = true;
+      const channels=["電郵","WhatsApp","系統"];
+      const ch = channels[Math.floor(Math.random()*channels.length)];
+      pushM1Log(ch, `🔔 [模擬觸發] ${r.label.split("（")[0]} － ${r.activityName}`, "amber");
+      updateM1Reminders(); updateM1Logs();
+      break;
+    }
+    case "cycle-tech-status": {
+      const tech = state.m1.technicians.find(t=>t.id===el.dataset.id);
+      const idx = STATUS_CYCLE.indexOf(tech.status);
+      tech.status = STATUS_CYCLE[(idx+1)%STATUS_CYCLE.length];
+      updateM1TechBoard();
+      break;
+    }
+    case "manual-assign-confirm": {
+      const bookingId = el.dataset.booking;
+      const select = document.getElementById("manual-pick-"+bookingId);
+      const techId = select.value;
+      const booking = state.m1.bookings.find(b=>b.id===bookingId);
+      booking.status="已指派（主任手動）"; booking.assignedTech=techId;
+      const tech = state.m1.technicians.find(t=>t.id===techId);
+      pushM1Log("系統", `IT主任已手動指派 ${tech.name} 處理工單 ${bookingId}`, "purple");
+      updateM1BookingsList(); updateM1ManualPendingCard(); updateM1Logs(); updateM1TechBoard();
+      break;
+    }
+
+    case "set-urgency": {
+      const value = el.dataset.value;
+      const box = document.getElementById("m2-urgency-box");
+      box.dataset.selected = value;
+      Array.from(box.children).forEach(child=>{
+        const isActive = child.dataset.value === value;
+        child.style.border = `1px solid ${isActive?"var(--d-red,#EF4444)":"var(--border,#3f3f46)"}`;
+        child.style.background = isActive?"rgba(239,68,68,.1)":"transparent";
+        child.style.color = isActive?"var(--d-red,#EF4444)":"var(--muted,#a1a1aa)";
+      });
+      break;
+    }
+    case "m2-scan": {
+      const asset = DEMO_ASSETS[Math.floor(Math.random()*DEMO_ASSETS.length)];
+      document.getElementById("m2-assetId").value = asset.assetId;
+      document.getElementById("m2-location").value = asset.location;
+      document.getElementById("m2-categoryId").value = asset.suggestCategory;
+      const toast = document.getElementById("m2-scan-toast");
+      toast.innerHTML = `<div style="margin-bottom:12px;font-size:12px;background:rgba(52,199,89,.15);color:var(--cg,#34C759);border:1px solid rgba(52,199,89,.3);border-radius:10px;padding:8px 12px;">✅ 已掃描 ${asset.assetId} － ${asset.location}，資料已自動帶入</div>`;
+      setTimeout(()=>{ if(toast) toast.innerHTML=""; }, 3000);
+      break;
+    }
+    case "m2-start-repair": {
+      const t = state.m2.tickets.find(x=>x.id===el.dataset.id);
+      t.status="In Progress";
+      pushM2Log(`▶ 工單 ${t.id} 已開始維修`,"blue");
+      refreshM2TicketLists(); updateM2Logs();
+      break;
+    }
+    case "m2-waiting-parts": {
+      const t = state.m2.tickets.find(x=>x.id===el.dataset.id);
+      t.status="Waiting Parts";
+      pushM2Log(`⏸ 工單 ${t.id} 標記為待零件`,"purple");
+      refreshM2TicketLists(); updateM2Logs();
+      break;
+    }
+    case "m2-resume-repair": {
+      const t = state.m2.tickets.find(x=>x.id===el.dataset.id);
+      t.status="In Progress";
+      pushM2Log(`▶ 工單 ${t.id} 零件已到，恢復維修`,"blue");
+      refreshM2TicketLists(); updateM2Logs();
+      break;
+    }
+    case "m2-open-resolve": {
+      state.m2.resolvingId = el.dataset.id;
+      document.getElementById("m2-resolve-panel").innerHTML = renderM2ResolvePanelHTML(state.m2.resolvingId);
+      break;
+    }
+    case "m2-cancel-resolve": {
+      state.m2.resolvingId = null;
+      document.getElementById("m2-resolve-panel").innerHTML = "";
+      break;
+    }
+    case "m2-confirm-resolve": {
+      const note = document.getElementById("m2-resolve-note").value;
+      const t = state.m2.tickets.find(x=>x.id===state.m2.resolvingId);
+      const durationMin = t.createdAtMs ? Math.max(1, Math.round((Date.now()-t.createdAtMs)/60000)) : 20;
+      t.status="Resolved"; t.resolutionNote = note || "已完成維修"; t.resolvedAtLabel = nowLabel(); t.durationMin = durationMin;
+      pushM2Log(`✅ 工單 ${t.id} 已完成維修，「設備已修復完成通知」已發送至申報老師`,"green");
+      state.m2.resolvingId = null;
+      document.getElementById("m2-resolve-panel").innerHTML="";
+      refreshM2TicketLists(); updateM2Logs(); updateM2Stats(); updateM2TechLoad();
+      break;
+    }
   }
+});
+appRoot.addEventListener("submit", function(e){
+  if(e.target.id==="m1-form"){ e.preventDefault(); handleM1Submit(); }
+  else if(e.target.id==="m2-form"){ e.preventDefault(); handleM2Submit(); }
+});
 
-  const root = ReactDOM.createRoot(document.getElementById('root'));
-  root.render(<App />);
+/* ══════════════════════════════════════════════════
+   初始化流程
+══════════════════════════════════════════════════ */
+(async function init(){
+  M02_DB.updateStatus();
+  state.m1.technicians = DEMO_TECHS_M1; state.m1.bookings = DEMO_BOOKINGS_M1; state.m1.logs = DEMO_LOGS_M1;
+  state.m2.technicians = DEMO_TECHS_M2; state.m2.tickets = DEMO_TICKETS_M2; state.m2.logs = DEMO_LOGS_M2;
+
+  if (M02_DB.hasDB()){
+    const [dbT1, dbB1, dbL1, dbT2, dbTk2, dbL2] = await Promise.all([
+      M02_DB.getTechniciansM1(), M02_DB.getBookingsM1(), M02_DB.getLogsM1(),
+      M02_DB.getTechniciansM2(), M02_DB.getTicketsM2(), M02_DB.getLogsM2(),
+    ]);
+    if (dbT1?.length) state.m1.technicians = dbT1;
+    if (dbB1?.length) state.m1.bookings    = dbB1;
+    if (dbL1?.length) state.m1.logs        = dbL1;
+    if (dbT2?.length) state.m2.technicians = dbT2;
+    if (dbTk2?.length) state.m2.tickets    = dbTk2;
+    if (dbL2?.length) state.m2.logs        = dbL2;
+  }
+  renderApp();
 })();
 </script>
 </body>
