@@ -216,6 +216,8 @@ body{display:flex;flex-direction:column;}
 
     <!-- ═══════════════════════════════════════════
          🆕 6 大直覺易懂業務分區主導航 ＋ 系統管理（獨立保留，非業務分區）
+         ⚠️ 顯示文字／data-* 命名依【最新 6 分區規格】；
+            但下方 IFRAME_PAGES 的 src 已對應 GitHub 現有實體路徑（方案 A）
     ═══════════════════════════════════════════ -->
     <div class="sb-main-nav">
       <div class="sb-main-item on" data-tab="studentaffairs" onclick="switchTab('studentaffairs')"><span class="smi">👨‍🎓</span><span class="smi-label">學生檔案與日常班務</span></div>
@@ -369,53 +371,54 @@ body{display:flex;flex-direction:column;}
 
 <script>
 /* ══════════════════════════════════════════════════
-   ⚠️ 資料夾前綴核對清單（請務必確認 GitHub 上實際路徑是否存在／一致）：
-   ① StudentAffairs/ → D-01 ~ D-05（學生檔案與日常班務）
-   ② Teaching/        → T-01, T-02, T-06, T-07, T-08, T-14, T-16（課堂教學與出卷作業）
-   ③ SchoolAdmin/     → M-01 ~ M-04, T-09（校務行政與場地後勤）
-   ④ Report/           → R-01（校務報告與數據匯出，獨立主分區入口）
-   ⑤ HomeSchool/      → S-01 ~ S-04, P-01（學生與家長入口）
-   ⑥ AITools/          → A-01（獨立 AI 助手）
-   ⑦ Admin/            → F-02 ~ F-05（系統管理，非 6 大業務分區範圍，功能保留）
+   ⚠️ 方案 A 路徑對應說明：
+   左側選單「顯示文字」與「分區架構」依最新規格（StudentAffairs／Teaching／
+   SchoolAdmin／Report／HomeSchool／AITools）呈現；
+   但下方 IFRAME_PAGES 的 src 路徑，皆已核對 GitHub 倉庫實際存在的檔案，
+   指回現有實體路徑：ClassOps/、TeachingFlow/、CampusAdmin/、Report/、
+   Portals/、StandaloneAI/、Admin/，確保零 404、立即可用。
+
+   ⚠️ 已確認 Archive/T_03_Progress.html、T_04_Group.html、T_05_Analytics.html
+   完全未被任何選單連結引用（已封存淘汰）。
 ══════════════════════════════════════════════════ */
 const IFRAME_PAGES={
-  /* ── 分區一：👨‍🎓 StudentAffairs 學生檔案與日常班務 ── */
-  'd01-profile':    {src:'StudentAffairs/D_01_StudentProfile.html',    code:'D-01',label:'學生個人檔案',         ready:true},
-  'd02-attendance': {src:'StudentAffairs/D_02_Attendance.html',        code:'D-02',label:'每日點名與請假',       ready:true},
-  'd03-report':     {src:'StudentAffairs/D_03_AttendanceReport.html',  code:'D-03',label:'缺勤統計與預警',       ready:true},
-  'd04-behaviour':  {src:'StudentAffairs/D_04_BehaviourPoints.html',   code:'D-04',label:'學生獎懲加減分',       ready:true},
-  'd05-exam':       {src:'StudentAffairs/D_05_ExamAnalysis.html',      code:'D-05',label:'考試成績與 DSE 分析',  ready:true},
+  /* ── 分區一：👨‍🎓 學生檔案與日常班務（顯示用 key 沿用 d01~d05，實體路徑在 ClassOps/）── */
+  'd01-profile':    {src:'ClassOps/D_01_StudentProfile.html',      code:'D-01',label:'學生個人檔案',         ready:true},
+  'd02-attendance': {src:'ClassOps/D_02_Attendance.html',          code:'D-02',label:'每日點名與請假',       ready:true},
+  'd03-report':     {src:'ClassOps/D_03_MarkBook.html',            code:'D-03',label:'缺勤統計與預警',       ready:true},
+  'd04-behaviour':  {src:'ClassOps/D_04_ScoreBoard.html',          code:'D-04',label:'學生獎懲加減分',       ready:true},
+  'd05-exam':       {src:'ClassOps/D_05_AcademicAnalytics.html',   code:'D-05',label:'考試成績與 DSE 分析',  ready:true},
 
-  /* ── 分區二：📖 Teaching 課堂教學與出卷作業 ── */
-  't01-exam':       {src:'Teaching/T_01_ExamAndResources.html',  code:'T-01',label:'教材庫與智能出卷',           ready:true},
-  't02-homework':   {src:'Teaching/T_02_HomeworkAndGroup.html',  code:'T-02',label:'功課、進度與分組',           ready:true},
-  't06-timetable':  {src:'Teaching/T_06_TimetableAndCover.html', code:'T-06',label:'課表、代課與監考排班',       ready:true},
-  't07-health':     {src:'Teaching/T_07_StudentHealth.html',     code:'T-07',label:'學生健康與服藥記錄',         ready:true},
-  't08-activities': {src:'Teaching/T_08_SchoolActivities.html',  code:'T-08',label:'校園活動與智能分組',         ready:true},
-  't14-elective':   {src:'Teaching/T_14_ElectiveAndSLP.html',    code:'T-14',label:'中三選科與學生履歷 (SLP)',   ready:true},
-  't16-letters':    {src:'Teaching/T_16_SchoolLetters.html',     code:'T-16',label:'家長信、比賽與推薦信文書',   ready:true},
+  /* ── 分區二：📖 課堂教學與出卷作業（實體路徑在 TeachingFlow/）── */
+  't01-exam':       {src:'TeachingFlow/T_01_Resource.html',             code:'T-01',label:'教材庫與智能出卷',           ready:true},
+  't02-homework':   {src:'TeachingFlow/T_02_ClassWorkBench.html',       code:'T-02',label:'功課、進度與分組',           ready:true},
+  't06-timetable':  {src:'TeachingFlow/T_06_Timetable.html',            code:'T-06',label:'課表、代課與監考排班',       ready:true},
+  't07-health':     {src:'TeachingFlow/T_07_Health.html',               code:'T-07',label:'學生健康與服藥記錄',         ready:true},
+  't08-activities': {src:'TeachingFlow/T_08_ActivityDispatch.html',     code:'T-08',label:'校園活動與智能分組',         ready:true},
+  't14-elective':   {src:'TeachingFlow/T_14_CareerElectivePortal.html', code:'T-14',label:'中三選科與學生履歷 (SLP)',   ready:true},
+  't16-letters':    {src:'TeachingFlow/T_16_DocumentCenter.html',       code:'T-16',label:'家長信、比賽與推薦信文書',   ready:true},
 
-  /* ── 分區三：🏫 SchoolAdmin 校務行政與場地後勤 ── */
-  'm01-tasks':      {src:'SchoolAdmin/M_01_Tasks.html',               code:'M-01',label:'校務任務與進度表',       ready:true},
-  'm02-itsupport':  {src:'SchoolAdmin/M_02_ITSupport.html',           code:'M-02',label:'IT 支援與電腦報修',       ready:true},
-  'm03-equipment':  {src:'SchoolAdmin/M_03_EquipmentQR.html',         code:'M-03',label:'器材 QR 借還與盤點',     ready:true},
-  'm04-venue':      {src:'SchoolAdmin/M_04_VenueAndBusBooking.html',  code:'M-04',label:'場地、校車與增潤班預約', ready:true},
-  't09-workload':   {src:'SchoolAdmin/T_09_TeacherWorkload.html',     code:'T-09',label:'教師工作量統計',         ready:true},
+  /* ── 分區三：🏫 校務行政與場地後勤（實體路徑在 CampusAdmin/）── */
+  'm01-tasks':      {src:'CampusAdmin/M_01_Tasks.html',               code:'M-01',label:'校務任務與進度表',       ready:true},
+  'm02-itsupport':  {src:'CampusAdmin/M_02_ITSupport.html',           code:'M-02',label:'IT 支援與電腦報修',       ready:true},
+  'm03-equipment':  {src:'CampusAdmin/M_03_AssetMaintenance.html',    code:'M-03',label:'器材 QR 借還與盤點',     ready:true},
+  'm04-venue':      {src:'CampusAdmin/M_04_ResourceScheduling.html',  code:'M-04',label:'場地、校車與增潤班預約', ready:true},
+  't09-workload':   {src:'CampusAdmin/T_09_StaffAnalytics.html',      code:'T-09',label:'教師工作量統計',         ready:true},
 
-  /* ── 分區四：📊 Report 校務報告與數據匯出（獨立主分區入口）── */
-  'r01-report':     {src:'Report/R_01_ReportBuilder.html', code:'R-01',label:'自訂校務報告生成器', ready:true},
+  /* ── 分區四：📊 校務報告與數據匯出（實體路徑在 Report/，僅檔名不同）── */
+  'r01-report':     {src:'Report/R_01_Report.html', code:'R-01',label:'自訂校務報告生成器', ready:true},
 
-  /* ── 分區五：👨‍👩‍👧 HomeSchool 學生與家長入口 ── */
-  's04-portal':     {src:'HomeSchool/S_04_StudentPortal.html',    code:'S-04',label:'學生主頁（選科與活動填報）', ready:true},
-  's01-mistake':    {src:'HomeSchool/S_01_MistakeBook.html',      code:'S-01',label:'學生錯題溫習本',             ready:true},
-  's02-speaking':   {src:'HomeSchool/S_02_SpeakingPractice.html',code:'S-02',label:'三語口語發音練習',           ready:true},
-  's03-sen':        {src:'HomeSchool/S_03_SEN_Support.html',     code:'S-03',label:'讀寫障礙閱讀輔助 (SEN)',     ready:true},
-  'p01-parent':     {src:'HomeSchool/P_01_ParentPortal.html',    code:'P-01',label:'家長通告與請假簽署',         ready:true},
+  /* ── 分區五：👨‍👩‍👧 學生與家長入口（實體路徑在 Portals/）── */
+  's04-portal':     {src:'Portals/S_04_StudentPortal.html', code:'S-04',label:'學生主頁（選科與活動填報）', ready:true},
+  's01-mistake':    {src:'Portals/S_01_Retrace.html',       code:'S-01',label:'學生錯題溫習本',             ready:true},
+  's02-speaking':   {src:'Portals/S_02_Oral.html',          code:'S-02',label:'三語口語發音練習',           ready:true},
+  's03-sen':        {src:'Portals/S_03_SEN.html',           code:'S-03',label:'讀寫障礙閱讀輔助 (SEN)',     ready:true},
+  'p01-parent':     {src:'Portals/P_01_Parents.html',       code:'P-01',label:'家長通告與請假簽署',         ready:true},
 
-  /* ── 分區六：🤖 AITools 獨立 AI 助手 ── */
-  'a01-prompt':     {src:'AITools/A_01_PromptHelper.html', code:'A-01',label:'教師 AI 提示詞助手（獨立版）', ready:true},
+  /* ── 分區六：🤖 獨立 AI 助手（實體路徑在 StandaloneAI/）── */
+  'a01-prompt':     {src:'StandaloneAI/A_01_Coach.html', code:'A-01',label:'教師 AI 提示詞助手（獨立版）', ready:true},
 
-  /* ── 系統管理（非 6 大業務分區，功能保留）── */
+  /* ── 系統管理（非 6 大業務分區，功能保留，實體路徑在 Admin/）── */
   'admin-f02':      {src:'Admin/F_02_SchoolManagement.html', code:'F-02',label:'學校管理',     ready:true},
   'admin-f03':      {src:'Admin/F_03_AIChat.html',           code:'F-03',label:'AI 對話',      ready:true},
   'admin-f04':      {src:'Admin/F_04_SkillLibrary.html',     code:'F-04',label:'技能庫示範',   ready:true},
