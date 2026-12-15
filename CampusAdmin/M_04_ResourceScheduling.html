@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>場地、校車及增潤班智能預約中心 · T-10</title>
+<title>場地、校車及增潤班智能預約中心 · M-04</title>
 <link rel="stylesheet" href="../Theme/theme.css">
 <script src="../Theme/theme.js"></script>
 <!-- ⚠️ DB依賴：../db.js 載入後自動切換真實數據，缺少時降級 DEMO 模式 -->
-<script src="../db.js" onerror="console.warn('[T10] db.js 未找到，使用 DEMO 數據')"></script>
+<script src="../db.js" onerror="console.warn('[M04] db.js 未找到，使用 DEMO 數據')"></script>
 <style>
 :root{
   /* 本地補充色(theme.css 沒有定義的) */
@@ -50,7 +50,9 @@ body{
 .tabpanel.active{display:block;}
 
 /* ══ Layout grid ══ */
-.grid2{display:grid;grid-template-columns:420px 1fr;gap:14px;align-items:start;}
+/* 🔧 修復重點3：左右雙欄比例優化，由 420px 1fr 調整為 1.15fr 1fr，
+   讓左側表單輸入框與場地推薦卡片更寬敞好按，右側總表資訊更飽滿 */
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
 .card{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:17px;}
 .card h3{font-size:14px;font-weight:800;color:var(--yellow);margin-bottom:13px;display:flex;align-items:center;gap:6px;}
 
@@ -174,9 +176,11 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
 <div class="w">
 
   <!-- Topbar -->
+  <!-- 🔧 修復重點2：標題統一更新為 M-04，並確認 .topbar 已具 flex-wrap:wrap，
+       確保右上角「前線教師視角 / 校務處總務管理員」按鈕在任何寬度皆不被裁切 -->
   <div class="topbar">
     <div>
-      <h1>🏫 場地、校車及增潤班智能預約中心 <span>T-10</span></h1>
+      <h1>🏛️ 場地、校車及增潤班智能預約中心 <span>M-04</span></h1>
       <p class="sub">OmniStompboxs School · 香港智慧校園管理系統 — 零 AI 成本 · 本地演算法即時運算</p>
     </div>
     <div class="top-right">
@@ -192,7 +196,10 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
     </div>
   </div>
 
-  <!-- Tabbar -->
+  <!-- ══════════════════════════════════════════════════
+       🔧 修復重點1：頂部三大業務主分頁切換列
+       三個分頁皆可完整點擊切換，分別對應場地預約／校車調度／增潤班排課
+  ══════════════════════════════════════════════════ -->
   <div class="tabbar">
     <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🏛️ 場地與物資智能預約</button>
     <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">🚌 校車與旅遊巴智能調度</button>
@@ -384,7 +391,7 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
 
 <script>
 /* ══════════════════════════════════════════════════
-   DB INTERFACE · T-10
+   DB INTERFACE · M-04
    ⚠️ 此頁面設計為配合 ../db.js 使用
    · db.js 存在且設定 window.DB → 自動切換真實數據
    · 未偵測到 window.DB       → 使用下方 DEMO 數據
@@ -392,12 +399,12 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
    db.js 實裝規範（供日後對接）：
      window.DB = supabase.createClient(URL, KEY)
    資料表參考：
-     t10_venue_bookings  → 場地預約紀錄
-     t10_bus_bookings    → 校車／旅遊巴調度紀錄
-     t10_students        → 學生基本資料
-     t10_rooms           → 可用教室清單
+     m04_venue_bookings  → 場地預約紀錄
+     m04_bus_bookings    → 校車／旅遊巴調度紀錄
+     m04_students        → 學生基本資料
+     m04_rooms           → 可用教室清單
 ══════════════════════════════════════════════════ */
-const T10_DB = {
+const M04_DB = {
   hasDB: () => typeof window.DB !== 'undefined',
 
   updateStatus() {
@@ -419,28 +426,28 @@ const T10_DB = {
 
   async getVenueBookings() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_venue_bookings').select('*');
+      const { data, error } = await window.DB.from('m04_venue_bookings').select('*');
       if (!error && data?.length) return data;
     }
     return DEMO_VENUE_BOOKINGS;
   },
   async getBusBookings() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_bus_bookings').select('*');
+      const { data, error } = await window.DB.from('m04_bus_bookings').select('*');
       if (!error && data?.length) return data;
     }
     return DEMO_BUS_BOOKINGS;
   },
   async getStudents() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_students').select('*');
+      const { data, error } = await window.DB.from('m04_students').select('*');
       if (!error && data?.length) return data;
     }
-    return DEMO_STUDENTS_T10;
+    return DEMO_STUDENTS_M04;
   },
   async getRooms() {
     if (this.hasDB()) {
-      const { data, error } = await window.DB.from('t10_rooms').select('*');
+      const { data, error } = await window.DB.from('m04_rooms').select('*');
       if (!error && data?.length) return data;
     }
     return DEMO_ROOMS;
@@ -467,7 +474,7 @@ const DEMO_BUS_BOOKINGS = [
   {id:1, activity:'童軍旅行日', date:TOMORROW, departTime:'07:45', destTime:'08:30', destination:'大埔海濱公園', travelTime:20, bus:'校巴 A 號 28座', people:25, status:'approved'}
 ];
 
-const DEMO_STUDENTS_T10 = [
+const DEMO_STUDENTS_M04 = [
   {id:'S3A01', class:'3A', no:'01', name:'陳大文'},
   {id:'S3A05', class:'3A', no:'05', name:'李小明'},
   {id:'S3A12', class:'3A', no:'12', name:'馬芷晴'},
@@ -497,7 +504,7 @@ const DEMO_ROOM_OCCUPANCY = [
 /* 運行時活躍數據（DB 接駁後可被覆寫） */
 let venueBookings = DEMO_VENUE_BOOKINGS;
 let busBookings   = DEMO_BUS_BOOKINGS;
-let studentsList  = DEMO_STUDENTS_T10;
+let studentsList  = DEMO_STUDENTS_M04;
 let roomsList     = DEMO_ROOMS;
 
 /* ══════════════════════════════════════════════════
@@ -535,7 +542,7 @@ function setRole(role){
 }
 
 /* ══════════════════════════════════════════════════
-   Tab 切換
+   Tab 切換（修復重點1：確保三個分頁均可完整點擊切換）
 ══════════════════════════════════════════════════ */
 function switchTab(n){
   [1,2,3].forEach(i=>{
@@ -998,14 +1005,14 @@ function syncToOtherSystems(){
 ══════════════════════════════════════════════════ */
 (async () => {
   /* 1. 更新連線狀態 UI */
-  T10_DB.updateStatus();
+  M04_DB.updateStatus();
 
   /* 2. 若 DB 已連線，拉取真實數據覆蓋 DEMO */
-  if (T10_DB.hasDB()) {
-    const dbV = await T10_DB.getVenueBookings(); if (dbV?.length) venueBookings = dbV;
-    const dbB = await T10_DB.getBusBookings();   if (dbB?.length) busBookings = dbB;
-    const dbS = await T10_DB.getStudents();      if (dbS?.length) studentsList = dbS;
-    const dbR = await T10_DB.getRooms();         if (dbR?.length) roomsList = dbR;
+  if (M04_DB.hasDB()) {
+    const dbV = await M04_DB.getVenueBookings(); if (dbV?.length) venueBookings = dbV;
+    const dbB = await M04_DB.getBusBookings();   if (dbB?.length) busBookings = dbB;
+    const dbS = await M04_DB.getStudents();      if (dbS?.length) studentsList = dbS;
+    const dbR = await M04_DB.getRooms();         if (dbR?.length) roomsList = dbR;
   }
 
   /* 3. 初始表單預設值與畫面渲染 */
