@@ -9,216 +9,239 @@
 <!-- ⚠️ DB依賴：../db.js 載入後自動切換真實數據，缺少時降級 DEMO 模式 -->
 <script src="../db.js" onerror="console.warn('[M04] db.js 未找到，使用 DEMO 數據')"></script>
 <style>
+/* ══════════════════════════════════════════════════
+   🔧 重大修復：全面類名隔離（Namespace Isolation）
+   問題根源：原本使用 .card / .btn / .tab-btn / .active / .pill / .chip /
+   .show 等「極度通用」類名，與全站共用 ../Theme/theme.css 內同名類別
+   （常見於導覽列選中狀態指示條，帶 position + 漸層背景）直接碰撞，
+   導致畫面出現被裁切、錯位的漸層色塊疊在卡片內容上方。
+   修復方式：所有結構類與狀態類（含 active/show/picked/on/checked/hidden）
+   一律加上 "m04-" 前綴，確保與 theme.css 任何選擇器皆 0% 碰撞機率。
+══════════════════════════════════════════════════ */
 :root{
-  /* 本地補充色(theme.css 沒有定義的) */
   --yellow:#F5C518;--d-red:#EF4444;--d-purple:#8B5CF6;
   --d-blue:#3B82F6;--d-teal:#06B6D4;--d-lime:#22C55E;--d-orange:#F59E0B;
 }
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-body{
+.m04-wrap,.m04-wrap *,.m04-wrap *::before,.m04-wrap *::after,
+#m04ConflictModal,#m04ConflictModal *,#m04Toast,#m04Toast *{
+  box-sizing:border-box;
+}
+.m04-wrap{
+  margin:0;padding:16px;max-width:1360px;margin-left:auto;margin-right:auto;
+  display:flex;flex-direction:column;gap:14px;
   font-family:'Segoe UI','Microsoft JhengHei',sans-serif;
   background:var(--dark,#0b1220);
   color:var(--text,#e5e7eb);
-  min-height:100vh;
 }
-.w{padding:16px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+html,body{background:var(--dark,#0b1220);margin:0;padding:0;min-height:100vh;}
 
 /* ══ Topbar ══ */
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
-  background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:16px 20px;}
-.topbar h1{font-size:19px;font-weight:800;}
-.topbar h1 span{color:var(--yellow);}
-.topbar .sub{font-size:12px;color:var(--muted,#94a3b8);margin-top:4px;}
-.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.conn-wrap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted,#94a3b8);}
-.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.chip{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--co,#F59E0B);color:#000;}
+.m04-topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:16px 20px;
+  position:static;}
+.m04-topbar h1{font-size:19px;font-weight:800;margin:0;}
+.m04-topbar h1 span{color:var(--yellow);}
+.m04-sub{font-size:12px;color:var(--muted,#94a3b8);margin:4px 0 0;}
+.m04-top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.m04-conn-wrap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted,#94a3b8);}
+.m04-conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.m04-chip{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--co,#F59E0B);color:#000;}
 
-.role-switch{display:flex;gap:3px;background:var(--card2,#1b2437);padding:3px;border-radius:10px;border:1px solid var(--border,#28364a);}
-.role-btn{padding:7px 13px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted,#94a3b8);cursor:pointer;white-space:nowrap;transition:all .15s;}
-.role-btn.active{background:var(--d-purple);color:#fff;}
-.role-btn:hover:not(.active){color:var(--text,#e5e7eb);}
+.m04-role-switch{display:flex;gap:3px;background:var(--card2,#1b2437);padding:3px;border-radius:10px;border:1px solid var(--border,#28364a);}
+.m04-role-btn{padding:7px 13px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:700;
+  color:var(--muted,#94a3b8);cursor:pointer;white-space:nowrap;transition:all .15s;position:static;}
+.m04-role-btn.m04-is-active{background:var(--d-purple);color:#fff;}
+.m04-role-btn:hover:not(.m04-is-active){color:var(--text,#e5e7eb);}
 
 /* ══ Tabbar ══ */
-.tabbar{display:flex;gap:8px;background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:8px;flex-wrap:wrap;}
-.tab-btn{flex:1;min-width:190px;padding:13px 14px;border:none;border-radius:10px;background:var(--card2,#1b2437);color:var(--muted,#94a3b8);
-  font-size:13.5px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;}
-.tab-btn.active{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(59,130,246,.3);}
-.tab-btn:hover:not(.active){background:var(--border,#28364a);color:var(--text,#e5e7eb);}
+.m04-tabbar{display:flex;gap:8px;background:var(--card,#111827);border:1px solid var(--border,#28364a);
+  border-radius:13px;padding:8px;flex-wrap:wrap;position:static;overflow:visible;}
+.m04-tab-btn{flex:1;min-width:190px;padding:13px 14px;border:1px solid transparent;border-radius:10px;
+  background:var(--card2,#1b2437);color:var(--muted,#94a3b8);
+  font-size:13.5px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;
+  justify-content:center;gap:7px;position:relative;box-shadow:none;width:auto;height:auto;
+  max-width:none;top:auto;left:auto;right:auto;bottom:auto;}
+.m04-tab-btn.m04-is-active{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));
+  color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(59,130,246,.3);}
+.m04-tab-btn:hover:not(.m04-is-active){background:var(--border,#28364a);color:var(--text,#e5e7eb);}
 
-.tabpanel{display:none;}
-.tabpanel.active{display:block;}
+.m04-tabpanel{display:none;}
+.m04-tabpanel.m04-is-active{display:block;}
 
 /* ══ Layout grid ══ */
-/* 🔧 修復重點3：左右雙欄比例優化，由 420px 1fr 調整為 1.15fr 1fr，
-   讓左側表單輸入框與場地推薦卡片更寬敞好按，右側總表資訊更飽滿 */
-.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
-.card{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:17px;}
-.card h3{font-size:14px;font-weight:800;color:var(--yellow);margin-bottom:13px;display:flex;align-items:center;gap:6px;}
+.m04-grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start;}
+.m04-card{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:13px;padding:17px;
+  position:static;}
+.m04-card h3{font-size:14px;font-weight:800;color:var(--yellow);margin:0 0 13px;display:flex;align-items:center;gap:6px;}
 
 /* ══ Form fields ══ */
-.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;}
-.fld label{font-size:11.5px;color:var(--muted,#94a3b8);font-weight:600;}
-.fld input,.fld select{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:8px;
+.m04-fld{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;}
+.m04-fld label{font-size:11.5px;color:var(--muted,#94a3b8);font-weight:600;}
+.m04-fld input,.m04-fld select{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:8px;
   padding:9px 10px;color:var(--text,#e5e7eb);font-size:13px;outline:none;font-family:inherit;width:100%;}
-.fld input:focus,.fld select:focus{border-color:var(--d-blue);}
-.fld select option{background:var(--card2,#1b2437);}
-.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.m04-fld input:focus,.m04-fld select:focus{border-color:var(--d-blue);}
+.m04-fld select option{background:var(--card2,#1b2437);}
+.m04-fld-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
 
 /* ══ Buttons ══ */
-.btn{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s,transform .1s;white-space:nowrap;}
-.btn:hover{opacity:.87;}
-.btn:active{transform:scale(.98);}
-.btn-primary{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));color:#fff;width:100%;}
-.btn-green{background:var(--d-lime);color:#06230f;}
-.btn-orange{background:var(--d-orange);color:#2b1700;}
-.btn-outline{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);color:var(--text,#e5e7eb);}
-.btn-red{background:var(--d-red);color:#fff;}
-.btn-sm{padding:6px 11px;font-size:11.5px;border-radius:7px;}
-.btn-block{width:100%;}
+.m04-btn{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s,transform .1s;
+  white-space:nowrap;position:static;width:auto;height:auto;}
+.m04-btn:hover{opacity:.87;}
+.m04-btn:active{transform:scale(.98);}
+.m04-btn-primary{background:linear-gradient(135deg,var(--d-blue),var(--d-purple));color:#fff;width:100%;}
+.m04-btn-green{background:var(--d-lime);color:#06230f;}
+.m04-btn-orange{background:var(--d-orange);color:#2b1700;}
+.m04-btn-outline{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);color:var(--text,#e5e7eb);}
+.m04-btn-red{background:var(--d-red);color:#fff;}
+.m04-btn-sm{padding:6px 11px;font-size:11.5px;border-radius:7px;}
+.m04-btn-block{width:100%;}
 
 /* ══ Venue cards ══ */
-.venue-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
-.venue-card{background:var(--card2,#1b2437);border:2px solid var(--border,#28364a);border-radius:10px;padding:10px;cursor:pointer;transition:all .15s;}
-.venue-card:hover{border-color:var(--d-blue);}
-.venue-card.picked{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
-.venue-card .vn-name{font-size:12.5px;font-weight:800;margin-bottom:2px;}
-.venue-card .vn-cap{font-size:11px;color:var(--muted,#94a3b8);}
-.venue-card .vn-tag{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(245,197,24,.15);color:var(--yellow);}
+.m04-venue-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.m04-venue-card{background:var(--card2,#1b2437);border:2px solid var(--border,#28364a);border-radius:10px;
+  padding:10px;cursor:pointer;transition:all .15s;}
+.m04-venue-card:hover{border-color:var(--d-blue);}
+.m04-venue-card.m04-is-picked{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
+.m04-vn-name{font-size:12.5px;font-weight:800;margin-bottom:2px;}
+.m04-vn-cap{font-size:11px;color:var(--muted,#94a3b8);}
+.m04-vn-tag{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;
+  background:rgba(245,197,24,.15);color:var(--yellow);}
 
-.equip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:5px;}
-.equip-chip{display:flex;align-items:center;gap:5px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
+.m04-equip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:5px;}
+.m04-equip-chip{display:flex;align-items:center;gap:5px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
   border-radius:20px;padding:5px 11px;font-size:11.5px;cursor:pointer;user-select:none;transition:all .15s;}
-.equip-chip input{accent-color:var(--d-lime);}
-.equip-chip.on{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
+.m04-equip-chip input{accent-color:var(--d-lime);}
+.m04-equip-chip.m04-is-on{border-color:var(--d-lime);background:rgba(34,197,94,.1);}
 
 /* ══ Tables ══ */
-.tbl-wrap{overflow-x:auto;}
-table.bk-table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px;}
-table.bk-table th{text-align:left;padding:9px 10px;color:var(--muted,#94a3b8);font-weight:700;font-size:11px;
+.m04-tbl-wrap{overflow-x:auto;}
+table.m04-bk-table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px;}
+table.m04-bk-table th{text-align:left;padding:9px 10px;color:var(--muted,#94a3b8);font-weight:700;font-size:11px;
   border-bottom:1px solid var(--border,#28364a);white-space:nowrap;}
-table.bk-table td{padding:9px 10px;border-bottom:1px solid rgba(42,61,85,.5);vertical-align:middle;}
-table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
-.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:800;white-space:nowrap;}
-.pill-pending{background:rgba(245,159,24,.15);color:#FDE68A;}
-.pill-approved{background:rgba(34,197,94,.15);color:#86EFAC;}
-.pill-rejected{background:rgba(239,68,68,.15);color:#FCA5A5;}
-.row-act{display:flex;gap:4px;}
+table.m04-bk-table td{padding:9px 10px;border-bottom:1px solid rgba(42,61,85,.5);vertical-align:middle;}
+table.m04-bk-table tr:hover td{background:rgba(255,255,255,.02);}
+.m04-pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:800;white-space:nowrap;}
+.m04-pill-pending{background:rgba(245,159,24,.15);color:#FDE68A;}
+.m04-pill-approved{background:rgba(34,197,94,.15);color:#86EFAC;}
+.m04-pill-rejected{background:rgba(239,68,68,.15);color:#FCA5A5;}
+.m04-row-act{display:flex;gap:4px;}
 
 /* ══ Warning / result banners ══ */
-.banner{border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-bottom:12px;display:flex;gap:9px;align-items:flex-start;}
-.banner-warn{background:rgba(245,159,24,.12);border:1px solid rgba(245,159,24,.35);color:#FDE68A;}
-.banner-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#86EFAC;}
-.banner-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.35);color:#93C5FD;}
-.banner .ico{font-size:17px;flex-shrink:0;}
+.m04-banner{border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-bottom:12px;
+  display:flex;gap:9px;align-items:flex-start;}
+.m04-banner-warn{background:rgba(245,159,24,.12);border:1px solid rgba(245,159,24,.35);color:#FDE68A;}
+.m04-banner-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#86EFAC;}
+.m04-banner-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.35);color:#93C5FD;}
+.m04-ico{font-size:17px;flex-shrink:0;}
 
-.result-card{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:11px;padding:14px;margin-bottom:12px;}
-.result-row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(42,61,85,.6);}
-.result-row:last-child{border:none;}
-.result-row b{color:var(--text,#e5e7eb);}
-.result-row label{color:var(--muted,#94a3b8);}
+.m04-result-card{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:11px;
+  padding:14px;margin-bottom:12px;}
+.m04-result-row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;
+  border-bottom:1px dashed rgba(42,61,85,.6);}
+.m04-result-row:last-child{border:none;}
+.m04-result-row b{color:var(--text,#e5e7eb);}
+.m04-result-row label{color:var(--muted,#94a3b8);}
 
 /* ══ Student grid (Tab3) ══ */
-.stu-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
-.stu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:12px;padding-right:2px;}
-.stu-item{display:flex;align-items:center;gap:8px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
+.m04-stu-tools{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.m04-stu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:280px;overflow-y:auto;
+  margin-bottom:12px;padding-right:2px;}
+.m04-stu-item{display:flex;align-items:center;gap:8px;background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);
   border-radius:8px;padding:8px 10px;cursor:pointer;transition:all .15s;}
-.stu-item:hover{border-color:var(--d-blue);}
-.stu-item.checked{border-color:var(--d-lime);background:rgba(34,197,94,.08);}
-.stu-item input{accent-color:var(--d-lime);flex-shrink:0;}
-.stu-item .si-name{font-size:12.5px;font-weight:700;}
-.stu-item .si-meta{font-size:10.5px;color:var(--muted,#94a3b8);}
+.m04-stu-item:hover{border-color:var(--d-blue);}
+.m04-stu-item.m04-is-checked{border-color:var(--d-lime);background:rgba(34,197,94,.08);}
+.m04-stu-item input{accent-color:var(--d-lime);flex-shrink:0;}
+.m04-si-name{font-size:12.5px;font-weight:700;}
+.m04-si-meta{font-size:10.5px;color:var(--muted,#94a3b8);}
 
-.date-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-.date-chip{font-size:10.5px;background:rgba(139,92,246,.12);color:#C4B5FD;border:1px solid rgba(139,92,246,.3);
+.m04-date-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.m04-date-chip{font-size:10.5px;background:rgba(139,92,246,.12);color:#C4B5FD;border:1px solid rgba(139,92,246,.3);
   padding:3px 8px;border-radius:7px;white-space:nowrap;}
 
-.export-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
-.export-row .btn{grid-column:span 1;}
-.sync-badge{display:none;margin-top:10px;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#86EFAC;
-  background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:8px 12px;}
+.m04-export-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
+.m04-sync-badge{display:none;margin-top:10px;align-items:center;gap:7px;font-size:11.5px;font-weight:700;
+  color:#86EFAC;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:8px 12px;}
 
 /* ══ Modal ══ */
-.mbg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:300;padding:14px;}
-.mbg.show{display:flex;}
-.mbox{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:14px;padding:22px;width:100%;max-width:460px;}
-.mbox h3{font-size:15px;font-weight:800;color:#FCA5A5;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
-.mbox .conflict-info{background:var(--card2,#1b2437);border-radius:9px;padding:11px;font-size:12.5px;line-height:1.8;margin-bottom:15px;border:1px solid var(--border,#28364a);}
-.alt-opt{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:10px;padding:12px;margin-bottom:10px;}
-.alt-opt .alt-title{font-size:12.5px;font-weight:800;margin-bottom:4px;color:var(--yellow);}
-.alt-opt .alt-desc{font-size:12px;color:var(--muted,#94a3b8);line-height:1.6;margin-bottom:8px;}
-.mbtn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+.m04-mbg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;
+  z-index:300;padding:14px;}
+.m04-mbg.m04-is-show{display:flex;}
+.m04-mbox{background:var(--card,#111827);border:1px solid var(--border,#28364a);border-radius:14px;padding:22px;
+  width:100%;max-width:460px;}
+.m04-mbox h3{font-size:15px;font-weight:800;color:#FCA5A5;margin:0 0 12px;display:flex;align-items:center;gap:7px;}
+.m04-conflict-info{background:var(--card2,#1b2437);border-radius:9px;padding:11px;font-size:12.5px;line-height:1.8;
+  margin-bottom:15px;border:1px solid var(--border,#28364a);}
+.m04-alt-opt{background:var(--card2,#1b2437);border:1px solid var(--border,#28364a);border-radius:10px;
+  padding:12px;margin-bottom:10px;}
+.m04-alt-title{font-size:12.5px;font-weight:800;margin-bottom:4px;color:var(--yellow);}
+.m04-alt-desc{font-size:12px;color:var(--muted,#94a3b8);line-height:1.6;margin-bottom:8px;}
+.m04-mbtn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
 
 /* ══ Toast ══ */
-.toast{position:fixed;bottom:18px;right:18px;background:var(--card,#111827);border:1px solid var(--border,#28364a);
+.m04-toast{position:fixed;bottom:18px;right:18px;background:var(--card,#111827);border:1px solid var(--border,#28364a);
   border-radius:10px;padding:11px 16px;font-size:12.5px;z-index:400;display:none;align-items:center;gap:9px;
   box-shadow:0 10px 28px rgba(0,0,0,.5);max-width:320px;}
-.toast.show{display:flex;}
+.m04-toast.m04-is-show{display:flex;}
 
-.hidden{display:none !important;}
-.empty-hint{text-align:center;padding:26px;color:var(--muted,#94a3b8);font-size:12.5px;}
+.m04-hidden{display:none !important;}
+.m04-empty-hint{text-align:center;padding:26px;color:var(--muted,#94a3b8);font-size:12.5px;}
 
-::-webkit-scrollbar{width:6px;}
-::-webkit-scrollbar-thumb{background:var(--border,#28364a);border-radius:4px;}
+.m04-wrap ::-webkit-scrollbar{width:6px;}
+.m04-wrap ::-webkit-scrollbar-thumb{background:var(--border,#28364a);border-radius:4px;}
 
 @media(max-width:900px){
-  .grid2{grid-template-columns:1fr;}
-  .venue-grid{grid-template-columns:1fr;}
-  .stu-grid{grid-template-columns:1fr;}
-  .fld-row{grid-template-columns:1fr;}
-  .export-row{grid-template-columns:1fr;}
-  .tab-btn{min-width:140px;font-size:12px;padding:11px 8px;}
+  .m04-grid2{grid-template-columns:1fr;}
+  .m04-venue-grid{grid-template-columns:1fr;}
+  .m04-stu-grid{grid-template-columns:1fr;}
+  .m04-fld-row{grid-template-columns:1fr;}
+  .m04-export-row{grid-template-columns:1fr;}
+  .m04-tab-btn{min-width:140px;font-size:12px;padding:11px 8px;}
 }
 </style>
 </head>
 <body>
-<div class="w">
+<div class="m04-wrap">
 
   <!-- Topbar -->
-  <!-- 🔧 修復重點2：標題統一更新為 M-04，並確認 .topbar 已具 flex-wrap:wrap，
-       確保右上角「前線教師視角 / 校務處總務管理員」按鈕在任何寬度皆不被裁切 -->
-  <div class="topbar">
+  <div class="m04-topbar">
     <div>
       <h1>🏛️ 場地、校車及增潤班智能預約中心 <span>M-04</span></h1>
-      <p class="sub">OmniStompboxs School · 香港智慧校園管理系統 — 零 AI 成本 · 本地演算法即時運算</p>
+      <p class="m04-sub">OmniStompboxs School · 香港智慧校園管理系統 — 零 AI 成本 · 本地演算法即時運算</p>
     </div>
-    <div class="top-right">
-      <div class="conn-wrap">
-        <span class="conn-dot" id="dbDot" style="background:#F59E0B;"></span>
-        <span id="dbTxt">Demo 模式</span>
-        <span class="chip" id="modeChip">DEMO</span>
+    <div class="m04-top-right">
+      <div class="m04-conn-wrap">
+        <span class="m04-conn-dot" id="m04DbDot" style="background:#F59E0B;"></span>
+        <span id="m04DbTxt">Demo 模式</span>
+        <span class="m04-chip" id="m04ModeChip">DEMO</span>
       </div>
-      <div class="role-switch">
-        <button class="role-btn active" id="roleTeacherBtn" onclick="setRole('teacher')">👨‍🏫 前線教師視角</button>
-        <button class="role-btn" id="roleAdminBtn" onclick="setRole('admin')">🗂️ 校務處／總務管理員視角</button>
+      <div class="m04-role-switch">
+        <button class="m04-role-btn m04-is-active" id="m04RoleTeacherBtn" onclick="m04SetRole('teacher')">👨‍🏫 前線教師視角</button>
+        <button class="m04-role-btn" id="m04RoleAdminBtn" onclick="m04SetRole('admin')">🗂️ 校務處／總務管理員視角</button>
       </div>
     </div>
   </div>
 
-  <!-- ══════════════════════════════════════════════════
-       🔧 修復重點1：頂部三大業務主分頁切換列
-       三個分頁皆可完整點擊切換，分別對應場地預約／校車調度／增潤班排課
-  ══════════════════════════════════════════════════ -->
-  <div class="tabbar">
-    <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🏛️ 場地與物資智能預約</button>
-    <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">🚌 校車與旅遊巴智能調度</button>
-    <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">📚 輔導及增潤班智能排課</button>
+  <!-- 三大業務主分頁切換列 -->
+  <div class="m04-tabbar">
+    <button class="m04-tab-btn m04-is-active" id="m04TabBtn1" onclick="m04SwitchTab(1)">🏛️ 場地與物資智能預約</button>
+    <button class="m04-tab-btn" id="m04TabBtn2" onclick="m04SwitchTab(2)">🚌 校車與旅遊巴智能調度</button>
+    <button class="m04-tab-btn" id="m04TabBtn3" onclick="m04SwitchTab(3)">📚 輔導及增潤班智能排課</button>
   </div>
 
   <!-- ══════════ TAB 1：場地與物資智能預約 ══════════ -->
-  <div class="tabpanel active" id="tab1">
-    <div class="grid2">
-      <div class="card">
+  <div class="m04-tabpanel m04-is-active" id="m04Tab1">
+    <div class="m04-grid2">
+      <div class="m04-card">
         <h3>📝 新增場地預約申請</h3>
-        <div class="fld">
+        <div class="m04-fld">
           <label>活動名稱</label>
-          <input type="text" id="vActivity" placeholder="例：中一級家長日簡介會" value="中一級家長日簡介會">
+          <input type="text" id="m04VActivity" placeholder="例：中一級家長日簡介會" value="中一級家長日簡介會">
         </div>
-        <div class="fld-row">
-          <div class="fld"><label>活動日期</label><input type="date" id="vDate" onchange="recalcVenueRecommend()"></div>
-          <div class="fld"><label>活動性質</label>
-            <select id="vType" onchange="recalcVenueRecommend()">
+        <div class="m04-fld-row">
+          <div class="m04-fld"><label>活動日期</label><input type="date" id="m04VDate" onchange="m04RecalcVenueRecommend()"></div>
+          <div class="m04-fld"><label>活動性質</label>
+            <select id="m04VType" onchange="m04RecalcVenueRecommend()">
               <option value="講座" selected>講座</option>
               <option value="排練">排練</option>
               <option value="小組討論">小組討論</option>
@@ -226,32 +249,32 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
             </select>
           </div>
         </div>
-        <div class="fld-row">
-          <div class="fld"><label>開始時間</label><input type="time" id="vStart" value="14:00"></div>
-          <div class="fld"><label>結束時間</label><input type="time" id="vEnd" value="16:00"></div>
+        <div class="m04-fld-row">
+          <div class="m04-fld"><label>開始時間</label><input type="time" id="m04VStart" value="14:00"></div>
+          <div class="m04-fld"><label>結束時間</label><input type="time" id="m04VEnd" value="16:00"></div>
         </div>
-        <div class="fld">
+        <div class="m04-fld">
           <label>預計參與人數</label>
-          <input type="number" id="vParticipants" value="450" min="1" max="999" oninput="recalcVenueRecommend()">
+          <input type="number" id="m04VParticipants" value="450" min="1" max="999" oninput="m04RecalcVenueRecommend()">
         </div>
 
-        <div class="fld"><label>🏛️ 智能推薦場地（可手動點選切換）</label></div>
-        <div class="venue-grid" id="venueGrid"></div>
+        <div class="m04-fld"><label>🏛️ 智能推薦場地（可手動點選切換）</label></div>
+        <div class="m04-venue-grid" id="m04VenueGrid"></div>
 
-        <div class="fld"><label>📦 配套物資（自動勾選，可自行調整）</label></div>
-        <div class="equip-wrap" id="equipWrap"></div>
+        <div class="m04-fld"><label>📦 配套物資（自動勾選，可自行調整）</label></div>
+        <div class="m04-equip-wrap" id="m04EquipWrap"></div>
 
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="submitVenueBooking()">🔍 智能推薦並提交預約</button>
+        <button class="m04-btn m04-btn-primary" style="margin-top:8px;" onclick="m04SubmitVenueBooking()">🔍 智能推薦並提交預約</button>
       </div>
 
-      <div class="card">
+      <div class="m04-card">
         <h3>📋 場地預約總表</h3>
-        <div class="tbl-wrap">
-          <table class="bk-table">
+        <div class="m04-tbl-wrap">
+          <table class="m04-bk-table">
             <thead>
-              <tr><th>活動名稱</th><th>場地</th><th>日期</th><th>時間</th><th>人數</th><th>性質</th><th>申請人</th><th>狀態</th><th class="admin-col">操作</th></tr>
+              <tr><th>活動名稱</th><th>場地</th><th>日期</th><th>時間</th><th>人數</th><th>性質</th><th>申請人</th><th>狀態</th><th class="m04-admin-col">操作</th></tr>
             </thead>
-            <tbody id="venueTableBody"></tbody>
+            <tbody id="m04VenueTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -259,61 +282,61 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
   </div>
 
   <!-- ══════════ TAB 2：校車與旅遊巴智能調度 ══════════ -->
-  <div class="tabpanel" id="tab2">
-    <div class="grid2">
-      <div class="card">
+  <div class="m04-tabpanel" id="m04Tab2">
+    <div class="m04-grid2">
+      <div class="m04-card">
         <h3>🚌 新增校車 / 旅遊巴申請</h3>
-        <div class="fld">
+        <div class="m04-fld">
           <label>活動名稱</label>
-          <input type="text" id="bActivity" value="中二級戶外學習日" oninput="calcBusPlan()">
+          <input type="text" id="m04BActivity" value="中二級戶外學習日" oninput="m04CalcBusPlan()">
         </div>
-        <div class="fld-row">
-          <div class="fld"><label>出發日期</label><input type="date" id="bDate" onchange="calcBusPlan()"></div>
-          <div class="fld"><label>活動開始時間</label><input type="time" id="bStart" value="09:30" onchange="calcBusPlan()"></div>
+        <div class="m04-fld-row">
+          <div class="m04-fld"><label>出發日期</label><input type="date" id="m04BDate" onchange="m04CalcBusPlan()"></div>
+          <div class="m04-fld"><label>活動開始時間</label><input type="time" id="m04BStart" value="09:30" onchange="m04CalcBusPlan()"></div>
         </div>
-        <div class="fld">
+        <div class="m04-fld">
           <label>目的地</label>
-          <select id="bDest" onchange="calcBusPlan()">
+          <select id="m04BDest" onchange="m04CalcBusPlan()">
             <option value="香港科學館" data-time="35">香港科學館 (車程約35分鐘)</option>
             <option value="香港故宮文化博物館" data-time="45">香港故宮文化博物館 (車程約45分鐘)</option>
             <option value="大埔海濱公園" data-time="20">大埔海濱公園 (車程約20分鐘)</option>
             <option value="灣仔運動場" data-time="40">灣仔運動場 (車程約40分鐘)</option>
           </select>
         </div>
-        <div class="fld">
+        <div class="m04-fld">
           <label>總乘車人數</label>
-          <input type="number" id="bPeople" value="45" min="1" max="300" oninput="calcBusPlan()">
+          <input type="number" id="m04BPeople" value="45" min="1" max="300" oninput="m04CalcBusPlan()">
         </div>
 
-        <div id="busResultArea"></div>
+        <div id="m04BusResultArea"></div>
 
-        <div id="outsourceArea" class="hidden">
-          <div class="banner banner-warn">
-            <span class="ico">🚨</span>
+        <div id="m04OutsourceArea" class="m04-hidden">
+          <div class="m04-banner m04-banner-warn">
+            <span class="m04-ico">🚨</span>
             <div>總乘車人數超出單一校車負載上限（60座），建議啟動外包旅遊巴申請。</div>
           </div>
-          <div class="card" style="background:var(--card2,#1b2437);">
+          <div class="m04-card" style="background:var(--card2,#1b2437);">
             <h3 style="color:var(--d-orange);">🚌 外包旅遊巴申請表</h3>
-            <div class="fld"><label>活動名稱</label><input type="text" id="osActivity" readonly></div>
-            <div class="fld-row">
-              <div class="fld"><label>日期</label><input type="text" id="osDate" readonly></div>
-              <div class="fld"><label>出發時間</label><input type="text" id="osTime" readonly></div>
+            <div class="m04-fld"><label>活動名稱</label><input type="text" id="m04OsActivity" readonly></div>
+            <div class="m04-fld-row">
+              <div class="m04-fld"><label>日期</label><input type="text" id="m04OsDate" readonly></div>
+              <div class="m04-fld"><label>出發時間</label><input type="text" id="m04OsTime" readonly></div>
             </div>
-            <div class="fld"><label>目的地</label><input type="text" id="osDest" readonly></div>
-            <div class="fld"><label>建議租用輛數</label><input type="text" id="osCoaches" readonly></div>
-            <button class="btn btn-orange btn-block" onclick="submitOutsourceCoach()">📨 提交外判申請至校務處</button>
+            <div class="m04-fld"><label>目的地</label><input type="text" id="m04OsDest" readonly></div>
+            <div class="m04-fld"><label>建議租用輛數</label><input type="text" id="m04OsCoaches" readonly></div>
+            <button class="m04-btn m04-btn-orange m04-btn-block" onclick="m04SubmitOutsourceCoach()">📨 提交外判申請至校務處</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="m04-card">
         <h3>📋 校車 / 旅遊巴調度總表</h3>
-        <div class="tbl-wrap">
-          <table class="bk-table">
+        <div class="m04-tbl-wrap">
+          <table class="m04-bk-table">
             <thead>
-              <tr><th>活動名稱</th><th>日期</th><th>出發時間</th><th>目的地</th><th>車程</th><th>車輛</th><th>人數</th><th>狀態</th><th class="admin-col">操作</th></tr>
+              <tr><th>活動名稱</th><th>日期</th><th>出發時間</th><th>目的地</th><th>車程</th><th>車輛</th><th>人數</th><th>狀態</th><th class="m04-admin-col">操作</th></tr>
             </thead>
-            <tbody id="busTableBody"></tbody>
+            <tbody id="m04BusTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -321,96 +344,85 @@ table.bk-table tr:hover td{background:rgba(255,255,255,.02);}
   </div>
 
   <!-- ══════════ TAB 3：輔導及增潤班智能排課 ══════════ -->
-  <div class="tabpanel" id="tab3">
-    <div class="grid2">
-      <div class="card">
+  <div class="m04-tabpanel" id="m04Tab3">
+    <div class="m04-grid2">
+      <div class="m04-card">
         <h3>📚 增潤班排課設定</h3>
-        <div class="fld">
+        <div class="m04-fld">
           <label>課程名稱</label>
-          <input type="text" id="rCourseName" value="中三數學拔尖增潤班">
+          <input type="text" id="m04RCourseName" value="中三數學拔尖增潤班">
         </div>
-        <div class="fld-row">
-          <div class="fld"><label>上課星期</label>
-            <select id="rWeekday">
+        <div class="m04-fld-row">
+          <div class="m04-fld"><label>上課星期</label>
+            <select id="m04RWeekday">
               <option>星期一</option><option selected>星期二</option><option>星期三</option>
               <option>星期四</option><option>星期五</option>
             </select>
           </div>
-          <div class="fld"><label>總堂數</label><input type="number" id="rLessons" value="6" min="1" max="20"></div>
+          <div class="m04-fld"><label>總堂數</label><input type="number" id="m04RLessons" value="6" min="1" max="20"></div>
         </div>
-        <div class="fld-row">
-          <div class="fld"><label>開始時段</label><input type="time" id="rStart" value="16:00"></div>
-          <div class="fld"><label>結束時段</label><input type="time" id="rEnd" value="17:15"></div>
+        <div class="m04-fld-row">
+          <div class="m04-fld"><label>開始時段</label><input type="time" id="m04RStart" value="16:00"></div>
+          <div class="m04-fld"><label>結束時段</label><input type="time" id="m04REnd" value="17:15"></div>
         </div>
 
-        <div class="fld"><label>👥 學生名單（勾選參與增潤班學生）</label></div>
-        <div class="stu-tools">
-          <button class="btn btn-outline btn-sm" onclick="selectAllStudents(true)">✅ 全選</button>
-          <button class="btn btn-outline btn-sm" onclick="selectAllStudents(false)">⬜ 全部取消</button>
-          <button class="btn btn-outline btn-sm" onclick="filterByGrade('3')">🎯 只選中三</button>
-          <button class="btn btn-outline btn-sm" onclick="filterByGrade('2')">🎯 只選中二</button>
+        <div class="m04-fld"><label>👥 學生名單（勾選參與增潤班學生）</label></div>
+        <div class="m04-stu-tools">
+          <button class="m04-btn m04-btn-outline m04-btn-sm" onclick="m04SelectAllStudents(true)">✅ 全選</button>
+          <button class="m04-btn m04-btn-outline m04-btn-sm" onclick="m04SelectAllStudents(false)">⬜ 全部取消</button>
+          <button class="m04-btn m04-btn-outline m04-btn-sm" onclick="m04FilterByGrade('3')">🎯 只選中三</button>
+          <button class="m04-btn m04-btn-outline m04-btn-sm" onclick="m04FilterByGrade('2')">🎯 只選中二</button>
         </div>
-        <div class="stu-grid" id="stuGrid"></div>
+        <div class="m04-stu-grid" id="m04StuGrid"></div>
 
-        <button class="btn btn-primary" onclick="autoMatchRoom()">⚡ 自動比對空置教室並排課</button>
+        <button class="m04-btn m04-btn-primary" onclick="m04AutoMatchRoom()">⚡ 自動比對空置教室並排課</button>
       </div>
 
-      <div class="card">
+      <div class="m04-card">
         <h3>🗓️ 排課結果與文書導出</h3>
-        <div id="scheduleResultArea">
-          <div class="empty-hint">尚未排課 — 請於左方設定課程資料並勾選學生後，點擊「⚡ 自動比對空置教室並排課」。</div>
+        <div id="m04ScheduleResultArea">
+          <div class="m04-empty-hint">尚未排課 — 請於左方設定課程資料並勾選學生後，點擊「⚡ 自動比對空置教室並排課」。</div>
         </div>
       </div>
     </div>
   </div>
 
-</div><!-- .w -->
+</div><!-- .m04-wrap -->
 
 <!-- 撞期防呆 Modal -->
-<div class="mbg" id="conflictModal">
-  <div class="mbox">
+<div class="m04-mbg" id="m04ConflictModal">
+  <div class="m04-mbox">
     <h3>⚠️ 預約時段衝突警示</h3>
-    <div class="conflict-info" id="conflictInfo"></div>
-    <div class="alt-opt">
-      <div class="alt-title">替代方案 A</div>
-      <div class="alt-desc" id="altADesc"></div>
-      <button class="btn btn-green btn-block" onclick="applyAlternative('A')">✅ 一鍵套用方案 A</button>
+    <div class="m04-conflict-info" id="m04ConflictInfo"></div>
+    <div class="m04-alt-opt">
+      <div class="m04-alt-title">替代方案 A</div>
+      <div class="m04-alt-desc" id="m04AltADesc"></div>
+      <button class="m04-btn m04-btn-green m04-btn-block" onclick="m04ApplyAlternative('A')">✅ 一鍵套用方案 A</button>
     </div>
-    <div class="alt-opt">
-      <div class="alt-title">替代方案 B</div>
-      <div class="alt-desc" id="altBDesc"></div>
-      <button class="btn btn-green btn-block" onclick="applyAlternative('B')">✅ 一鍵套用方案 B</button>
+    <div class="m04-alt-opt">
+      <div class="m04-alt-title">替代方案 B</div>
+      <div class="m04-alt-desc" id="m04AltBDesc"></div>
+      <button class="m04-btn m04-btn-green m04-btn-block" onclick="m04ApplyAlternative('B')">✅ 一鍵套用方案 B</button>
     </div>
-    <div class="mbtn-row">
-      <button class="btn btn-outline" onclick="closeConflictModal()">關閉，稍後再調整</button>
+    <div class="m04-mbtn-row">
+      <button class="m04-btn m04-btn-outline" onclick="m04CloseConflictModal()">關閉，稍後再調整</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<div class="m04-toast" id="m04Toast"><span id="m04ToastMsg"></span></div>
 
 <script>
 /* ══════════════════════════════════════════════════
    DB INTERFACE · M-04
-   ⚠️ 此頁面設計為配合 ../db.js 使用
-   · db.js 存在且設定 window.DB → 自動切換真實數據
-   · 未偵測到 window.DB       → 使用下方 DEMO 數據
-   ──────────────────────────────────────────────────
-   db.js 實裝規範（供日後對接）：
-     window.DB = supabase.createClient(URL, KEY)
-   資料表參考：
-     m04_venue_bookings  → 場地預約紀錄
-     m04_bus_bookings    → 校車／旅遊巴調度紀錄
-     m04_students        → 學生基本資料
-     m04_rooms           → 可用教室清單
 ══════════════════════════════════════════════════ */
 const M04_DB = {
   hasDB: () => typeof window.DB !== 'undefined',
 
   updateStatus() {
-    const dot = document.getElementById('dbDot');
-    const txt = document.getElementById('dbTxt');
-    const chip = document.getElementById('modeChip');
+    const dot = document.getElementById('m04DbDot');
+    const txt = document.getElementById('m04DbTxt');
+    const chip = document.getElementById('m04ModeChip');
     if (this.hasDB()) {
       dot.style.background = 'var(--cg, #34C759)';
       txt.textContent = 'Supabase 已連線';
@@ -454,10 +466,7 @@ const M04_DB = {
   }
 };
 
-/* ══ DEMO DATA ══════════════════════════════════
-   db.js 未接駁時的備用數據
-   實裝後此區塊仍保留作 fallback / 離線備份
-═══════════════════════════════════════════════ */
+/* ══ DEMO DATA ══ */
 function pad(n){return n<10?'0'+n:''+n;}
 function todayStr(offsetDays=0){
   const d=new Date(); d.setDate(d.getDate()+offsetDays);
@@ -494,14 +503,12 @@ const DEMO_ROOMS = [
   {room:'305室', cap:30}
 ];
 
-/* 模擬全校課室佔用表（用於自動比對空置教室） */
 const DEMO_ROOM_OCCUPANCY = [
   {room:'302室', weekday:'星期三', start:'15:30', end:'16:30', course:'辯論隊訓練'},
   {room:'305室', weekday:'星期二', start:'16:00', end:'17:15', course:'視覺藝術興趣班'},
   {room:'多媒體語言室', weekday:'星期四', start:'15:30', end:'16:30', course:'朗誦隊'}
 ];
 
-/* 運行時活躍數據（DB 接駁後可被覆寫） */
 let venueBookings = DEMO_VENUE_BOOKINGS;
 let busBookings   = DEMO_BUS_BOOKINGS;
 let studentsList  = DEMO_STUDENTS_M04;
@@ -513,9 +520,9 @@ let roomsList     = DEMO_ROOMS;
 const $ = sel => document.querySelector(sel);
 let toastTimer=null;
 function showToast(msg){
-  const t=$('#toast'); $('#toastMsg').textContent=msg; t.classList.add('show');
+  const t=$('#m04Toast'); $('#m04ToastMsg').textContent=msg; t.classList.add('m04-is-show');
   if(toastTimer) clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+  toastTimer=setTimeout(()=>t.classList.remove('m04-is-show'),3200);
 }
 function timeToMinutes(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
 function minutesToTime(min){ min=((min%1440)+1440)%1440; return `${pad(Math.floor(min/60))}:${pad(min%60)}`; }
@@ -532,22 +539,22 @@ function nowTimeStr(){
    角色切換
 ══════════════════════════════════════════════════ */
 let currentRole='teacher';
-function setRole(role){
+function m04SetRole(role){
   currentRole=role;
-  $('#roleTeacherBtn').classList.toggle('active', role==='teacher');
-  $('#roleAdminBtn').classList.toggle('active', role==='admin');
-  document.querySelectorAll('.admin-col').forEach(el=>el.style.display = role==='admin'?'':'none');
+  $('#m04RoleTeacherBtn').classList.toggle('m04-is-active', role==='teacher');
+  $('#m04RoleAdminBtn').classList.toggle('m04-is-active', role==='admin');
+  document.querySelectorAll('.m04-admin-col').forEach(el=>el.style.display = role==='admin'?'':'none');
   renderVenueTable(); renderBusTable();
   showToast(role==='admin' ? '🗂️ 已切換至校務處／總務管理員視角' : '👨‍🏫 已切換至前線教師視角');
 }
 
 /* ══════════════════════════════════════════════════
-   Tab 切換（修復重點1：確保三個分頁均可完整點擊切換）
+   Tab 切換
 ══════════════════════════════════════════════════ */
-function switchTab(n){
+function m04SwitchTab(n){
   [1,2,3].forEach(i=>{
-    $('#tab'+i).classList.toggle('active', i===n);
-    $('#tabBtn'+i).classList.toggle('active', i===n);
+    $('#m04Tab'+i).classList.toggle('m04-is-active', i===n);
+    $('#m04TabBtn'+i).classList.toggle('m04-is-active', i===n);
   });
 }
 
@@ -578,9 +585,9 @@ function recommendVenue(participants, type){
   return fit || VENUES.find(v=>v.name==='學校禮堂');
 }
 
-function recalcVenueRecommend(){
-  const participants = parseInt($('#vParticipants').value)||0;
-  const type = $('#vType').value;
+function m04RecalcVenueRecommend(){
+  const participants = parseInt($('#m04VParticipants').value)||0;
+  const type = $('#m04VType').value;
   const rec = recommendVenue(participants, type);
   selectedVenue = rec.name;
   selectedEquip = new Set(EQUIP_DEFAULT_BY_TYPE[type] || []);
@@ -589,41 +596,41 @@ function recalcVenueRecommend(){
 }
 
 function renderVenueCards(){
-  const participants = parseInt($('#vParticipants').value)||0;
-  $('#venueGrid').innerHTML = VENUES.map(v=>{
+  const participants = parseInt($('#m04VParticipants').value)||0;
+  $('#m04VenueGrid').innerHTML = VENUES.map(v=>{
     const picked = v.name===selectedVenue;
-    const isRec = v.name === recommendVenue(participants, $('#vType').value).name;
-    return `<div class="venue-card ${picked?'picked':''}" onclick="pickVenue('${v.name}')">
-      <div class="vn-name">${v.name}</div>
-      <div class="vn-cap">容量上限：${v.cap} 人</div>
-      ${isRec?'<span class="vn-tag">⭐ 智能推薦</span>':''}
+    const isRec = v.name === recommendVenue(participants, $('#m04VType').value).name;
+    return `<div class="m04-venue-card ${picked?'m04-is-picked':''}" onclick="m04PickVenue('${v.name}')">
+      <div class="m04-vn-name">${v.name}</div>
+      <div class="m04-vn-cap">容量上限：${v.cap} 人</div>
+      ${isRec?'<span class="m04-vn-tag">⭐ 智能推薦</span>':''}
     </div>`;
   }).join('');
 }
-function pickVenue(name){ selectedVenue=name; renderVenueCards(); }
+function m04PickVenue(name){ selectedVenue=name; renderVenueCards(); }
 
 function renderEquipChips(){
-  $('#equipWrap').innerHTML = EQUIP_MASTER.map(e=>{
+  $('#m04EquipWrap').innerHTML = EQUIP_MASTER.map(e=>{
     const on = selectedEquip.has(e);
-    return `<label class="equip-chip ${on?'on':''}">
-      <input type="checkbox" ${on?'checked':''} onchange="toggleEquip('${e}',this.checked)"> ${e}
+    return `<label class="m04-equip-chip ${on?'m04-is-on':''}">
+      <input type="checkbox" ${on?'checked':''} onchange="m04ToggleEquip('${e}',this.checked)"> ${e}
     </label>`;
   }).join('');
 }
-function toggleEquip(name,checked){
+function m04ToggleEquip(name,checked){
   if(checked) selectedEquip.add(name); else selectedEquip.delete(name);
   renderEquipChips();
 }
 
 let pendingVenueDraft = null;
 
-function submitVenueBooking(){
-  const activity = $('#vActivity').value.trim() || '未命名活動';
-  const date = $('#vDate').value;
-  const start = $('#vStart').value;
-  const end = $('#vEnd').value;
-  const participants = parseInt($('#vParticipants').value)||0;
-  const type = $('#vType').value;
+function m04SubmitVenueBooking(){
+  const activity = $('#m04VActivity').value.trim() || '未命名活動';
+  const date = $('#m04VDate').value;
+  const start = $('#m04VStart').value;
+  const end = $('#m04VEnd').value;
+  const participants = parseInt($('#m04VParticipants').value)||0;
+  const type = $('#m04VType').value;
   const venue = selectedVenue;
   const equipment = Array.from(selectedEquip);
 
@@ -649,46 +656,46 @@ function submitVenueBooking(){
 }
 
 function showConflictModal(conflict){
-  $('#conflictInfo').innerHTML =
+  $('#m04ConflictInfo').innerHTML =
     `⚠️ 您申請的場地 <b>${pendingVenueDraft.venue}</b> 於 <b>${formatDateDisplay(pendingVenueDraft.date)} ${pendingVenueDraft.start}–${pendingVenueDraft.end}</b>
      時段，已被「<b>${conflict.activity}</b>」（申請人：${conflict.applicant}）佔用，無法重複預約。`;
-  $('#altADesc').textContent = `同場地（${pendingVenueDraft.venue}），改用同日空閒黃金時段 10:30–12:30`;
-  $('#altBDesc').textContent = `維持原時段（${pendingVenueDraft.start}–${pendingVenueDraft.end}），改用容量相近備用場地（演講廳）`;
-  $('#conflictModal').classList.add('show');
+  $('#m04AltADesc').textContent = `同場地（${pendingVenueDraft.venue}），改用同日空閒黃金時段 10:30–12:30`;
+  $('#m04AltBDesc').textContent = `維持原時段（${pendingVenueDraft.start}–${pendingVenueDraft.end}），改用容量相近備用場地（演講廳）`;
+  $('#m04ConflictModal').classList.add('m04-is-show');
 }
-function closeConflictModal(){ $('#conflictModal').classList.remove('show'); }
+function m04CloseConflictModal(){ $('#m04ConflictModal').classList.remove('m04-is-show'); }
 
-function applyAlternative(type){
+function m04ApplyAlternative(type){
   if(type==='A'){
-    $('#vStart').value='10:30'; $('#vEnd').value='12:30';
+    $('#m04VStart').value='10:30'; $('#m04VEnd').value='12:30';
   } else {
     selectedVenue='演講廳';
   }
   renderVenueCards();
-  closeConflictModal();
+  m04CloseConflictModal();
   showToast(`✅ 已套用替代方案 ${type}，請再次確認並提交`);
 }
 
 function renderVenueTable(){
-  $('#venueTableBody').innerHTML = venueBookings.map(b=>{
-    const pillCls = b.status==='approved'?'pill-approved':b.status==='rejected'?'pill-rejected':'pill-pending';
+  $('#m04VenueTableBody').innerHTML = venueBookings.map(b=>{
+    const pillCls = b.status==='approved'?'m04-pill-approved':b.status==='rejected'?'m04-pill-rejected':'m04-pill-pending';
     const pillTxt = b.status==='approved'?'✅ 已批核':b.status==='rejected'?'❌ 已拒絕':'⏳ 待審批';
     const actions = (currentRole==='admin' && b.status==='pending')
-      ? `<div class="row-act">
-           <button class="btn btn-green btn-sm" onclick="approveVenue(${b.id})">批核</button>
-           <button class="btn btn-red btn-sm" onclick="rejectVenue(${b.id})">拒絕</button>
+      ? `<div class="m04-row-act">
+           <button class="m04-btn m04-btn-green m04-btn-sm" onclick="m04ApproveVenue(${b.id})">批核</button>
+           <button class="m04-btn m04-btn-red m04-btn-sm" onclick="m04RejectVenue(${b.id})">拒絕</button>
          </div>`
       : '—';
     return `<tr>
       <td>${b.activity}</td><td>${b.venue}</td><td>${b.date}</td><td>${b.start}–${b.end}</td>
       <td>${b.participants}</td><td>${b.type}</td><td>${b.applicant}</td>
-      <td><span class="pill ${pillCls}">${pillTxt}</span></td>
-      <td class="admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
+      <td><span class="m04-pill ${pillCls}">${pillTxt}</span></td>
+      <td class="m04-admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
     </tr>`;
   }).join('');
 }
-function approveVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='approved'; renderVenueTable(); showToast('✅ 已批核場地預約');} }
-function rejectVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderVenueTable(); showToast('❌ 已拒絕場地預約');} }
+function m04ApproveVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='approved'; renderVenueTable(); showToast('✅ 已批核場地預約');} }
+function m04RejectVenue(id){ const b=venueBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderVenueTable(); showToast('❌ 已拒絕場地預約');} }
 
 /* ══════════════════════════════════════════════════
    TAB 2：校車與旅遊巴智能調度
@@ -699,13 +706,13 @@ const DESTINATIONS = {
 const BUSES = [{name:'校巴 A 號', seats:28}, {name:'校巴 B 號', seats:60}];
 let lastBusPlan = null;
 
-function calcBusPlan(){
-  const activity = $('#bActivity').value.trim() || '戶外學習活動';
-  const date = $('#bDate').value;
-  const startTime = $('#bStart').value;
-  const destName = $('#bDest').value;
+function m04CalcBusPlan(){
+  const activity = $('#m04BActivity').value.trim() || '戶外學習活動';
+  const date = $('#m04BDate').value;
+  const startTime = $('#m04BStart').value;
+  const destName = $('#m04BDest').value;
   const travelTime = DESTINATIONS[destName];
-  const people = parseInt($('#bPeople').value)||0;
+  const people = parseInt($('#m04BPeople').value)||0;
 
   const departMinutes = timeToMinutes(startTime) - (travelTime + 15);
   const departTime = minutesToTime(departMinutes);
@@ -726,49 +733,49 @@ function calcBusPlan(){
   lastBusPlan = {activity,date,startTime,destName,travelTime,people,departTime,matchedBus,overload,suggestedCoaches,busConflict};
   renderBusResult();
 
-  const outArea = $('#outsourceArea');
+  const outArea = $('#m04OutsourceArea');
   if(overload){
-    outArea.classList.remove('hidden');
-    $('#osActivity').value = activity;
-    $('#osDate').value = formatDateDisplay(date||TOMORROW);
-    $('#osTime').value = departTime + ' 出發';
-    $('#osDest').value = destName + `（車程約${travelTime}分鐘）`;
-    $('#osCoaches').value = `${suggestedCoaches} 輛 60座旅遊巴`;
+    outArea.classList.remove('m04-hidden');
+    $('#m04OsActivity').value = activity;
+    $('#m04OsDate').value = formatDateDisplay(date||TOMORROW);
+    $('#m04OsTime').value = departTime + ' 出發';
+    $('#m04OsDest').value = destName + `（車程約${travelTime}分鐘）`;
+    $('#m04OsCoaches').value = `${suggestedCoaches} 輛 60座旅遊巴`;
   } else {
-    outArea.classList.add('hidden');
+    outArea.classList.add('m04-hidden');
   }
 }
 
 function renderBusResult(){
-  if(!lastBusPlan){ $('#busResultArea').innerHTML=''; return; }
+  if(!lastBusPlan){ $('#m04BusResultArea').innerHTML=''; return; }
   const p = lastBusPlan;
-  let html = `<div class="result-card">
-    <div class="result-row"><label>建議學校出發時間</label><b>${p.departTime}</b></div>
-    <div class="result-row"><label>目的地車程</label><b>約 ${p.travelTime} 分鐘</b></div>
-    <div class="result-row"><label>總乘車人數</label><b>${p.people} 人</b></div>`;
+  let html = `<div class="m04-result-card">
+    <div class="m04-result-row"><label>建議學校出發時間</label><b>${p.departTime}</b></div>
+    <div class="m04-result-row"><label>目的地車程</label><b>約 ${p.travelTime} 分鐘</b></div>
+    <div class="m04-result-row"><label>總乘車人數</label><b>${p.people} 人</b></div>`;
 
   if(p.overload){
-    html += `<div class="result-row"><label>匹配車輛</label><b style="color:#FCA5A5;">⚠️ 超出單一校車上限</b></div></div>`;
-    html += `<div class="banner banner-warn"><span class="ico">🚨</span><div>總乘車人數超出單一校車負載上限（60座），建議啟動外包旅遊巴申請。</div></div>`;
-    html += `<button class="btn btn-orange btn-block" onclick="revealOutsourceForm()">⚡ 一鍵展開外包旅遊巴申請表</button>`;
+    html += `<div class="m04-result-row"><label>匹配車輛</label><b style="color:#FCA5A5;">⚠️ 超出單一校車上限</b></div></div>`;
+    html += `<div class="m04-banner m04-banner-warn"><span class="m04-ico">🚨</span><div>總乘車人數超出單一校車負載上限（60座），建議啟動外包旅遊巴申請。</div></div>`;
+    html += `<button class="m04-btn m04-btn-orange m04-btn-block" onclick="m04RevealOutsourceForm()">⚡ 一鍵展開外包旅遊巴申請表</button>`;
   } else {
-    html += `<div class="result-row"><label>匹配校車</label><b>${p.matchedBus.name}（${p.matchedBus.seats}座）</b></div></div>`;
+    html += `<div class="m04-result-row"><label>匹配校車</label><b>${p.matchedBus.name}（${p.matchedBus.seats}座）</b></div></div>`;
     if(p.busConflict){
-      html += `<div class="banner banner-warn"><span class="ico">⚠️</span><div>${p.matchedBus.name} 於同日時段已被預約，建議改選其他校車或調整出發時間。</div></div>`;
+      html += `<div class="m04-banner m04-banner-warn"><span class="m04-ico">⚠️</span><div>${p.matchedBus.name} 於同日時段已被預約，建議改選其他校車或調整出發時間。</div></div>`;
     } else {
-      html += `<div class="banner banner-success"><span class="ico">✅</span><div>${p.matchedBus.name} 於該時段可用，無重複預約衝突。</div></div>`;
+      html += `<div class="m04-banner m04-banner-success"><span class="m04-ico">✅</span><div>${p.matchedBus.name} 於該時段可用，無重複預約衝突。</div></div>`;
     }
-    html += `<button class="btn btn-primary" onclick="submitBusBooking()">✅ 確認提交預約</button>`;
+    html += `<button class="m04-btn m04-btn-primary" onclick="m04SubmitBusBooking()">✅ 確認提交預約</button>`;
   }
-  $('#busResultArea').innerHTML = html;
+  $('#m04BusResultArea').innerHTML = html;
 }
 
-function revealOutsourceForm(){
-  $('#outsourceArea').classList.remove('hidden');
-  $('#outsourceArea').scrollIntoView({behavior:'smooth', block:'nearest'});
+function m04RevealOutsourceForm(){
+  $('#m04OutsourceArea').classList.remove('m04-hidden');
+  $('#m04OutsourceArea').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-function submitBusBooking(){
+function m04SubmitBusBooking(){
   const p = lastBusPlan;
   if(!p || p.overload) return;
   if(p.busConflict){ showToast('⚠️ 該校車時段已被預約，請調整時間或改選其他車輛'); return; }
@@ -782,7 +789,7 @@ function submitBusBooking(){
   showToast('✅ 校車預約已提交，等待校務處審批');
 }
 
-function submitOutsourceCoach(){
+function m04SubmitOutsourceCoach(){
   const p = lastBusPlan;
   if(!p || !p.overload) return;
   const newId = (busBookings.length ? Math.max(...busBookings.map(b=>b.id)) : 0) + 1;
@@ -793,29 +800,29 @@ function submitOutsourceCoach(){
   });
   renderBusTable();
   showToast('📨 外判旅遊巴申請已提交至校務處跟進');
-  $('#outsourceArea').classList.add('hidden');
+  $('#m04OutsourceArea').classList.add('m04-hidden');
 }
 
 function renderBusTable(){
-  $('#busTableBody').innerHTML = busBookings.map(b=>{
-    const pillCls = b.status==='approved'?'pill-approved':b.status==='rejected'?'pill-rejected':'pill-pending';
+  $('#m04BusTableBody').innerHTML = busBookings.map(b=>{
+    const pillCls = b.status==='approved'?'m04-pill-approved':b.status==='rejected'?'m04-pill-rejected':'m04-pill-pending';
     const pillTxt = b.status==='approved'?'✅ 已批核':b.status==='rejected'?'❌ 已拒絕':'⏳ 待審批';
     const actions = (currentRole==='admin' && b.status==='pending')
-      ? `<div class="row-act">
-           <button class="btn btn-green btn-sm" onclick="approveBus(${b.id})">批核</button>
-           <button class="btn btn-red btn-sm" onclick="rejectBus(${b.id})">拒絕</button>
+      ? `<div class="m04-row-act">
+           <button class="m04-btn m04-btn-green m04-btn-sm" onclick="m04ApproveBus(${b.id})">批核</button>
+           <button class="m04-btn m04-btn-red m04-btn-sm" onclick="m04RejectBus(${b.id})">拒絕</button>
          </div>`
       : '—';
     return `<tr>
       <td>${b.activity}</td><td>${b.date}</td><td>${b.departTime}</td><td>${b.destination}</td>
       <td>${b.travelTime} 分鐘</td><td>${b.bus}</td><td>${b.people}</td>
-      <td><span class="pill ${pillCls}">${pillTxt}</span></td>
-      <td class="admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
+      <td><span class="m04-pill ${pillCls}">${pillTxt}</span></td>
+      <td class="m04-admin-col" style="display:${currentRole==='admin'?'':'none'};">${actions}</td>
     </tr>`;
   }).join('');
 }
-function approveBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='approved'; renderBusTable(); showToast('✅ 已批核調度申請');} }
-function rejectBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderBusTable(); showToast('❌ 已拒絕調度申請');} }
+function m04ApproveBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='approved'; renderBusTable(); showToast('✅ 已批核調度申請');} }
+function m04RejectBus(id){ const b=busBookings.find(x=>x.id===id); if(b){b.status='rejected'; renderBusTable(); showToast('❌ 已拒絕調度申請');} }
 
 /* ══════════════════════════════════════════════════
    TAB 3：輔導及增潤班智能排課
@@ -824,26 +831,26 @@ let selectedStudentIds = new Set();
 let scheduleResult = null;
 
 function renderStudentGrid(){
-  $('#stuGrid').innerHTML = studentsList.map(s=>{
+  $('#m04StuGrid').innerHTML = studentsList.map(s=>{
     const checked = selectedStudentIds.has(s.id);
-    return `<label class="stu-item ${checked?'checked':''}">
-      <input type="checkbox" ${checked?'checked':''} onchange="toggleStudent('${s.id}',this.checked)">
+    return `<label class="m04-stu-item ${checked?'m04-is-checked':''}">
+      <input type="checkbox" ${checked?'checked':''} onchange="m04ToggleStudent('${s.id}',this.checked)">
       <div>
-        <div class="si-name">${s.name}</div>
-        <div class="si-meta">${s.class} 班 · 學號 ${s.no}</div>
+        <div class="m04-si-name">${s.name}</div>
+        <div class="m04-si-meta">${s.class} 班 · 學號 ${s.no}</div>
       </div>
     </label>`;
   }).join('');
 }
-function toggleStudent(id,checked){
+function m04ToggleStudent(id,checked){
   if(checked) selectedStudentIds.add(id); else selectedStudentIds.delete(id);
   renderStudentGrid();
 }
-function selectAllStudents(all){
+function m04SelectAllStudents(all){
   selectedStudentIds = all ? new Set(studentsList.map(s=>s.id)) : new Set();
   renderStudentGrid();
 }
-function filterByGrade(gradeDigit){
+function m04FilterByGrade(gradeDigit){
   selectedStudentIds = new Set(studentsList.filter(s=>s.class.startsWith(gradeDigit)).map(s=>s.id));
   renderStudentGrid();
   showToast(`🎯 已篩選中${gradeDigit==='3'?'三':'二'}學生`);
@@ -866,12 +873,12 @@ function isRoomConflict(roomName, weekday, start, end){
   );
 }
 
-function autoMatchRoom(){
-  const courseName = $('#rCourseName').value.trim() || '增潤班';
-  const weekday = $('#rWeekday').value;
-  const start = $('#rStart').value;
-  const end = $('#rEnd').value;
-  const totalLessons = parseInt($('#rLessons').value)||6;
+function m04AutoMatchRoom(){
+  const courseName = $('#m04RCourseName').value.trim() || '增潤班';
+  const weekday = $('#m04RWeekday').value;
+  const start = $('#m04RStart').value;
+  const end = $('#m04REnd').value;
+  const totalLessons = parseInt($('#m04RLessons').value)||6;
   const chosenStudents = studentsList.filter(s=>selectedStudentIds.has(s.id));
 
   if(chosenStudents.length===0){ showToast('⚠️ 請先勾選最少一位學生'); return; }
@@ -885,7 +892,7 @@ function autoMatchRoom(){
     if(r && r.cap>=count && !isRoomConflict(r.room, weekday, start, end)){ room = r; break; }
   }
   if(!room){
-    $('#scheduleResultArea').innerHTML = `<div class="banner banner-warn"><span class="ico">⚠️</span><div>目前所有合適教室於該時段均已滿或衝堂，建議調整上課時段或人手安排課室。</div></div>`;
+    $('#m04ScheduleResultArea').innerHTML = `<div class="m04-banner m04-banner-warn"><span class="m04-ico">⚠️</span><div>目前所有合適教室於該時段均已滿或衝堂，建議調整上課時段或人手安排課室。</div></div>`;
     scheduleResult = null;
     return;
   }
@@ -901,33 +908,33 @@ function renderScheduleSuccessCard(){
   const classDist = {};
   r.chosenStudents.forEach(s=>{ classDist[s.class]=(classDist[s.class]||0)+1; });
   const classDistTxt = Object.entries(classDist).map(([c,n])=>`${c}班 ${n}人`).join('　');
-  const dateChips = r.lessonDates.map((d,i)=>`<span class="date-chip">第${i+1}堂 · ${d.slice(5)}</span>`).join('');
+  const dateChips = r.lessonDates.map((d,i)=>`<span class="m04-date-chip">第${i+1}堂 · ${d.slice(5)}</span>`).join('');
 
-  $('#scheduleResultArea').innerHTML = `
-    <div class="banner banner-success">
-      <span class="ico">✅</span>
+  $('#m04ScheduleResultArea').innerHTML = `
+    <div class="m04-banner m04-banner-success">
+      <span class="m04-ico">✅</span>
       <div><b>排課成功！</b>系統已自動比對全校課室佔用表，無衝堂情況。</div>
     </div>
-    <div class="result-card">
-      <div class="result-row"><label>課程名稱</label><b>${r.courseName}</b></div>
-      <div class="result-row"><label>上課時段</label><b>逢${r.weekday} ${r.start}–${r.end}</b></div>
-      <div class="result-row"><label>總堂數</label><b>${r.totalLessons} 堂</b></div>
-      <div class="result-row"><label>已選學生</label><b>${r.chosenStudents.length} 位（${classDistTxt}）</b></div>
-      <div class="result-row"><label>配對教室</label><b style="color:#86EFAC;">${r.room.room}（容納 ${r.room.cap}人 · 無衝堂）</b></div>
+    <div class="m04-result-card">
+      <div class="m04-result-row"><label>課程名稱</label><b>${r.courseName}</b></div>
+      <div class="m04-result-row"><label>上課時段</label><b>逢${r.weekday} ${r.start}–${r.end}</b></div>
+      <div class="m04-result-row"><label>總堂數</label><b>${r.totalLessons} 堂</b></div>
+      <div class="m04-result-row"><label>已選學生</label><b>${r.chosenStudents.length} 位（${classDistTxt}）</b></div>
+      <div class="m04-result-row"><label>配對教室</label><b style="color:#86EFAC;">${r.room.room}（容納 ${r.room.cap}人 · 無衝堂）</b></div>
       <div style="margin-top:8px;"><label style="font-size:11px;color:var(--muted,#94a3b8);">上課日期一覽：</label>
-        <div class="date-chips">${dateChips}</div>
+        <div class="m04-date-chips">${dateChips}</div>
       </div>
     </div>
-    <div class="export-row">
-      <button class="btn btn-outline btn-block" onclick="exportParentConsentDoc()">📄 一鍵匯出 Word 家長同意書</button>
-      <button class="btn btn-outline btn-block" onclick="exportAttendanceRoster()">📋 一鍵匯出學生點名冊 (Word)</button>
+    <div class="m04-export-row">
+      <button class="m04-btn m04-btn-outline m04-btn-block" onclick="exportParentConsentDoc()">📄 一鍵匯出 Word 家長同意書</button>
+      <button class="m04-btn m04-btn-outline m04-btn-block" onclick="exportAttendanceRoster()">📋 一鍵匯出學生點名冊 (Word)</button>
     </div>
-    <button class="btn btn-primary btn-block" style="margin-top:9px;" onclick="syncToOtherSystems()">🔗 同步至 D-02 電子點名 & T-16 電子通告</button>
-    <div class="sync-badge" id="syncBadge"></div>
+    <button class="m04-btn m04-btn-primary m04-btn-block" style="margin-top:9px;" onclick="syncToOtherSystems()">🔗 同步至 D-02 電子點名 & T-16 電子通告</button>
+    <div class="m04-sync-badge" id="m04SyncBadge"></div>
   `;
 }
 
-/* ══ Word 匯出（純前端 Blob，無需後端） ══ */
+/* ══ Word 匯出 ══ */
 function exportWordDoc(filename, innerHtml){
   const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export</title></head><body>";
   const footer = "</body></html>";
@@ -994,20 +1001,18 @@ function exportAttendanceRoster(){
 
 function syncToOtherSystems(){
   if(!scheduleResult){ showToast('⚠️ 請先完成排課'); return; }
-  const badge = $('#syncBadge');
+  const badge = $('#m04SyncBadge');
   badge.style.display = 'inline-flex';
   badge.innerHTML = `✅ 已同步至 D-02 電子點名 &amp; T-16 電子通告（${nowTimeStr()}）`;
   showToast('🔗 已成功同步排課資料至 D-02 及 T-16 系統');
 }
 
 /* ══════════════════════════════════════════════════
-   INIT — 三步驟模式
+   INIT
 ══════════════════════════════════════════════════ */
 (async () => {
-  /* 1. 更新連線狀態 UI */
   M04_DB.updateStatus();
 
-  /* 2. 若 DB 已連線，拉取真實數據覆蓋 DEMO */
   if (M04_DB.hasDB()) {
     const dbV = await M04_DB.getVenueBookings(); if (dbV?.length) venueBookings = dbV;
     const dbB = await M04_DB.getBusBookings();   if (dbB?.length) busBookings = dbB;
@@ -1015,21 +1020,20 @@ function syncToOtherSystems(){
     const dbR = await M04_DB.getRooms();         if (dbR?.length) roomsList = dbR;
   }
 
-  /* 3. 初始表單預設值與畫面渲染 */
-  $('#vDate').value = TOMORROW;
-  $('#bDate').value = TOMORROW;
+  $('#m04VDate').value = TOMORROW;
+  $('#m04BDate').value = TOMORROW;
 
   selectedStudentIds = new Set(studentsList.filter(s=>s.class.startsWith('3')).map(s=>s.id));
 
-  recalcVenueRecommend();
+  m04RecalcVenueRecommend();
   renderVenueTable();
 
-  calcBusPlan();
+  m04CalcBusPlan();
   renderBusTable();
 
   renderStudentGrid();
 
-  document.querySelectorAll('.admin-col').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.m04-admin-col').forEach(el=>el.style.display='none');
 })();
 </script>
 </body>
