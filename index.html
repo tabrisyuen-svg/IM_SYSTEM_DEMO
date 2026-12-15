@@ -122,7 +122,7 @@ body{display:flex;flex-direction:column;}
 .btn-o{background:var(--card2,#f2f2f7);border:1px solid var(--border,#e5e5ea);color:var(--text,#1c1c1e);}
 .btn-g{background:var(--cg,#34c759);color:#fff;}
 
-/* ═══ MOBILE ROLE SELECT（已改為 6 分區卡片）═══ */
+/* ═══ MOBILE ROLE SELECT（7 分區卡片）═══ */
 .role-wrap{padding:40px 20px 24px;display:flex;flex-direction:column;align-items:center;}
 .role-badge-big{font-size:48px;margin-bottom:14px;}
 .role-title{font-size:20px;font-weight:800;color:var(--text,#1c1c1e);margin-bottom:4px;text-align:center;}
@@ -215,97 +215,104 @@ body{display:flex;flex-direction:column;}
   <aside class="sidebar" id="sidebar">
 
     <!-- ═══════════════════════════════════════════
-         🆕 5 大業務分區主導航 ＋ 系統管理（獨立保留，非業務分區）
+         🆕 6 大直覺易懂業務分區主導航 ＋ 系統管理（獨立保留，非業務分區）
     ═══════════════════════════════════════════ -->
     <div class="sb-main-nav">
-      <div class="sb-main-item on" data-tab="classops"     onclick="switchTab('classops')"><span class="smi">📊</span><span class="smi-label">日常班務與考勤</span></div>
-      <div class="sb-main-item"    data-tab="teachingflow" onclick="switchTab('teachingflow')"><span class="smi">📚</span><span class="smi-label">教學執行與升學文書</span></div>
-      <div class="sb-main-item"    data-tab="campusadmin"  onclick="switchTab('campusadmin')"><span class="smi">🏢</span><span class="smi-label">校園後勤與行政報表</span></div>
-      <div class="sb-main-item"    data-tab="portals"      onclick="switchTab('portals')"><span class="smi">🌐</span><span class="smi-label">學生與家長協同門戶</span></div>
-      <div class="sb-main-item"    data-tab="standaloneai" onclick="switchTab('standaloneai')"><span class="smi">🤖</span><span class="smi-label">獨立 AI 工具</span></div>
-      <div class="sb-main-item"    data-tab="admin"        onclick="switchTab('admin')">
+      <div class="sb-main-item on" data-tab="studentaffairs" onclick="switchTab('studentaffairs')"><span class="smi">👨‍🎓</span><span class="smi-label">學生檔案與日常班務</span></div>
+      <div class="sb-main-item"    data-tab="teaching"        onclick="switchTab('teaching')"><span class="smi">📖</span><span class="smi-label">課堂教學與出卷作業</span></div>
+      <div class="sb-main-item"    data-tab="schooladmin"     onclick="switchTab('schooladmin')"><span class="smi">🏫</span><span class="smi-label">校務行政與場地後勤</span></div>
+      <div class="sb-main-item"    data-tab="report"          onclick="switchTab('report')"><span class="smi">📊</span><span class="smi-label">校務報告與數據匯出</span></div>
+      <div class="sb-main-item"    data-tab="homeschool"      onclick="switchTab('homeschool')"><span class="smi">👨‍👩‍👧</span><span class="smi-label">學生與家長入口</span></div>
+      <div class="sb-main-item"    data-tab="aitools"         onclick="switchTab('aitools')"><span class="smi">🤖</span><span class="smi-label">獨立 AI 助手</span></div>
+      <div class="sb-main-item"    data-tab="admin"           onclick="switchTab('admin')">
         <span class="smi">⚙️</span><span class="smi-label">系統管理</span>
         <span class="sb-lock-chip" id="adminLockChip">🔐</span>
         <span class="sb-ok-chip"   id="adminOkChip">✅</span>
       </div>
     </div>
 
-    <!-- ═══ 分區一：📊 日常班務與考勤 (ClassOps) ═══ -->
-    <div class="sb-sec on" id="sb-classops">
-      <div class="sb-hdr"><div class="sb-hdr-tag">分區一 · ClassOps</div><div class="sb-hdr-name">📊 日常班務與考勤</div></div>
+    <!-- ═══ 分區一：👨‍🎓 學生檔案與日常班務 (StudentAffairs) ═══ -->
+    <div class="sb-sec on" id="sb-studentaffairs">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區一 · StudentAffairs</div><div class="sb-hdr-name">👨‍🎓 學生檔案與日常班務</div></div>
       <nav class="sb-nav">
-        <div class="sb-item" data-cpage="classops-home" onclick="switchClassOpsPage('classops-home')"><span class="si">🏠</span>分類總覽</div>
+        <div class="sb-item" data-sapage="studentaffairs-home" onclick="switchStudentAffairsPage('studentaffairs-home')"><span class="si">🏠</span>分類總覽</div>
         <div class="sb-divider">學生資料</div>
-        <div class="sb-item" data-cpage="d01-profile"    onclick="switchClassOpsPage('d01-profile')"><span class="si">👤</span>學生個人 360° 檔案<span class="sb-badge bd-done">D-01</span></div>
-        <div class="sb-item" data-cpage="d02-attendance" onclick="switchClassOpsPage('d02-attendance')"><span class="si">📋</span>點名與請假批核系統<span class="sb-badge bd-done">D-02</span></div>
+        <div class="sb-item" data-sapage="d01-profile"    onclick="switchStudentAffairsPage('d01-profile')"><span class="si">👤</span>學生個人檔案<span class="sb-badge bd-done">D-01</span></div>
+        <div class="sb-item" data-sapage="d02-attendance" onclick="switchStudentAffairsPage('d02-attendance')"><span class="si">📋</span>每日點名與請假<span class="sb-badge bd-done">D-02</span></div>
         <div class="sb-divider">學習評估與預警</div>
-        <div class="sb-item" data-cpage="d03-markbook"   onclick="switchClassOpsPage('d03-markbook')"><span class="si">📈</span>出勤統計與風險預警<span class="sb-badge bd-done">D-03</span></div>
-        <div class="sb-item" data-cpage="d04-scoreboard" onclick="switchClassOpsPage('d04-scoreboard')"><span class="si">🏆</span>行為加減分記分板<span class="sb-badge bd-done">D-04</span></div>
-        <div class="sb-item" data-cpage="d05-academic"   onclick="switchClassOpsPage('d05-academic')"><span class="si">🎓</span>學情、資優與 DSE 放榜中心<span class="sb-badge bd-done">D-05</span></div>
+        <div class="sb-item" data-sapage="d03-report"     onclick="switchStudentAffairsPage('d03-report')"><span class="si">📈</span>缺勤統計與預警<span class="sb-badge bd-done">D-03</span></div>
+        <div class="sb-item" data-sapage="d04-behaviour"  onclick="switchStudentAffairsPage('d04-behaviour')"><span class="si">🏆</span>學生獎懲加減分<span class="sb-badge bd-done">D-04</span></div>
+        <div class="sb-item" data-sapage="d05-exam"       onclick="switchStudentAffairsPage('d05-exam')"><span class="si">🎓</span>考試成績與 DSE 分析<span class="sb-badge bd-done">D-05</span></div>
       </nav>
     </div>
 
-    <!-- ═══ 分區二：📚 教學執行與升學文書 (TeachingFlow) ═══ -->
-    <div class="sb-sec" id="sb-teachingflow">
-      <div class="sb-hdr"><div class="sb-hdr-tag">分區二 · TeachingFlow</div><div class="sb-hdr-name">📚 教學執行與升學文書</div></div>
+    <!-- ═══ 分區二：📖 課堂教學與出卷作業 (Teaching) ═══ -->
+    <div class="sb-sec" id="sb-teaching">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區二 · Teaching</div><div class="sb-hdr-name">📖 課堂教學與出卷作業</div></div>
       <nav class="sb-nav">
-        <div class="sb-item" data-tfpage="teachingflow-home" onclick="switchTeachingFlowPage('teachingflow-home')"><span class="si">🏠</span>分類總覽</div>
-        <div class="sb-divider">資源與課堂</div>
-        <div class="sb-item" data-tfpage="t01-resource"  onclick="switchTeachingFlowPage('t01-resource')"><span class="si">📁</span>資源庫與多題型智能出卷<span class="sb-badge bd-done">T-01</span></div>
-        <div class="sb-item" data-tfpage="t02-workbench" onclick="switchTeachingFlowPage('t02-workbench')"><span class="si">👥</span>日常課堂與分組工作台<span class="sb-badge bd-done">T-02</span></div>
+        <div class="sb-item" data-tpage="teaching-home" onclick="switchTeachingPage('teaching-home')"><span class="si">🏠</span>分類總覽</div>
+        <div class="sb-divider">教材與課堂</div>
+        <div class="sb-item" data-tpage="t01-exam"      onclick="switchTeachingPage('t01-exam')"><span class="si">📁</span>教材庫與智能出卷<span class="sb-badge bd-done">T-01</span></div>
+        <div class="sb-item" data-tpage="t02-homework"  onclick="switchTeachingPage('t02-homework')"><span class="si">👥</span>功課、進度與分組<span class="sb-badge bd-done">T-02</span></div>
         <div class="sb-divider">排程與行政</div>
-        <div class="sb-item" data-tfpage="t06-timetable" onclick="switchTeachingFlowPage('t06-timetable')"><span class="si">🗓️</span>智能課表與代課監考排班<span class="sb-badge bd-done">T-06</span></div>
-        <div class="sb-item" data-tfpage="t07-health"    onclick="switchTeachingFlowPage('t07-health')"><span class="si">❤️</span>三級權限健康記錄<span class="sb-badge bd-done">T-07</span></div>
-        <div class="sb-item" data-tfpage="t08-activity"  onclick="switchTeachingFlowPage('t08-activity')"><span class="si">📅</span>校園活動與三模式智能分派<span class="sb-badge bd-done">T-08</span></div>
+        <div class="sb-item" data-tpage="t06-timetable" onclick="switchTeachingPage('t06-timetable')"><span class="si">🗓️</span>課表、代課與監考排班<span class="sb-badge bd-done">T-06</span></div>
+        <div class="sb-item" data-tpage="t07-health"    onclick="switchTeachingPage('t07-health')"><span class="si">❤️</span>學生健康與服藥記錄<span class="sb-badge bd-done">T-07</span></div>
+        <div class="sb-item" data-tpage="t08-activities" onclick="switchTeachingPage('t08-activities')"><span class="si">📅</span>校園活動與智能分組<span class="sb-badge bd-done">T-08</span></div>
         <div class="sb-divider">升學與文書</div>
-        <div class="sb-item" data-tfpage="t14-career"    onclick="switchTeachingFlowPage('t14-career')"><span class="si">🧭</span>中三選科與 SLP 歷程檢索<span class="sb-badge bd-new">T-14</span></div>
-        <div class="sb-item" data-tfpage="t16-document"  onclick="switchTeachingFlowPage('t16-document')"><span class="si">📄</span>校本雙語文書與行政一鍵流<span class="sb-badge bd-new">T-16</span></div>
+        <div class="sb-item" data-tpage="t14-elective"  onclick="switchTeachingPage('t14-elective')"><span class="si">🧭</span>中三選科與學生履歷 (SLP)<span class="sb-badge bd-new">T-14</span></div>
+        <div class="sb-item" data-tpage="t16-letters"   onclick="switchTeachingPage('t16-letters')"><span class="si">📄</span>家長信、比賽與推薦信文書<span class="sb-badge bd-new">T-16</span></div>
       </nav>
     </div>
 
-    <!-- ═══ 分區三：🏢 校園後勤與行政報表 (CampusAdmin) ═══ -->
-    <div class="sb-sec" id="sb-campusadmin">
-      <div class="sb-hdr"><div class="sb-hdr-tag">分區三 · CampusAdmin</div><div class="sb-hdr-name">🏢 校園後勤與行政報表</div></div>
+    <!-- ═══ 分區三：🏫 校務行政與場地後勤 (SchoolAdmin) ═══ -->
+    <div class="sb-sec" id="sb-schooladmin">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區三 · SchoolAdmin</div><div class="sb-hdr-name">🏫 校務行政與場地後勤</div></div>
       <nav class="sb-nav">
-        <div class="sb-item" data-capage="campusadmin-home" onclick="switchCampusAdminPage('campusadmin-home')"><span class="si">🏠</span>分類總覽</div>
+        <div class="sb-item" data-sadmpage="schooladmin-home" onclick="switchSchoolAdminPage('schooladmin-home')"><span class="si">🏠</span>分類總覽</div>
         <div class="sb-divider">任務與支援</div>
-        <div class="sb-item" data-capage="m01-tasks"   onclick="switchCampusAdminPage('m01-tasks')"><span class="si">📋</span>跨科組任務與甘特圖管理<span class="sb-badge bd-done">M-01</span></div>
-        <div class="sb-item" data-capage="m02-itsupport" onclick="switchCampusAdminPage('m02-itsupport')"><span class="si">🛠️</span>IT 技術支援與設備報修<span class="sb-badge bd-done">M-02</span></div>
-        <div class="sb-item" data-capage="m03-asset"   onclick="switchCampusAdminPage('m03-asset')"><span class="si">📦</span>QR 資產借還盤點與維護<span class="sb-badge bd-done">M-03</span></div>
+        <div class="sb-item" data-sadmpage="m01-tasks"     onclick="switchSchoolAdminPage('m01-tasks')"><span class="si">📋</span>校務任務與進度表<span class="sb-badge bd-done">M-01</span></div>
+        <div class="sb-item" data-sadmpage="m02-itsupport" onclick="switchSchoolAdminPage('m02-itsupport')"><span class="si">🛠️</span>IT 支援與電腦報修<span class="sb-badge bd-done">M-02</span></div>
+        <div class="sb-item" data-sadmpage="m03-equipment" onclick="switchSchoolAdminPage('m03-equipment')"><span class="si">📦</span>器材 QR 借還與盤點<span class="sb-badge bd-done">M-03</span></div>
         <div class="sb-divider">排程與分析</div>
-        <div class="sb-item" data-capage="m04-resource" onclick="switchCampusAdminPage('m04-resource')"><span class="si">🚌</span>場地、校車與增潤班排課<span class="sb-badge bd-new">M-04</span></div>
-        <div class="sb-item" data-capage="t09-staff"    onclick="switchCampusAdminPage('t09-staff')"><span class="si">💼</span>教師工作量與活躍度分析<span class="sb-badge bd-done">T-09</span></div>
-        <div class="sb-divider">報告中心</div>
-        <div class="sb-item" data-capage="r01-report"   onclick="switchCampusAdminPage('r01-report')"><span class="si">📊</span>跨模組校務報告生成器<span class="sb-badge bd-done">R-01</span></div>
+        <div class="sb-item" data-sadmpage="m04-venue"     onclick="switchSchoolAdminPage('m04-venue')"><span class="si">🚌</span>場地、校車與增潤班預約<span class="sb-badge bd-new">M-04</span></div>
+        <div class="sb-item" data-sadmpage="t09-workload"  onclick="switchSchoolAdminPage('t09-workload')"><span class="si">💼</span>教師工作量統計<span class="sb-badge bd-done">T-09</span></div>
       </nav>
     </div>
 
-    <!-- ═══ 分區四：🌐 學生與家長協同門戶 (Portals) ═══ -->
-    <div class="sb-sec" id="sb-portals">
-      <div class="sb-hdr"><div class="sb-hdr-tag">分區四 · Portals</div><div class="sb-hdr-name">🌐 學生與家長協同門戶</div></div>
+    <!-- ═══ 分區四：📊 校務報告與數據匯出 (Report) — 獨立主分區入口 ═══ -->
+    <div class="sb-sec" id="sb-report">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區四 · Report</div><div class="sb-hdr-name">📊 校務報告與數據匯出</div></div>
       <nav class="sb-nav">
-        <div class="sb-item" data-ppage="portals-home" onclick="switchPortalsPage('portals-home')"><span class="si">🏠</span>分類總覽</div>
-        <div class="sb-divider">學生門戶</div>
-        <div class="sb-item" data-ppage="s04-portal"  onclick="switchPortalsPage('s04-portal')"><span class="si">🧑‍🎓</span>學生統一門戶（志願與結果）<span class="sb-badge bd-new">S-04</span></div>
-        <div class="sb-item" data-ppage="s01-retrace" onclick="switchPortalsPage('s01-retrace')"><span class="si">⭐</span>錯題本與學習路徑<span class="sb-badge bd-done">S-01</span></div>
-        <div class="sb-item" data-ppage="s02-oral"    onclick="switchPortalsPage('s02-oral')"><span class="si">🎤</span>三語口語發音練習<span class="sb-badge bd-done">S-02</span></div>
-        <div class="sb-item" data-ppage="s03-sen"     onclick="switchPortalsPage('s03-sen')"><span class="si">♿</span>SEN 讀寫障礙輔助模式<span class="sb-badge bd-done">S-03</span></div>
-        <div class="sb-divider">家長協同</div>
-        <div class="sb-item" data-ppage="p01-parents" onclick="switchPortalsPage('p01-parents')"><span class="si">👨‍👩‍👧</span>家校協作與請假簽署家長端<span class="sb-badge bd-done">P-01</span></div>
+        <div class="sb-item on" data-rpage="r01-report" onclick="switchReportPage('r01-report')"><span class="si">📊</span>自訂校務報告生成器<span class="sb-badge bd-done">R-01</span></div>
       </nav>
     </div>
 
-    <!-- ═══ 分區五：🤖 獨立 AI 工具 (StandaloneAI) ═══ -->
-    <div class="sb-sec" id="sb-standaloneai">
-      <div class="sb-hdr"><div class="sb-hdr-tag">分區五 · StandaloneAI</div><div class="sb-hdr-name">🤖 獨立 AI 工具</div></div>
+    <!-- ═══ 分區五：👨‍👩‍👧 學生與家長入口 (HomeSchool) ═══ -->
+    <div class="sb-sec" id="sb-homeschool">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區五 · HomeSchool</div><div class="sb-hdr-name">👨‍👩‍👧 學生與家長入口</div></div>
       <nav class="sb-nav">
-        <div class="sb-item" data-saipage="standaloneai-home" onclick="switchStandaloneAIPage('standaloneai-home')"><span class="si">🏠</span>分類總覽</div>
+        <div class="sb-item" data-hspage="homeschool-home" onclick="switchHomeSchoolPage('homeschool-home')"><span class="si">🏠</span>分類總覽</div>
+        <div class="sb-divider">學生入口</div>
+        <div class="sb-item" data-hspage="s04-portal"   onclick="switchHomeSchoolPage('s04-portal')"><span class="si">🧑‍🎓</span>學生主頁（選科與活動填報）<span class="sb-badge bd-new">S-04</span></div>
+        <div class="sb-item" data-hspage="s01-mistake"  onclick="switchHomeSchoolPage('s01-mistake')"><span class="si">⭐</span>學生錯題溫習本<span class="sb-badge bd-done">S-01</span></div>
+        <div class="sb-item" data-hspage="s02-speaking" onclick="switchHomeSchoolPage('s02-speaking')"><span class="si">🎤</span>三語口語發音練習<span class="sb-badge bd-done">S-02</span></div>
+        <div class="sb-item" data-hspage="s03-sen"      onclick="switchHomeSchoolPage('s03-sen')"><span class="si">♿</span>讀寫障礙閱讀輔助 (SEN)<span class="sb-badge bd-done">S-03</span></div>
+        <div class="sb-divider">家長入口</div>
+        <div class="sb-item" data-hspage="p01-parent"   onclick="switchHomeSchoolPage('p01-parent')"><span class="si">👨‍👩‍👧</span>家長通告與請假簽署<span class="sb-badge bd-done">P-01</span></div>
+      </nav>
+    </div>
+
+    <!-- ═══ 分區六：🤖 獨立 AI 助手 (AITools) ═══ -->
+    <div class="sb-sec" id="sb-aitools">
+      <div class="sb-hdr"><div class="sb-hdr-tag">分區六 · AITools</div><div class="sb-hdr-name">🤖 獨立 AI 助手</div></div>
+      <nav class="sb-nav">
+        <div class="sb-item" data-atpage="aitools-home" onclick="switchAIToolsPage('aitools-home')"><span class="si">🏠</span>分類總覽</div>
         <div class="sb-divider">AI 功能</div>
-        <div class="sb-item" data-saipage="a01-coach" onclick="switchStandaloneAIPage('a01-coach')"><span class="si">🤖</span>AI 提示詞產生器（學校版）<span class="sb-badge bd-done">A-01</span></div>
+        <div class="sb-item" data-atpage="a01-prompt" onclick="switchAIToolsPage('a01-prompt')"><span class="si">🤖</span>教師 AI 提示詞助手（獨立版）<span class="sb-badge bd-done">A-01</span></div>
       </nav>
     </div>
 
-    <!-- ═══ 系統管理（非 5 大業務分區，功能保留，獨立置底）═══ -->
+    <!-- ═══ 系統管理（非 6 大業務分區，功能保留，獨立置底）═══ -->
     <div class="sb-sec" id="sb-admin">
       <div class="sb-hdr"><div class="sb-hdr-tag">系統管理</div><div class="sb-hdr-name">⚙️ 管理員專用</div></div>
       <nav class="sb-nav">
@@ -363,54 +370,52 @@ body{display:flex;flex-direction:column;}
 <script>
 /* ══════════════════════════════════════════════════
    ⚠️ 資料夾前綴核對清單（請務必確認 GitHub 上實際路徑是否存在／一致）：
-   ① Student/            → D-01 ~ D-05（沿用原資料夾，D-05 改為 D_05_AcademicAnalytics.html）
-   ② TeachingResources/  → T-01, T-02, T-06, T-07, T-08, T-14, T-16（沿用原資料夾，T-14/T-16 為新檔案）
-   ③ Tasks/               → M-01（檔名由 M_01_TaskSystem.html 改為 M_01_Tasks.html）
-   ④ CampusAdmin/        → 🆕 全新資料夾！M-02、M-03、M-04 存放於此，請確認是否已建立並上傳對應檔案
-   ⑤ StaffManagement/    → T-09（檔名由 T_09_Staff_Analytics.html 改為 T_09_StaffAnalytics.html）
-   ⑥ Report/              → R-01（檔名由 Report.html 改為 R_01_Report.html）
-   ⑦ Portals/             → 🆕 全新資料夾！S-04 存放於此，請確認是否已建立並上傳對應檔案
-   ⑧ Meridian/            → S-01, S-02, S-03（沿用原資料夾，S-02/S-03 檔名分別改為 S_02_Oral.html / S_03_SEN.html）
-   ⑨ ParentPortal/        → P-01（沿用原資料夾及檔名）
-   ⑩ AICore/              → A-01（沿用原資料夾及檔名）
-   ⑪ Admin/               → F-02 ~ F-05（沿用原資料夾及檔名，功能保留但非 5 大業務分區）
+   ① StudentAffairs/ → D-01 ~ D-05（學生檔案與日常班務）
+   ② Teaching/        → T-01, T-02, T-06, T-07, T-08, T-14, T-16（課堂教學與出卷作業）
+   ③ SchoolAdmin/     → M-01 ~ M-04, T-09（校務行政與場地後勤）
+   ④ Report/           → R-01（校務報告與數據匯出，獨立主分區入口）
+   ⑤ HomeSchool/      → S-01 ~ S-04, P-01（學生與家長入口）
+   ⑥ AITools/          → A-01（獨立 AI 助手）
+   ⑦ Admin/            → F-02 ~ F-05（系統管理，非 6 大業務分區範圍，功能保留）
 ══════════════════════════════════════════════════ */
 const IFRAME_PAGES={
-  /* ── 分區一：📊 ClassOps 日常班務與考勤 ── */
-  'd01-profile':    {src:'Student/D_01_StudentProfile.html',          code:'D-01',label:'學生個人 360° 檔案',           ready:true},
-  'd02-attendance': {src:'Student/D_02_Attendance.html',               code:'D-02',label:'點名與請假批核系統',           ready:true},
-  'd03-markbook':   {src:'Student/D_03_MarkBook.html',                 code:'D-03',label:'出勤統計與風險預警',           ready:true},
-  'd04-scoreboard': {src:'Student/D_04_ScoreBoard.html',               code:'D-04',label:'行為加減分記分板',             ready:true},
-  'd05-academic':   {src:'Student/D_05_AcademicAnalytics.html',        code:'D-05',label:'學情、資優與 DSE 放榜中心',    ready:true},
+  /* ── 分區一：👨‍🎓 StudentAffairs 學生檔案與日常班務 ── */
+  'd01-profile':    {src:'StudentAffairs/D_01_StudentProfile.html',    code:'D-01',label:'學生個人檔案',         ready:true},
+  'd02-attendance': {src:'StudentAffairs/D_02_Attendance.html',        code:'D-02',label:'每日點名與請假',       ready:true},
+  'd03-report':     {src:'StudentAffairs/D_03_AttendanceReport.html',  code:'D-03',label:'缺勤統計與預警',       ready:true},
+  'd04-behaviour':  {src:'StudentAffairs/D_04_BehaviourPoints.html',   code:'D-04',label:'學生獎懲加減分',       ready:true},
+  'd05-exam':       {src:'StudentAffairs/D_05_ExamAnalysis.html',      code:'D-05',label:'考試成績與 DSE 分析',  ready:true},
 
-  /* ── 分區二：📚 TeachingFlow 教學執行與升學文書 ── */
-  't01-resource':   {src:'TeachingResources/T_01_Resource.html',             code:'T-01',label:'資源庫與多題型智能出卷',       ready:true},
-  't02-workbench':  {src:'TeachingResources/T_02_ClassWorkBench.html',       code:'T-02',label:'日常課堂與分組工作台',         ready:true},
-  't06-timetable':  {src:'TeachingResources/T_06_Timetable.html',            code:'T-06',label:'智能課表與代課監考排班',       ready:true},
-  't07-health':     {src:'TeachingResources/T_07_Health.html',               code:'T-07',label:'三級權限健康記錄',             ready:true},
-  't08-activity':   {src:'TeachingResources/T_08_ActivityDispatch.html',     code:'T-08',label:'校園活動與三模式智能分派',     ready:true},
-  't14-career':     {src:'TeachingResources/T_14_CareerElectivePortal.html', code:'T-14',label:'中三選科與 SLP 歷程檢索',      ready:true},
-  't16-document':   {src:'TeachingResources/T_16_DocumentCenter.html',       code:'T-16',label:'校本雙語文書與行政一鍵流',     ready:true},
+  /* ── 分區二：📖 Teaching 課堂教學與出卷作業 ── */
+  't01-exam':       {src:'Teaching/T_01_ExamAndResources.html',  code:'T-01',label:'教材庫與智能出卷',           ready:true},
+  't02-homework':   {src:'Teaching/T_02_HomeworkAndGroup.html',  code:'T-02',label:'功課、進度與分組',           ready:true},
+  't06-timetable':  {src:'Teaching/T_06_TimetableAndCover.html', code:'T-06',label:'課表、代課與監考排班',       ready:true},
+  't07-health':     {src:'Teaching/T_07_StudentHealth.html',     code:'T-07',label:'學生健康與服藥記錄',         ready:true},
+  't08-activities': {src:'Teaching/T_08_SchoolActivities.html',  code:'T-08',label:'校園活動與智能分組',         ready:true},
+  't14-elective':   {src:'Teaching/T_14_ElectiveAndSLP.html',    code:'T-14',label:'中三選科與學生履歷 (SLP)',   ready:true},
+  't16-letters':    {src:'Teaching/T_16_SchoolLetters.html',     code:'T-16',label:'家長信、比賽與推薦信文書',   ready:true},
 
-  /* ── 分區三：🏢 CampusAdmin 校園後勤與行政報表 ── */
-  'm01-tasks':      {src:'Tasks/M_01_Tasks.html',                    code:'M-01',label:'跨科組任務與甘特圖管理',   ready:true},
-  'm02-itsupport':  {src:'CampusAdmin/M_02_ITSupport.html',          code:'M-02',label:'IT 技術支援與設備報修',     ready:true},
-  'm03-asset':      {src:'CampusAdmin/M_03_AssetMaintenance.html',   code:'M-03',label:'QR 資產借還盤點與維護',     ready:true},
-  'm04-resource':   {src:'CampusAdmin/M_04_ResourceScheduling.html', code:'M-04',label:'場地、校車與增潤班排課',   ready:true},
-  't09-staff':      {src:'StaffManagement/T_09_StaffAnalytics.html', code:'T-09',label:'教師工作量與活躍度分析',   ready:true},
-  'r01-report':     {src:'Report/R_01_Report.html',                  code:'R-01',label:'跨模組校務報告生成器',     ready:true},
+  /* ── 分區三：🏫 SchoolAdmin 校務行政與場地後勤 ── */
+  'm01-tasks':      {src:'SchoolAdmin/M_01_Tasks.html',               code:'M-01',label:'校務任務與進度表',       ready:true},
+  'm02-itsupport':  {src:'SchoolAdmin/M_02_ITSupport.html',           code:'M-02',label:'IT 支援與電腦報修',       ready:true},
+  'm03-equipment':  {src:'SchoolAdmin/M_03_EquipmentQR.html',         code:'M-03',label:'器材 QR 借還與盤點',     ready:true},
+  'm04-venue':      {src:'SchoolAdmin/M_04_VenueAndBusBooking.html',  code:'M-04',label:'場地、校車與增潤班預約', ready:true},
+  't09-workload':   {src:'SchoolAdmin/T_09_TeacherWorkload.html',     code:'T-09',label:'教師工作量統計',         ready:true},
 
-  /* ── 分區四：🌐 Portals 學生與家長協同門戶 ── */
-  's04-portal':     {src:'Portals/S_04_StudentPortal.html', code:'S-04',label:'學生統一門戶（志願與結果）', ready:true},
-  's01-retrace':    {src:'Meridian/S_01_Retrace.html',       code:'S-01',label:'錯題本與學習路徑',           ready:true},
-  's02-oral':       {src:'Meridian/S_02_Oral.html',          code:'S-02',label:'三語口語發音練習',           ready:true},
-  's03-sen':        {src:'Meridian/S_03_SEN.html',           code:'S-03',label:'SEN 讀寫障礙輔助模式',       ready:true},
-  'p01-parents':    {src:'ParentPortal/P_01_Parents.html',   code:'P-01',label:'家校協作與請假簽署家長端',   ready:true},
+  /* ── 分區四：📊 Report 校務報告與數據匯出（獨立主分區入口）── */
+  'r01-report':     {src:'Report/R_01_ReportBuilder.html', code:'R-01',label:'自訂校務報告生成器', ready:true},
 
-  /* ── 分區五：🤖 StandaloneAI 獨立 AI 工具 ── */
-  'a01-coach':      {src:'AICore/A_01_Coach.html', code:'A-01',label:'AI 提示詞產生器（學校版）', ready:true},
+  /* ── 分區五：👨‍👩‍👧 HomeSchool 學生與家長入口 ── */
+  's04-portal':     {src:'HomeSchool/S_04_StudentPortal.html',    code:'S-04',label:'學生主頁（選科與活動填報）', ready:true},
+  's01-mistake':    {src:'HomeSchool/S_01_MistakeBook.html',      code:'S-01',label:'學生錯題溫習本',             ready:true},
+  's02-speaking':   {src:'HomeSchool/S_02_SpeakingPractice.html',code:'S-02',label:'三語口語發音練習',           ready:true},
+  's03-sen':        {src:'HomeSchool/S_03_SEN_Support.html',     code:'S-03',label:'讀寫障礙閱讀輔助 (SEN)',     ready:true},
+  'p01-parent':     {src:'HomeSchool/P_01_ParentPortal.html',    code:'P-01',label:'家長通告與請假簽署',         ready:true},
 
-  /* ── 系統管理（非 5 大業務分區，功能保留）── */
+  /* ── 分區六：🤖 AITools 獨立 AI 助手 ── */
+  'a01-prompt':     {src:'AITools/A_01_PromptHelper.html', code:'A-01',label:'教師 AI 提示詞助手（獨立版）', ready:true},
+
+  /* ── 系統管理（非 6 大業務分區，功能保留）── */
   'admin-f02':      {src:'Admin/F_02_SchoolManagement.html', code:'F-02',label:'學校管理',     ready:true},
   'admin-f03':      {src:'Admin/F_03_AIChat.html',           code:'F-03',label:'AI 對話',      ready:true},
   'admin-f04':      {src:'Admin/F_04_SkillLibrary.html',     code:'F-04',label:'技能庫示範',   ready:true},
@@ -421,14 +426,15 @@ const CS_PAGES={
 };
 
 /* ══ STATE ══ */
-let adminAuthed        =sessionStorage.getItem('adminAuthed')==='1';
-let curTab             ='classops';
-let curClassOpsPage    ='classops-home';
-let curTeachingFlowPage='teachingflow-home';
-let curCampusAdminPage ='campusadmin-home';
-let curPortalsPage     ='portals-home';
-let curStandaloneAIPage='standaloneai-home';
-let curAdminPage       ='admin-home';
+let adminAuthed         =sessionStorage.getItem('adminAuthed')==='1';
+let curTab              ='studentaffairs';
+let curStudentAffairsPage='studentaffairs-home';
+let curTeachingPage     ='teaching-home';
+let curSchoolAdminPage  ='schooladmin-home';
+let curReportPage       ='r01-report';
+let curHomeSchoolPage   ='homeschool-home';
+let curAIToolsPage      ='aitools-home';
+let curAdminPage        ='admin-home';
 
 /* ══ DATE ══ */
 (()=>{
@@ -477,13 +483,13 @@ function goBack(){
   else if(uiLevel===1){setLevel(0);buildHomeDashboard();}
 }
 
+const ALL_TABS=['studentaffairs','teaching','schooladmin','report','homeschool','aitools','admin'];
+
 function goHome(){
-  curTab='classops';
-  document.querySelectorAll('.sb-main-item').forEach(i=>i.classList.toggle('on',i.dataset.tab==='classops'));
-  ['classops','teachingflow','campusadmin','portals','standaloneai','admin'].forEach(s=>{
-    const e=document.getElementById('sb-'+s);if(e)e.classList.remove('on');
-  });
-  document.getElementById('sb-classops').classList.add('on');
+  curTab='studentaffairs';
+  document.querySelectorAll('.sb-main-item').forEach(i=>i.classList.toggle('on',i.dataset.tab==='studentaffairs'));
+  ALL_TABS.forEach(s=>{const e=document.getElementById('sb-'+s);if(e)e.classList.remove('on');});
+  document.getElementById('sb-studentaffairs').classList.add('on');
   buildHomeDashboard();
 }
 
@@ -519,8 +525,7 @@ function buildHomeDashboard(){
   setLevel(0);
 }
 
-/* 🔧 手機版：已簡化為 6 張分區卡片（5 大業務分區＋系統管理），
-   不再使用原本「校務／家長／學生」三分支角色選單（因 Portals 已合併學生與家長功能） */
+/* 🔧 手機版：7 張分區卡片（6 大業務分區＋系統管理） */
 function _mobileRoleSelect(){
   const d=new Date(),dy=['日','一','二','三','四','五','六'];
   $dv().innerHTML=`
@@ -529,29 +534,34 @@ function _mobileRoleSelect(){
   <div class="role-title">你好，李老師 👋</div>
   <div class="role-sub">${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（星期${dy[d.getDay()]}）<br>請選擇功能分區</div>
   <div class="role-grid">
-    <div class="role-card" onclick="switchTab('classops')">
+    <div class="role-card" onclick="switchTab('studentaffairs')">
+      <div class="role-card-ico">👨‍🎓</div>
+      <div class="role-card-txt"><h3>學生檔案與日常班務</h3><p>個人檔案 · 點名 · 請假 · 預警 · 獎懲 · 成績</p></div>
+      <div class="role-card-arr">›</div>
+    </div>
+    <div class="role-card" onclick="switchTab('teaching')">
+      <div class="role-card-ico">📖</div>
+      <div class="role-card-txt"><h3>課堂教學與出卷作業</h3><p>出卷 · 功課分組 · 課表 · 健康 · 活動 · 選科 · 文書</p></div>
+      <div class="role-card-arr">›</div>
+    </div>
+    <div class="role-card" onclick="switchTab('schooladmin')">
+      <div class="role-card-ico">🏫</div>
+      <div class="role-card-txt"><h3>校務行政與場地後勤</h3><p>任務 · IT 支援 · 器材 · 場地預約 · 工作量</p></div>
+      <div class="role-card-arr">›</div>
+    </div>
+    <div class="role-card" onclick="switchTab('report')">
       <div class="role-card-ico">📊</div>
-      <div class="role-card-txt"><h3>日常班務與考勤</h3><p>學生檔案 · 點名 · 出勤 · 記分板 · 學情中心</p></div>
+      <div class="role-card-txt"><h3>校務報告與數據匯出</h3><p>自訂校務報告生成器</p></div>
       <div class="role-card-arr">›</div>
     </div>
-    <div class="role-card" onclick="switchTab('teachingflow')">
-      <div class="role-card-ico">📚</div>
-      <div class="role-card-txt"><h3>教學執行與升學文書</h3><p>出卷 · 課堂工作台 · 課表 · 健康 · 活動 · 選科</p></div>
+    <div class="role-card" onclick="switchTab('homeschool')">
+      <div class="role-card-ico">👨‍👩‍👧</div>
+      <div class="role-card-txt"><h3>學生與家長入口</h3><p>錯題本 · 口語 · SEN · 學生主頁 · 家長通告</p></div>
       <div class="role-card-arr">›</div>
     </div>
-    <div class="role-card" onclick="switchTab('campusadmin')">
-      <div class="role-card-ico">🏢</div>
-      <div class="role-card-txt"><h3>校園後勤與行政報表</h3><p>任務 · IT 支援 · 資產 · 排課 · 報告</p></div>
-      <div class="role-card-arr">›</div>
-    </div>
-    <div class="role-card" onclick="switchTab('portals')">
-      <div class="role-card-ico">🌐</div>
-      <div class="role-card-txt"><h3>學生與家長協同門戶</h3><p>錯題本 · 口語 · SEN · 學生門戶 · 家長端</p></div>
-      <div class="role-card-arr">›</div>
-    </div>
-    <div class="role-card" onclick="switchTab('standaloneai')">
+    <div class="role-card" onclick="switchTab('aitools')">
       <div class="role-card-ico">🤖</div>
-      <div class="role-card-txt"><h3>獨立 AI 工具</h3><p>AI 提示詞產生器（學校版）</p></div>
+      <div class="role-card-txt"><h3>獨立 AI 助手</h3><p>教師 AI 提示詞助手（獨立版）</p></div>
       <div class="role-card-arr">›</div>
     </div>
     <div class="role-card" onclick="switchTab('admin')">
@@ -576,130 +586,127 @@ function _desktopHome(){
   <div class="qs-card"><div class="qs-lbl">需跟進個案</div><div class="qs-num" style="color:#ff3b30">0</div><div class="qs-sub">今日</div><div class="qs-ico">⚑</div></div>
   <div class="qs-card"><div class="qs-lbl">家長通知待發</div><div class="qs-num" style="color:#af52de">0</div><div class="qs-sub">待發送</div><div class="qs-ico">📞</div></div>
 </div>
-<div class="sec-ttl">5 大業務分區 — 點擊進入</div>
+<div class="sec-ttl">6 大業務分區 — 點擊進入</div>
 <div class="section-grid">
-  <div class="section-tile" onclick="switchTab('classops')"><div class="st-icon mi-g">📊</div><div class="st-body"><h4>日常班務與考勤</h4><p>檔案 · 點名 · 出勤 · 記分板 · 學情</p></div><span class="st-pill pill-done">D-01 ～ D-05</span></div>
-  <div class="section-tile" onclick="switchTab('teachingflow')"><div class="st-icon mi-b">📚</div><div class="st-body"><h4>教學執行與升學文書</h4><p>出卷 · 課堂 · 課表 · 健康 · 活動 · 選科 · 文書</p></div><span class="st-pill pill-done">T-01 ～ T-16</span></div>
-  <div class="section-tile" onclick="switchTab('campusadmin')"><div class="st-icon mi-rp">🏢</div><div class="st-body"><h4>校園後勤與行政報表</h4><p>任務 · IT 支援 · 資產 · 排課 · 分析 · 報告</p></div><span class="st-pill pill-done">M-01~04 · T-09 · R-01</span></div>
-  <div class="section-tile" onclick="switchTab('portals')"><div class="st-icon mi-am">🌐</div><div class="st-body"><h4>學生與家長協同門戶</h4><p>學生門戶 · 錯題本 · 口語 · SEN · 家長端</p></div><span class="st-pill pill-done">S-01~04 · P-01</span></div>
-  <div class="section-tile" onclick="switchTab('standaloneai')"><div class="st-icon mi-em">🤖</div><div class="st-body"><h4>獨立 AI 工具</h4><p>AI 提示詞產生器（學校版）</p></div><span class="st-pill pill-done">A-01</span></div>
+  <div class="section-tile" onclick="switchTab('studentaffairs')"><div class="st-icon mi-g">👨‍🎓</div><div class="st-body"><h4>學生檔案與日常班務</h4><p>檔案 · 點名 · 預警 · 獎懲 · 成績</p></div><span class="st-pill pill-done">D-01 ～ D-05</span></div>
+  <div class="section-tile" onclick="switchTab('teaching')"><div class="st-icon mi-b">📖</div><div class="st-body"><h4>課堂教學與出卷作業</h4><p>出卷 · 功課 · 課表 · 健康 · 活動 · 選科 · 文書</p></div><span class="st-pill pill-done">T-01 ～ T-16</span></div>
+  <div class="section-tile" onclick="switchTab('schooladmin')"><div class="st-icon mi-rp">🏫</div><div class="st-body"><h4>校務行政與場地後勤</h4><p>任務 · IT 支援 · 器材 · 場地 · 工作量</p></div><span class="st-pill pill-done">M-01~04 · T-09</span></div>
+  <div class="section-tile" onclick="switchTab('report')"><div class="st-icon mi-t">📊</div><div class="st-body"><h4>校務報告與數據匯出</h4><p>自訂校務報告生成器</p></div><span class="st-pill pill-done">R-01</span></div>
+  <div class="section-tile" onclick="switchTab('homeschool')"><div class="st-icon mi-am">👨‍👩‍👧</div><div class="st-body"><h4>學生與家長入口</h4><p>學生主頁 · 錯題本 · 口語 · SEN · 家長通告</p></div><span class="st-pill pill-done">S-01~04 · P-01</span></div>
+  <div class="section-tile" onclick="switchTab('aitools')"><div class="st-icon mi-em">🤖</div><div class="st-body"><h4>獨立 AI 助手</h4><p>教師 AI 提示詞助手（獨立版）</p></div><span class="st-pill pill-done">A-01</span></div>
   <div class="section-tile" onclick="switchTab('admin')"><div class="st-icon mi-mu">⚙️</div><div class="st-body"><h4>系統管理</h4><p>帳戶 · AI 設定 · 用量</p></div><span class="st-pill pill-wip">管理員專用</span></div>
 </div>`;
 }
 
-/* ══ 分區一：ClassOps 分類總覽 ══ */
-function buildClassOpsTiles(){
+/* ══ 分區一：StudentAffairs 分類總覽 ══ */
+function buildStudentAffairsTiles(){
   $dv().innerHTML=`
-<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>日常班務與考勤</strong></div>
-<div class="dash-hello"><h1>日常班務與考勤 <em>ClassOps · D-01 ～ D-05</em> 📊</h1><p>選擇功能模組開始使用</p></div>
+<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>學生檔案與日常班務</strong></div>
+<div class="dash-hello"><h1>學生檔案與日常班務 <em>StudentAffairs · D-01 ～ D-05</em> 👨‍🎓</h1><p>選擇功能模組開始使用</p></div>
 <div class="sec-ttl">學生資料</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchClassOpsPage('d01-profile')">
-    <div class="mod-row"><div class="mod-ico mi-g">👤</div><div class="mod-info"><h4>學生個人 360° 檔案</h4><p>學籍資料管理</p></div><div class="mod-code">D-01</div></div>
+  <div class="mod-card" onclick="switchStudentAffairsPage('d01-profile')">
+    <div class="mod-row"><div class="mod-ico mi-g">👤</div><div class="mod-info"><h4>學生個人檔案</h4><p>學籍資料管理</p></div><div class="mod-code">D-01</div></div>
     <div class="mod-desc">學生個人資料、家庭聯絡、學籍狀態及備注管理。</div>
     <span class="mod-pill pill-done">✅ 已完成</span>
   </div>
-  <div class="mod-card" onclick="switchClassOpsPage('d02-attendance')">
-    <div class="mod-row"><div class="mod-ico mi-b">📋</div><div class="mod-info"><h4>點名與請假批核系統</h4><p>出席記錄 · 請假審批</p></div><div class="mod-code">D-02</div></div>
+  <div class="mod-card" onclick="switchStudentAffairsPage('d02-attendance')">
+    <div class="mod-row"><div class="mod-ico mi-b">📋</div><div class="mod-info"><h4>每日點名與請假</h4><p>出席記錄 · 請假審批</p></div><div class="mod-code">D-02</div></div>
     <div class="mod-desc">每日點名、出席狀態記錄、請假申請電子批核流程。</div>
     <span class="mod-pill pill-done">✅ 已升級</span>
   </div>
 </div>
 <div class="sec-ttl">學習評估與預警</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchClassOpsPage('d03-markbook')">
-    <div class="mod-row"><div class="mod-ico mi-t">📈</div><div class="mod-info"><h4>出勤統計與風險預警</h4><p>出席率統計報表</p></div><div class="mod-code">D-03</div></div>
+  <div class="mod-card" onclick="switchStudentAffairsPage('d03-report')">
+    <div class="mod-row"><div class="mod-ico mi-t">📈</div><div class="mod-info"><h4>缺勤統計與預警</h4><p>出席率統計報表</p></div><div class="mod-code">D-03</div></div>
     <div class="mod-desc">班別及個人出席率統計、缺席趨勢分析及高風險個案自動預警。</div>
     <span class="mod-pill pill-done">✅ 已完成</span>
   </div>
-  <div class="mod-card" onclick="switchClassOpsPage('d04-scoreboard')">
-    <div class="mod-row"><div class="mod-ico mi-p">🏆</div><div class="mod-info"><h4>行為加減分記分板</h4><p>獎懲積分系統</p></div><div class="mod-code">D-04</div></div>
+  <div class="mod-card" onclick="switchStudentAffairsPage('d04-behaviour')">
+    <div class="mod-row"><div class="mod-ico mi-p">🏆</div><div class="mod-info"><h4>學生獎懲加減分</h4><p>獎懲積分系統</p></div><div class="mod-code">D-04</div></div>
     <div class="mod-desc">學生行為加減分、獎懲記錄、班級排行榜統計。</div>
     <span class="mod-pill pill-done">✅ 已完成</span>
   </div>
-  <div class="mod-card" onclick="switchClassOpsPage('d05-academic')">
-    <div class="mod-row"><div class="mod-ico mi-y">🎓</div><div class="mod-info"><h4>學情、資優與 DSE 放榜中心</h4><p>整合成績、資優及放榜分析</p></div><div class="mod-code">D-05</div></div>
-    <div class="mod-desc">整合原 D-05 成績總覽及 T-05 學情分析，新增資優識別及 DSE 放榜數據中心，可匯出 Excel / PDF。</div>
+  <div class="mod-card" onclick="switchStudentAffairsPage('d05-exam')">
+    <div class="mod-row"><div class="mod-ico mi-y">🎓</div><div class="mod-info"><h4>考試成績與 DSE 分析</h4><p>整合成績、資優及放榜分析</p></div><div class="mod-code">D-05</div></div>
+    <div class="mod-desc">整合成績總覽及學情分析，新增資優識別及 DSE 放榜數據中心，可匯出 Excel / PDF。</div>
     <span class="mod-pill pill-done">✅ 已整合</span>
   </div>
 </div>`;
   hideOverlays();setLevel(1);
 }
 
-/* ══ 分區二：TeachingFlow 分類總覽 ══ */
-function buildTeachingFlowTiles(){
+/* ══ 分區二：Teaching 分類總覽 ══ */
+function buildTeachingTiles(){
   $dv().innerHTML=`
-<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>教學執行與升學文書</strong></div>
-<div class="dash-hello"><h1>教學執行與升學文書 <em>TeachingFlow</em> 📚</h1><p>選擇功能模組開始使用</p></div>
-<div class="sec-ttl">資源與課堂</div>
+<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>課堂教學與出卷作業</strong></div>
+<div class="dash-hello"><h1>課堂教學與出卷作業 <em>Teaching</em> 📖</h1><p>選擇功能模組開始使用</p></div>
+<div class="sec-ttl">教材與課堂</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchTeachingFlowPage('t01-resource')"><div class="mod-row"><div class="mod-ico mi-g">📁</div><div class="mod-info"><h4>資源庫與多題型智能出卷</h4><p>課件 · AI 出卷 · PDF 校對</p></div><div class="mod-code">T-01</div></div><div class="mod-desc">教學材料集中管理，支援多題型智能出卷及 PDF 校對流程。</div><span class="mod-pill pill-done">✅ 已升級</span></div>
-  <div class="mod-card" onclick="switchTeachingFlowPage('t02-workbench')"><div class="mod-row"><div class="mod-ico mi-b">👥</div><div class="mod-info"><h4>日常課堂與分組工作台</h4><p>功課 · 進度 · 分組整合</p></div><div class="mod-code">T-02</div></div><div class="mod-desc">整合原功課管理、進度追蹤及小組管理三大模組，一站式課堂工作台。</div><span class="mod-pill pill-done">✅ 已整合</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t01-exam')"><div class="mod-row"><div class="mod-ico mi-g">📁</div><div class="mod-info"><h4>教材庫與智能出卷</h4><p>課件 · AI 出卷 · PDF 校對</p></div><div class="mod-code">T-01</div></div><div class="mod-desc">教學材料集中管理，支援多題型智能出卷及 PDF 校對流程。</div><span class="mod-pill pill-done">✅ 已升級</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t02-homework')"><div class="mod-row"><div class="mod-ico mi-b">👥</div><div class="mod-info"><h4>功課、進度與分組</h4><p>功課 · 進度 · 分組整合</p></div><div class="mod-code">T-02</div></div><div class="mod-desc">整合原功課管理、進度追蹤及小組管理三大模組，一站式課堂工作台。</div><span class="mod-pill pill-done">✅ 已整合</span></div>
 </div>
 <div class="sec-ttl">排程與行政</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchTeachingFlowPage('t06-timetable')"><div class="mod-row"><div class="mod-ico mi-b">🗓️</div><div class="mod-info"><h4>智能課表與代課監考排班</h4><p>課節安排 · 代課自動分配</p></div><div class="mod-code">T-06</div></div><div class="mod-desc">課節安排、週課表管理，新增代課及監考智能排班功能。</div><span class="mod-pill pill-done">✅ 已升級</span></div>
-  <div class="mod-card" onclick="switchTeachingFlowPage('t07-health')"><div class="mod-row"><div class="mod-ico mi-r">❤️</div><div class="mod-info"><h4>三級權限健康記錄</h4><p>分級存取學生健康資料</p></div><div class="mod-code">T-07</div></div><div class="mod-desc">SEN 輔助使用記錄、個別教育計劃目標追蹤，三級權限分層存取。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
-  <div class="mod-card" onclick="switchTeachingFlowPage('t08-activity')"><div class="mod-row"><div class="mod-ico mi-y">📅</div><div class="mod-info"><h4>校園活動與三模式智能分派</h4><p>活動籌備 · 智能分組配對</p></div><div class="mod-code">T-08</div></div><div class="mod-desc">校內活動籌備、參與名單管理，整合均衡分派、穩定配對及師友配對三種智能分派模式。</div><span class="mod-pill pill-done">✅ 已整合</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t06-timetable')"><div class="mod-row"><div class="mod-ico mi-b">🗓️</div><div class="mod-info"><h4>課表、代課與監考排班</h4><p>課節安排 · 代課自動分配</p></div><div class="mod-code">T-06</div></div><div class="mod-desc">課節安排、週課表管理，新增代課及監考智能排班功能。</div><span class="mod-pill pill-done">✅ 已升級</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t07-health')"><div class="mod-row"><div class="mod-ico mi-r">❤️</div><div class="mod-info"><h4>學生健康與服藥記錄</h4><p>分級存取學生健康資料</p></div><div class="mod-code">T-07</div></div><div class="mod-desc">SEN 輔助使用記錄、個別教育計劃目標追蹤，三級權限分層存取。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t08-activities')"><div class="mod-row"><div class="mod-ico mi-y">📅</div><div class="mod-info"><h4>校園活動與智能分組</h4><p>活動籌備 · 智能分組配對</p></div><div class="mod-code">T-08</div></div><div class="mod-desc">校內活動籌備、參與名單管理，整合均衡分派、穩定配對及師友配對三種智能分派模式。</div><span class="mod-pill pill-done">✅ 已整合</span></div>
 </div>
 <div class="sec-ttl">升學與文書</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchTeachingFlowPage('t14-career')"><div class="mod-row"><div class="mod-ico mi-p">🧭</div><div class="mod-info"><h4>中三選科與 SLP 歷程檢索</h4><p>選科意向 · 學生學習歷程</p></div><div class="mod-code">T-14</div></div><div class="mod-desc">中三選科意向收集與分析，整合 SLP（學生學習概覽）歷程快速檢索。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
-  <div class="mod-card" onclick="switchTeachingFlowPage('t16-document')"><div class="mod-row"><div class="mod-ico mi-mu">📄</div><div class="mod-info"><h4>校本雙語文書與行政一鍵流</h4><p>雙語文書自動生成</p></div><div class="mod-code">T-16</div></div><div class="mod-desc">校本中英雙語文書範本庫，支援行政審批一鍵流程自動化。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t14-elective')"><div class="mod-row"><div class="mod-ico mi-p">🧭</div><div class="mod-info"><h4>中三選科與學生履歷 (SLP)</h4><p>選科意向 · 學生學習歷程</p></div><div class="mod-code">T-14</div></div><div class="mod-desc">中三選科意向收集與分析，整合 SLP（學生學習概覽）歷程快速檢索。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
+  <div class="mod-card" onclick="switchTeachingPage('t16-letters')"><div class="mod-row"><div class="mod-ico mi-mu">📄</div><div class="mod-info"><h4>家長信、比賽與推薦信文書</h4><p>雙語文書自動生成</p></div><div class="mod-code">T-16</div></div><div class="mod-desc">校本中英雙語文書範本庫，支援行政審批一鍵流程自動化。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
 </div>`;
   hideOverlays();setLevel(1);
 }
 
-/* ══ 分區三：CampusAdmin 分類總覽 ══ */
-function buildCampusAdminTiles(){
+/* ══ 分區三：SchoolAdmin 分類總覽 ══ */
+function buildSchoolAdminTiles(){
   $dv().innerHTML=`
-<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>校園後勤與行政報表</strong></div>
-<div class="dash-hello"><h1>校園後勤與行政報表 <em>CampusAdmin</em> 🏢</h1><p>選擇功能模組開始使用</p></div>
+<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>校務行政與場地後勤</strong></div>
+<div class="dash-hello"><h1>校務行政與場地後勤 <em>SchoolAdmin</em> 🏫</h1><p>選擇功能模組開始使用</p></div>
 <div class="sec-ttl">任務與支援</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchCampusAdminPage('m01-tasks')"><div class="mod-row"><div class="mod-ico mi-g">📋</div><div class="mod-info"><h4>跨科組任務與甘特圖管理</h4><p>8 種計劃模板 · 甘特圖</p></div><div class="mod-code">M-01</div></div><div class="mod-desc">跨科組協作任務指派，甘特圖時間軸管理及進度追蹤。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
-  <div class="mod-card" onclick="switchCampusAdminPage('m02-itsupport')"><div class="mod-row"><div class="mod-ico mi-b">🛠️</div><div class="mod-info"><h4>IT 技術支援與設備報修</h4><p>報修工單追蹤</p></div><div class="mod-code">M-02</div></div><div class="mod-desc">校園 IT 設備故障報修、工單分配及維修進度追蹤（原 T_02_ITHelp 已統一於此）。</div><span class="mod-pill pill-done">✅ 已統一</span></div>
-  <div class="mod-card" onclick="switchCampusAdminPage('m03-asset')"><div class="mod-row"><div class="mod-ico mi-y">📦</div><div class="mod-info"><h4>QR 資產借還盤點與維護</h4><p>QR 掃碼借還 · 盤點</p></div><div class="mod-code">M-03</div></div><div class="mod-desc">透過 QR Code 掃碼管理校產借還、年度盤點及維護記錄（原 T-13 已統一於此）。</div><span class="mod-pill pill-done">✅ 已統一</span></div>
+  <div class="mod-card" onclick="switchSchoolAdminPage('m01-tasks')"><div class="mod-row"><div class="mod-ico mi-g">📋</div><div class="mod-info"><h4>校務任務與進度表</h4><p>8 種計劃模板 · 甘特圖</p></div><div class="mod-code">M-01</div></div><div class="mod-desc">跨科組協作任務指派，甘特圖時間軸管理及進度追蹤。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchSchoolAdminPage('m02-itsupport')"><div class="mod-row"><div class="mod-ico mi-b">🛠️</div><div class="mod-info"><h4>IT 支援與電腦報修</h4><p>報修工單追蹤</p></div><div class="mod-code">M-02</div></div><div class="mod-desc">校園 IT 設備故障報修、工單分配及維修進度追蹤。</div><span class="mod-pill pill-done">✅ 已統一</span></div>
+  <div class="mod-card" onclick="switchSchoolAdminPage('m03-equipment')"><div class="mod-row"><div class="mod-ico mi-y">📦</div><div class="mod-info"><h4>器材 QR 借還與盤點</h4><p>QR 掃碼借還 · 盤點</p></div><div class="mod-code">M-03</div></div><div class="mod-desc">透過 QR Code 掃碼管理校產借還、年度盤點及維護記錄。</div><span class="mod-pill pill-done">✅ 已統一</span></div>
 </div>
 <div class="sec-ttl">排程與分析</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchCampusAdminPage('m04-resource')"><div class="mod-row"><div class="mod-ico mi-rp">🚌</div><div class="mod-info"><h4>場地、校車與增潤班排課</h4><p>資源排程整合</p></div><div class="mod-code">M-04</div></div><div class="mod-desc">場地預約、校車路線及增潤班排課整合管理（原 T-10 新模組化）。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
-  <div class="mod-card" onclick="switchCampusAdminPage('t09-staff')"><div class="mod-row"><div class="mod-ico mi-mu">💼</div><div class="mod-info"><h4>教師工作量與活躍度分析</h4><p>教職員數據總覽</p></div><div class="mod-code">T-09</div></div><div class="mod-desc">教職員表現追蹤、出勤統計及工作量活躍度分析。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
-</div>
-<div class="sec-ttl">報告中心</div>
-<div class="mod-grid">
-  <div class="mod-card" onclick="switchCampusAdminPage('r01-report')"><div class="mod-row"><div class="mod-ico mi-t">📊</div><div class="mod-info"><h4>跨模組校務報告生成器</h4><p>自選模組 · Excel / PDF</p></div><div class="mod-code">R-01</div></div><div class="mod-desc">自選數據模組（出席、成績、任務、AI 教練等），設定日期範圍，一鍵導出 Excel / PDF（原 Report.html 已更新檔名）。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchSchoolAdminPage('m04-venue')"><div class="mod-row"><div class="mod-ico mi-rp">🚌</div><div class="mod-info"><h4>場地、校車與增潤班預約</h4><p>資源排程整合</p></div><div class="mod-code">M-04</div></div><div class="mod-desc">場地預約、校車路線及增潤班排課整合管理。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
+  <div class="mod-card" onclick="switchSchoolAdminPage('t09-workload')"><div class="mod-row"><div class="mod-ico mi-mu">💼</div><div class="mod-info"><h4>教師工作量統計</h4><p>教職員數據總覽</p></div><div class="mod-code">T-09</div></div><div class="mod-desc">教職員表現追蹤、出勤統計及工作量活躍度分析。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
 </div>`;
   hideOverlays();setLevel(1);
 }
 
-/* ══ 分區四：Portals 分類總覽 ══ */
-function buildPortalsTiles(){
+/* ══ 分區五：HomeSchool 分類總覽 ══ */
+function buildHomeSchoolTiles(){
   $dv().innerHTML=`
-<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>學生與家長協同門戶</strong></div>
-<div class="dash-hello"><h1>學生與家長協同門戶 <em>Portals</em> 🌐</h1><p>選擇功能模組開始使用</p></div>
-<div class="sec-ttl">學生門戶</div>
+<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>學生與家長入口</strong></div>
+<div class="dash-hello"><h1>學生與家長入口 <em>HomeSchool</em> 👨‍👩‍👧</h1><p>選擇功能模組開始使用</p></div>
+<div class="sec-ttl">學生入口</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchPortalsPage('s04-portal')"><div class="mod-row"><div class="mod-ico mi-b">🧑‍🎓</div><div class="mod-info"><h4>學生統一門戶（志願與結果）</h4><p>志願填寫 · 結果查詢</p></div><div class="mod-code">S-04</div></div><div class="mod-desc">學生統一登入入口，查詢志願分派結果及各類活動配對結果。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
-  <div class="mod-card" onclick="switchPortalsPage('s01-retrace')"><div class="mod-row"><div class="mod-ico mi-em">⭐</div><div class="mod-info"><h4>錯題本與學習路徑</h4><p>Retrace · 間隔重複</p></div><div class="mod-code">S-01</div></div><div class="mod-desc">間隔重複三級掌握追蹤，答錯後解說解鎖，個人進度雷達圖。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
-  <div class="mod-card" onclick="switchPortalsPage('s02-oral')"><div class="mod-row"><div class="mod-ico mi-p">🎤</div><div class="mod-info"><h4>三語口語發音練習</h4><p>英語 · 普通話 · 廣東話</p></div><div class="mod-code">S-02</div></div><div class="mod-desc">朗讀流暢度比對、對話關鍵詞匹配，支援三語發音評估。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
-  <div class="mod-card" onclick="switchPortalsPage('s03-sen')"><div class="mod-row"><div class="mod-ico mi-y">♿</div><div class="mod-info"><h4>SEN 讀寫障礙輔助模式</h4><p>Ease · 無障礙閱讀</p></div><div class="mod-code">S-03</div></div><div class="mod-desc">文字轉語音、聚焦閱讀條、易讀字型、語音輸入。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchHomeSchoolPage('s04-portal')"><div class="mod-row"><div class="mod-ico mi-b">🧑‍🎓</div><div class="mod-info"><h4>學生主頁（選科與活動填報）</h4><p>志願填寫 · 結果查詢</p></div><div class="mod-code">S-04</div></div><div class="mod-desc">學生統一登入入口，填報選科意向及各類活動志願，查詢配對結果。</div><span class="mod-pill pill-new">🆕 新模組</span></div>
+  <div class="mod-card" onclick="switchHomeSchoolPage('s01-mistake')"><div class="mod-row"><div class="mod-ico mi-em">⭐</div><div class="mod-info"><h4>學生錯題溫習本</h4><p>間隔重複 · 錯題收錄</p></div><div class="mod-code">S-01</div></div><div class="mod-desc">間隔重複三級掌握追蹤，答錯後解說解鎖，個人進度雷達圖。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchHomeSchoolPage('s02-speaking')"><div class="mod-row"><div class="mod-ico mi-p">🎤</div><div class="mod-info"><h4>三語口語發音練習</h4><p>英語 · 普通話 · 廣東話</p></div><div class="mod-code">S-02</div></div><div class="mod-desc">朗讀流暢度比對、對話關鍵詞匹配，支援三語發音評估。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchHomeSchoolPage('s03-sen')"><div class="mod-row"><div class="mod-ico mi-y">♿</div><div class="mod-info"><h4>讀寫障礙閱讀輔助 (SEN)</h4><p>無障礙閱讀支援</p></div><div class="mod-code">S-03</div></div><div class="mod-desc">文字轉語音、聚焦閱讀條、易讀字型、語音輸入。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
 </div>
-<div class="sec-ttl">家長協同</div>
+<div class="sec-ttl">家長入口</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchPortalsPage('p01-parents')"><div class="mod-row"><div class="mod-ico mi-am">👨‍👩‍👧</div><div class="mod-info"><h4>家校協作與請假簽署家長端</h4><p>電子簽署 · 即時通知</p></div><div class="mod-code">P-01</div></div><div class="mod-desc">子女學習進度、出勤記錄查詢，支援請假申請電子簽署及家校即時聯繫。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
+  <div class="mod-card" onclick="switchHomeSchoolPage('p01-parent')"><div class="mod-row"><div class="mod-ico mi-am">👨‍👩‍👧</div><div class="mod-info"><h4>家長通告與請假簽署</h4><p>電子簽署 · 即時通知</p></div><div class="mod-code">P-01</div></div><div class="mod-desc">子女學習進度、出勤記錄查詢，支援請假申請電子簽署及家校即時聯繫。</div><span class="mod-pill pill-done">✅ 已完成</span></div>
 </div>`;
   hideOverlays();setLevel(1);
 }
 
-/* ══ 分區五：StandaloneAI 分類總覽 ══ */
-function buildStandaloneAITiles(){
+/* ══ 分區六：AITools 分類總覽 ══ */
+function buildAIToolsTiles(){
   $dv().innerHTML=`
-<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>獨立 AI 工具</strong></div>
-<div class="dash-hello"><h1>獨立 AI 工具 <em>StandaloneAI · A-01</em> 🤖</h1><p>完全獨立運作，無需與其他模組串接</p></div>
+<div class="breadcrumb"><span class="bc-link" onclick="buildHomeDashboard()">主頁</span><span>›</span><strong>獨立 AI 助手</strong></div>
+<div class="dash-hello"><h1>獨立 AI 助手 <em>AITools · A-01</em> 🤖</h1><p>完全獨立運作，無需與其他模組串接</p></div>
 <div class="sec-ttl">AI 功能</div>
 <div class="mod-grid">
-  <div class="mod-card" onclick="switchStandaloneAIPage('a01-coach')"><div class="mod-row"><div class="mod-ico mi-b">🤖</div><div class="mod-info"><h4>AI 提示詞產生器（學校版）</h4><p>個人化提示詞生成</p></div><div class="mod-code">A-01</div></div><div class="mod-desc">依教學情境自動生成客製化 AI 提示詞，完全獨立運作，不依賴其他模組資料。</div><span class="mod-pill pill-done">✅ 完全獨立運作</span></div>
+  <div class="mod-card" onclick="switchAIToolsPage('a01-prompt')"><div class="mod-row"><div class="mod-ico mi-b">🤖</div><div class="mod-info"><h4>教師 AI 提示詞助手（獨立版）</h4><p>個人化提示詞生成</p></div><div class="mod-code">A-01</div></div><div class="mod-desc">依教學情境自動生成客製化 AI 提示詞，完全獨立運作，不依賴其他模組資料。</div><span class="mod-pill pill-done">✅ 完全獨立運作</span></div>
 </div>`;
   hideOverlays();setLevel(1);
 }
@@ -722,80 +729,92 @@ function buildAdminTiles(){
   hideOverlays();setLevel(1);
 }
 
-/* ══ TAB SWITCH（6 大分頁總路由：5 業務分區 + 系統管理）══ */
+/* ══ TAB SWITCH（7 大分頁總路由：6 業務分區 + 系統管理）══ */
 function switchTab(tab){
   if(tab==='admin'&&!adminAuthed){showAdminLogin();return;}
   curTab=tab;
   document.querySelectorAll('.sb-main-item').forEach(i=>i.classList.toggle('on',i.dataset.tab===tab));
-  ['classops','teachingflow','campusadmin','portals','standaloneai','admin'].forEach(s=>{
-    const e=document.getElementById('sb-'+s);if(e)e.classList.remove('on');
-  });
+  ALL_TABS.forEach(s=>{const e=document.getElementById('sb-'+s);if(e)e.classList.remove('on');});
   const tgt=document.getElementById('sb-'+tab);if(tgt)tgt.classList.add('on');
-  if(tab==='classops')          renderClassOpsPage('classops-home');
-  else if(tab==='teachingflow') renderTeachingFlowPage('teachingflow-home');
-  else if(tab==='campusadmin')  renderCampusAdminPage('campusadmin-home');
-  else if(tab==='portals')      renderPortalsPage('portals-home');
-  else if(tab==='standaloneai') renderStandaloneAIPage('standaloneai-home');
-  else if(tab==='admin')        renderAdminPage('admin-home');
+
+  if(tab==='studentaffairs')     renderStudentAffairsPage('studentaffairs-home');
+  else if(tab==='teaching')      renderTeachingPage('teaching-home');
+  else if(tab==='schooladmin')   renderSchoolAdminPage('schooladmin-home');
+  else if(tab==='report')        renderReportPage('r01-report');   /* 📊 Report 直接展開唯一項目 */
+  else if(tab==='homeschool')    renderHomeSchoolPage('homeschool-home');
+  else if(tab==='aitools')       renderAIToolsPage('aitools-home');
+  else if(tab==='admin')         renderAdminPage('admin-home');
   closeSidebar();
 }
 
 /* ══ PAGE ROUTERS（每個業務分區各自的子頁路由）══ */
-function switchClassOpsPage(p){
-  curClassOpsPage=p;
-  document.querySelectorAll('#sb-classops .sb-item[data-cpage]').forEach(i=>i.classList.toggle('on',i.dataset.cpage===p));
-  renderClassOpsPage(p);closeSidebar();
+function switchStudentAffairsPage(p){
+  curStudentAffairsPage=p;
+  document.querySelectorAll('#sb-studentaffairs .sb-item[data-sapage]').forEach(i=>i.classList.toggle('on',i.dataset.sapage===p));
+  renderStudentAffairsPage(p);closeSidebar();
 }
-function renderClassOpsPage(p){
-  if(p==='classops-home'){buildClassOpsTiles();return;}
+function renderStudentAffairsPage(p){
+  if(p==='studentaffairs-home'){buildStudentAffairsTiles();return;}
   const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
   const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
   if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
 }
 
-function switchTeachingFlowPage(p){
-  curTeachingFlowPage=p;
-  document.querySelectorAll('#sb-teachingflow .sb-item[data-tfpage]').forEach(i=>i.classList.toggle('on',i.dataset.tfpage===p));
-  renderTeachingFlowPage(p);closeSidebar();
+function switchTeachingPage(p){
+  curTeachingPage=p;
+  document.querySelectorAll('#sb-teaching .sb-item[data-tpage]').forEach(i=>i.classList.toggle('on',i.dataset.tpage===p));
+  renderTeachingPage(p);closeSidebar();
 }
-function renderTeachingFlowPage(p){
-  if(p==='teachingflow-home'){buildTeachingFlowTiles();return;}
+function renderTeachingPage(p){
+  if(p==='teaching-home'){buildTeachingTiles();return;}
   const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
   const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
   if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
 }
 
-function switchCampusAdminPage(p){
-  curCampusAdminPage=p;
-  document.querySelectorAll('#sb-campusadmin .sb-item[data-capage]').forEach(i=>i.classList.toggle('on',i.dataset.capage===p));
-  renderCampusAdminPage(p);closeSidebar();
+function switchSchoolAdminPage(p){
+  curSchoolAdminPage=p;
+  document.querySelectorAll('#sb-schooladmin .sb-item[data-sadmpage]').forEach(i=>i.classList.toggle('on',i.dataset.sadmpage===p));
+  renderSchoolAdminPage(p);closeSidebar();
 }
-function renderCampusAdminPage(p){
-  if(p==='campusadmin-home'){buildCampusAdminTiles();return;}
+function renderSchoolAdminPage(p){
+  if(p==='schooladmin-home'){buildSchoolAdminTiles();return;}
   const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
   const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
   if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
 }
 
-function switchPortalsPage(p){
-  curPortalsPage=p;
-  document.querySelectorAll('#sb-portals .sb-item[data-ppage]').forEach(i=>i.classList.toggle('on',i.dataset.ppage===p));
-  renderPortalsPage(p);closeSidebar();
+/* 📊 Report 分區：僅 R-01 單一項目，點擊主分區直接載入 iframe（不經分類總覽頁） */
+function switchReportPage(p){
+  curReportPage=p;
+  document.querySelectorAll('#sb-report .sb-item[data-rpage]').forEach(i=>i.classList.toggle('on',i.dataset.rpage===p));
+  renderReportPage(p);closeSidebar();
 }
-function renderPortalsPage(p){
-  if(p==='portals-home'){buildPortalsTiles();return;}
+function renderReportPage(p){
   const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
   const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
   if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
 }
 
-function switchStandaloneAIPage(p){
-  curStandaloneAIPage=p;
-  document.querySelectorAll('#sb-standaloneai .sb-item[data-saipage]').forEach(i=>i.classList.toggle('on',i.dataset.saipage===p));
-  renderStandaloneAIPage(p);closeSidebar();
+function switchHomeSchoolPage(p){
+  curHomeSchoolPage=p;
+  document.querySelectorAll('#sb-homeschool .sb-item[data-hspage]').forEach(i=>i.classList.toggle('on',i.dataset.hspage===p));
+  renderHomeSchoolPage(p);closeSidebar();
 }
-function renderStandaloneAIPage(p){
-  if(p==='standaloneai-home'){buildStandaloneAITiles();return;}
+function renderHomeSchoolPage(p){
+  if(p==='homeschool-home'){buildHomeSchoolTiles();return;}
+  const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
+  const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
+  if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
+}
+
+function switchAIToolsPage(p){
+  curAIToolsPage=p;
+  document.querySelectorAll('#sb-aitools .sb-item[data-atpage]').forEach(i=>i.classList.toggle('on',i.dataset.atpage===p));
+  renderAIToolsPage(p);closeSidebar();
+}
+function renderAIToolsPage(p){
+  if(p==='aitools-home'){buildAIToolsTiles();return;}
   const c=IFRAME_PAGES[p];if(c&&c.ready){loadIframe(p);return;}
   const cs=CS_PAGES[p];if(cs){showCS(cs.ico,cs.title,cs.sub);return;}
   if(c)showCS('🚧',c.label,`${c.code}，開發中，敬請期待。`);
@@ -828,7 +847,7 @@ function doAdminLogin(){
     document.getElementById('loginPwd').focus();
   }
 }
-function adminLogout(){sessionStorage.removeItem('adminAuthed');adminAuthed=false;curAdminPage='admin-home';setAdminChipState(false);switchTab('classops');}
+function adminLogout(){sessionStorage.removeItem('adminAuthed');adminAuthed=false;curAdminPage='admin-home';setAdminChipState(false);switchTab('studentaffairs');}
 function setAdminChipState(a){document.getElementById('adminLockChip').style.display=a?'none':'';document.getElementById('adminOkChip').style.display=a?'inline-block':'none';}
 
 /* ══ MOBILE SIDEBAR（完全保留原機制）══ */
